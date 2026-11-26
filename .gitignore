@@ -10,6 +10,23 @@ coverage
 .env.development
 .env.test
 .env.staging
+.env.*
+!.env.example
+
+# Key material and wallets
+*.pem
+*.key
+*.p12
+keystore/
+**/keystores/
+
+# Database dumps and backups
+*.dump
+*.sql.gz
+*.backup
+*.bak
+backups/
+baseline_schema.sql
 
 AGENTS.md
 CLAUDE.md
@@ -33,5 +50,8 @@ packages/contracts/foundry/deployments/test-artifacts
 packages/database/baseline/
 
 .claude
+.kilo/
+.cline/
+*.log
 
 .turbo
