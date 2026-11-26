@@ -35,13 +35,11 @@ apps/web/.next
 apps/indexer/dist
 
 docs/*
-!docs/PRODUCTION_PLAN.md
-!docs/INTEGRATION_AUDIT.md
-!docs/SEC01_STATUS.md
-!docs/PHASE2_RUNBOOK.md
-!docs/PHASE3B_RUNBOOK.md
+!docs/ENGINEERING_NOTES.md
 !docs/REORG_ROLLBACK_DESIGN.md
 !docs/PHASE5_REHEARSAL.md
+# Internal audit/status docs and runbooks: local only (history still has them).
+docs/internal/
 
 packages/contracts/foundry/out
 packages/contracts/foundry/cache

@@ -1,6 +1,6 @@
-# Phase 5: end-to-end rehearsal on a throwaway Anvil chain (audit test #21)
+# End-to-end rehearsal on a throwaway Anvil chain
 
-Status: **done** (2026-11-13). Branch `chore/production-readiness-phase5`, not merged. The recorded run passed 16/16 steps and 183/183 checks, and ended with DB == chain (0 mismatches).
+Status: **done** (2026-11-13). The recorded run passed 16/16 steps and 183/183 checks, and ended with DB == chain (0 mismatches).
 
 ## 1. What it is
 
@@ -56,7 +56,7 @@ It refuses non-loopback URLs unless `--allow-remote` (Phase 7, by the operator).
 
 ## 3. Isolation (no secrets, local only)
 
-The CLAUDE.md rule against `forge --broadcast` has one explicit exception, for Phase 5 only: a local Anvil on `127.0.0.1` with Anvil's published test keys. Nothing else was relaxed.
+The project rule against `forge --broadcast` has one explicit exception, for this rehearsal only: a local Anvil on `127.0.0.1` with Anvil's published test keys. Nothing else was relaxed.
 
 - **Keys.** The only private keys are Anvil's eight well-known test accounts, hard-coded in `src/guards.ts` (`ANVIL_ACCOUNTS`). A unit test (`guards.test.ts`) checks that every hard-coded key derives its hard-coded published address (`0xf39F…2266` for account 0).
   - Roles: deployer 0, creator 1, alice 2, bob 3, carol 4, dave 5, royalty receiver 6, fee receiver 7.
@@ -164,7 +164,7 @@ Every tx is checked (`must`/`mustRevert`); there are no unexpected reverts.
 - (d) `INSERT` on `activity` revoked from `service_role` → the cursor holds at B−1 (B = 321), with no row. After re-granting, the retry writes the row exactly once.
 - (e) With no new blocks the cursor stays at head − 2; mining 2 releases exactly the old head.
 - (f) Every `activity.created_at` equals its block timestamp (asserted in 9b: 0 differences).
-- (g1) `prepare-deployment --force` + replay of the whole range over existing rows changes nothing (audit #11 on a real chain). Collection cursors are seeded at indexer block − 1.
+- (g1) `prepare-deployment --force` + replay of the whole range over existing rows changes nothing. Collection cursors are seeded at indexer block − 1.
 - (g2) Wipe of all derived tables + `--force` reset to deployBlock − 1 + reindex from scratch → the canonical dump of the derived state is **byte-identical**.
 
 **Step 10: web.** The web's own services, against the rehearsal DB, with a 99801 decoy using the same collection address and token:
