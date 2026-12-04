@@ -23,7 +23,6 @@ Prerequisites:
 - Foundry 1.5.1 (`forge`, `anvil`) on PATH;
 - Docker running;
 - `pnpm install`;
-- `packages/database/baseline/baseline_schema.sql` present locally (gitignored);
 - the repository's `packages/contracts/foundry/out` built from the current sources (`generate:abis:check` must pass; rule 10 compares the deployed bytecode with it).
 
 ```sh
@@ -67,7 +66,7 @@ The project rule against `forge --broadcast` has one explicit exception, for thi
   - The web suite runs with `envDir` = `apps/web/rehearsal/no-env` (an empty directory).
   - Every child process gets an **allowlisted** environment (`src/proc.ts`), so nothing leaks in from the parent shell.
 - **Local only.** Every URL in env or argv must be `127.0.0.1`/`localhost`/`::1`. `assertRehearsalLaunch` checks this and throws otherwise. `ARCHIVE_RPC_URL`, `FALLBACK_RPC_URL` and `IPFS_GATEWAY` are forced empty. Collections use a loopback base URI served by a local metadata server (`src/metadata.ts`), so the indexer's metadata fetcher never leaves the machine.
-- **Database.** A local Supabase stack, project `sec01-local`, in `<scratch>-supabase` (outside the repo). It is built from the byte-preserving adapted baseline + all 17 migrations (090000–091600) and must be `FINGERPRINT-SAME` as `catalog_fingerprint.after_phase3b.txt` before anything else runs. The keys come from `supabase status -o env` in process memory and are never written to disk. No dump is written or committed.
+- **Database.** A local Supabase stack, project `sec01-local`, in `<scratch>-supabase` (outside the repo). It is built from the committed `supabase/migrations`, applied in order as `postgres`: the sanitized schema-only baseline (`00000000000000_baseline.sql`), then all 17 migrations (090000–091600). These are the same files `supabase db reset` applies. It must be `FINGERPRINT-SAME` as `catalog_fingerprint.after_phase3b.txt` before anything else runs. The keys come from `supabase status -o env` in process memory and are never written to disk. No dump is written or committed.
 - **31337 never enters production config.** No file under `packages/*/src`, `apps/*/src`, `apps/web/lib` or `foundry/script` mentions 31337 or an `anvil` network entry. Instead, `scripts/rehearsal/src/launch.ts <generate-addresses|prepare-deployment|indexer>`:
   1. refuses unless `REHEARSAL=1`, `CHAIN_ID=31337`, all URLs are loopback and `REHEARSAL_ADDRESSES_FILE` is set;
   2. **in process memory only**, pushes 31337 to `SUPPORTED_CHAIN_IDS`, sets `NETWORK_CHAIN_IDS.anvil`, `VIEM_CHAINS_BY_ID[31337]` and `CONTRACT_ADDRESSES[31337]`. That last one is imported from the **generator's own output file** in scratch, so the indexer consumes exactly what the generator wrote;
@@ -82,9 +81,11 @@ The project rule against `forge --broadcast` has one explicit exception, for thi
 
 Command: `pnpm --filter @marketplace/rehearsal anvil-e2e -- --scratch <scratchpad>/final3`. Result: exit 0, **16/16 steps, 183/183 checks, 0 failed.** Foundry 1.5.1 and Supabase CLI 2.119.0 on Windows 10, with Docker Desktop (4 GB VM).
 
+Re-run 2026-12-04 (Phase B2, the DB built from the committed `supabase/migrations`, no local baseline file): exit 0, **16/16 steps, 183/183 checks**, `FINGERPRINT-SAME`, final reconciliation 0 mismatches (203 indexed events = 203 activity rows). Same findings, F-1 and F-2.
+
 | Step | Checks | Result |
 |---|---:|---|
-| 1. local DB: adapted baseline + 17 migrations | 2 | `FINGERPRINT-SAME` as `after_phase3b.txt` |
+| 1. local DB: baseline + 17 migrations | 2 | `FINGERPRINT-SAME` as `after_phase3b.txt` |
 | 2. Anvil + Deploy → Configure → Verify (real scripts) + collections | 23 | See below |
 | 3. generate-addresses (rules 1–10) + ABIs + validate:integration | 14 | See below |
 | 4. prepare-deployment | 11 | See below |
@@ -219,4 +220,4 @@ No contract-source, DB or web defect was found. Every unexpected revert seen was
   - `CreateHypurr` was not run (its `ipfs://` base URI would reach public gateways);
   - automatic reorg rollback does not exist (detection, halt and operator rewind were rehearsed).
 - **Phase 7 seed:** `reconcile-cli.ts` (read-only; refuses remote URLs without `--allow-remote`).
-- **CI proposal (not added).** A `rehearsal` job on `ubuntu-latest`: Foundry 1.5.1 + Docker (`supabase start`) + `pnpm --filter @marketplace/rehearsal anvil-e2e -- --scratch $RUNNER_TEMP/rehearsal`, ~8–10 min, no secrets. **Blocker:** `packages/database/baseline/baseline_schema.sql` is gitignored. It needs a sanitized schema-only baseline committed, or the job building from the fingerprinted catalog.
+- **CI proposal (not added).** A `rehearsal` job on `ubuntu-latest`: Foundry 1.5.1 + Docker (`supabase start`) + `pnpm --filter @marketplace/rehearsal anvil-e2e -- --scratch $RUNNER_TEMP/rehearsal`, ~8–10 min, no secrets. The former blocker (a gitignored baseline) is gone: since Phase B2 the sanitized baseline is committed in `supabase/migrations`, so the job needs no local files. Planned in FINAL_PLAN F3.

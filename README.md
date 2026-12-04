@@ -97,7 +97,7 @@ Prerequisites:
 - Node.js 22
 - pnpm 9
 - [Foundry](https://book.getfoundry.sh/) v1.5.1
-- Docker and the Supabase CLI, for local database work
+- Docker and the Supabase CLI v2 (tested with 2.119.0), for local database work
 
 ```bash
 git clone https://github.com/Carl0xFabCol/nft-marketplace.git
@@ -123,7 +123,19 @@ pnpm --filter @marketplace/contracts generate:abis:check
 | `apps/indexer/.env.example` → `apps/indexer/.env` | Indexer (`CHAIN_ID`, RPC URLs, Supabase service key) |
 | `packages/contracts/foundry/.env.example` → `.env` | Foundry deploy scripts (deployer key; testnet only) |
 
-**Run the apps.** You need your own Supabase project with the schema applied.
+**Database.** The schema is the Supabase CLI project in `supabase/`. `supabase/migrations` holds a sanitized, schema-only baseline (`00000000000000_baseline.sql`) followed by the 17 incremental migrations. Locally, from the repository root (Docker running):
+
+```bash
+supabase start      # applies supabase/migrations on the first start
+supabase db reset   # rebuild the local database from scratch at any time
+SEC01_TEST_DB_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
+  pnpm --filter @marketplace/database test:rls -- --workdir ../..        # pgTAP: 237 tests
+pnpm --filter @marketplace/database gen:types:local -- --workdir ../.. --check
+```
+
+For a hosted project, `supabase link --project-ref <ref>` and then `supabase db push` apply the same files. No seed is needed: the indexer's `prepare-deployment` writes its start block.
+
+**Run the apps.** You need a Supabase project (local or hosted) with the schema applied.
 
 ```bash
 pnpm dev:web       # http://localhost:3000
@@ -131,8 +143,8 @@ pnpm dev:indexer   # one chain per process, selected by CHAIN_ID
 ```
 
 Notes:
-- `packages/database/migrations` are incremental migrations on top of a baseline schema that is not committed. A fresh Supabase project therefore needs that baseline first.
-- The end-to-end rehearsal also needs the baseline. See [docs/PHASE5_REHEARSAL.md](docs/PHASE5_REHEARSAL.md).
+- The baseline is proven equal to the reviewed schema: after all migrations, `packages/database/scripts/rehearsal/catalog_fingerprint.sql` must print exactly `catalog_fingerprint.after_phase3b.txt`. Keep its bytes as they are (`.gitattributes` marks it `-text`).
+- The end-to-end rehearsal builds its database from the same files. See [docs/PHASE5_REHEARSAL.md](docs/PHASE5_REHEARSAL.md).
 - The indexer ships as a container image: `apps/indexer/Dockerfile` runs it with `tsx`. Build it from the repository root: `docker build -f apps/indexer/Dockerfile .`
 
 ## Contributing and security

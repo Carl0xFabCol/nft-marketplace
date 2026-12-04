@@ -26,7 +26,6 @@ keystore/
 *.backup
 *.bak
 backups/
-baseline_schema.sql
 
 AGENTS.md
 CLAUDE.md
@@ -45,7 +44,6 @@ packages/contracts/foundry/out
 packages/contracts/foundry/cache
 packages/contracts/foundry/broadcast
 packages/contracts/foundry/deployments/test-artifacts
-packages/database/baseline/
 
 .claude
 .kilo/
@@ -53,5 +51,10 @@ packages/database/baseline/
 *.log
 
 .turbo
+# Raw pg_dump of the original project: local only. The committed, sanitized
+# schema-only copy is supabase/migrations/00000000000000_baseline.sql.
+baseline_schema.sql
+packages/database/baseline/
+
 # Supabase CLI local state (linked project ref, pooler URL): never commit.
 supabase/.temp/
