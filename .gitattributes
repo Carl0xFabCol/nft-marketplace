@@ -11,3 +11,8 @@ packages/database/scripts/rehearsal/*.sql text eol=lf
 # OpenZeppelin and forge-std are vendored (tracked files, not submodules) so the
 # creation-code hashes stay reproducible. Keep them out of GitHub's language stats.
 packages/contracts/foundry/lib/** linguist-vendored
+
+# Solidity sources: the compiler embeds a hash of each source in the bytecode
+# metadata, so CRLF vs LF checkouts produce different creation code. Pin LF so
+# generate-addresses rule 10 (creation-code hash) matches on every OS.
+*.sol text eol=lf
