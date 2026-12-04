@@ -18,7 +18,6 @@ export const PRODUCTION_ROOTS = [
   "apps/web/actions",
   "apps/web/app",
   "apps/web/components",
-  "apps/web/constants",
   "apps/web/hooks",
   "apps/web/lib",
   "apps/web/services",

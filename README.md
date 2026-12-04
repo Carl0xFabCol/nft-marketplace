@@ -1,239 +1,144 @@
-# Marketplace — Production-Grade NFT Marketplace
+# NFT Marketplace
 
-![Build Status](https://img.shields.io/badge/build-passing-brightgreen)
-![Version](https://img.shields.io/badge/version-0.0.0-blue)
-![License](https://img.shields.io/badge/license-MIT-lightgrey)
-![Next.js](https://img.shields.io/badge/Next.js-16-black)
-![Turborepo](https://img.shields.io/badge/Turborepo-2.0-orange)
-![Supabase](https://img.shields.io/badge/Supabase-Postgres-green)
-![Solidity](https://img.shields.io/badge/Solidity-0.8.24-363636)
-![Foundry](https://img.shields.io/badge/Foundry-1c9a73)
-![Viem](https://img.shields.io/badge/Viem-4d4dfb)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178c6)
+[![CI](https://github.com/Carl0xFabCol/nft-marketplace/actions/workflows/ci.yml/badge.svg)](https://github.com/Carl0xFabCol/nft-marketplace/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
+![Solidity 0.8.24](https://img.shields.io/badge/Solidity-0.8.24-363636)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 
-A production-grade, high-performance NFT marketplace with a modular three-contract architecture (Core + Bids + Router), a Viem-based event indexer with provider pooling, and a Next.js 16 frontend with optimistic UI and Supabase Realtime. Deployed on Sepolia.
+An NFT marketplace monorepo:
+- Solidity contracts: Core + Bids + Router, plus a LaunchPad;
+- a viem-based event indexer;
+- a Supabase/Postgres read model;
+- a Next.js 16 frontend.
 
-## 🎯 Why This Project Exists
+It is built as a portfolio project with the focus on **correctness across the seams**: the database provably matches the chain.
 
-Directly querying the blockchain for marketplace data (like listing all NFTs or searching for collections) is slow and provides a poor user experience.
+> **Status: testnet only. The contracts are not third-party audited.** See [SECURITY.md](SECURITY.md).
 
-This project solves this by implementing an **Event Indexing Pattern**:
+## What it does
 
-1. **Indexer**: Continuously monitors the blockchain for specific smart contract events.
-2. **Database**: Persists these events into a relational database (Supabase) in a query-optimized format.
-3. **Frontend**: Queries the database for fast reads while interacting with smart contracts for writes.
+- List, batch-list, update, cancel and buy NFTs (single and batch).
+- Token bids and collection bids (with quantity). Acceptance uses on-chain quotes with slippage bounds, so a fee or royalty change can never underpay the seller.
+- ERC-2981 royalties with per-collection fallback and override.
+- LaunchPad for deploying new collections.
+- Reads come from an indexed Postgres model (fast); writes go straight to the contracts.
 
-This ensures an instantaneous UI while maintaining the decentralization and security of the Ethereum blockchain.
-
-## ✨ Features
-
-- 🛒 **NFT Marketplace**: Complete flow for listing, bidding, and purchasing NFTs.
-- ⚡ **High-Performance Indexer**: Viem-based indexer that polls blockchain events and keeps the database in sync.
-- 🛡️ **Type-Safe Infrastructure**: Shared domain types and ABIs across the entire monorepo, ensuring consistency between the indexer and frontend.
-- 🏗️ **Modular Monorepo**: Powered by Turborepo for optimized build pipelines and shared configuration.
-- 🌐 **Sepolia Integration**: Fully deployed and tested on the Ethereum Sepolia testnet.
-- ⚡ **Modern Frontend**: Built with Next.js 16 App Router, Wagmi, and React Query for a seamless Web3 experience.
-
-## 🏗️ Deployed Contracts (Sepolia)
-
-| Contract | Address | Etherscan |
-|----------|---------|-----------|
-| `Marketplace` (router) | `0x880176caEd2C38F889e5E0AD6Ae55A871dd0f3B5` | [View](https://sepolia.etherscan.io/address/0x880176caEd2C38F889e5E0AD6Ae55A871dd0f3B5) |
-| `MarketplaceCore` | `0x80D414fAD89E471E46c97B66F2B567e1b970A5C0` | [View](https://sepolia.etherscan.io/address/0x80D414fAD89E471E46c97B66F2B567e1b970A5C0) |
-| `MarketplaceBids` | `0x66759517050c84A1AC239C4D37FfB7A2de05F37f` | [View](https://sepolia.etherscan.io/address/0x66759517050c84A1AC239C4D37FfB7A2de05F37f) |
-
-## 🛠 Tech Stack
-
-### Frontend
-
-- **Framework**: Next.js 16 (App Router)
-- **Web3**: Wagmi, Viem, React Query
-- **Styling**: Tailwind CSS
-- **State Management**: React Context / React Query
-
-### Backend & Indexing
-
-- **Runtime**: Node.js
-- **Indexer**: Viem (Blockchain event polling)
-- **Database**: Supabase (PostgreSQL)
-- **Client**: Supabase JS SDK
-
-### Multi-chain
-
-- Contracts are deployed on **Sepolia** (11155111) and **Elysium** (99801).
-- `getContractAddresses(chainId)` returns `undefined` for a chain without a deployment (no fallback); `requireContractAddresses(chainId)` throws. The web app shows one data chain (`DATA_CHAIN_ID`, Elysium) and refuses writes from a wallet on any other chain.
-
-- **Runtime**: Node.js
-- **Indexer**: Viem (Blockchain event polling)
-- **Database**: Supabase (PostgreSQL)
-- **Client**: Supabase JS SDK
-
-### Tooling
-
-- **Monorepo**: Turborepo, pnpm
-- **Language**: TypeScript
-- **Linting/Formatting**: ESLint, Prettier
-
-## 📐 Architecture
-
-The project follows a decoupled architecture where the blockchain acts as the source of truth, but the database serves the read-heavy frontend.
+## Architecture
 
 ```mermaid
-graph TD
-    subgraph "Blockchain (Sepolia)"
-        Contracts[Smart Contracts]
-        Events[Contract Events]
+flowchart LR
+    subgraph Chain["EVM chain (Sepolia / Elysium)"]
+        Router["Marketplace (router)"]
+        Core["MarketplaceCore<br/>listings, sales"]
+        Bids["MarketplaceBids<br/>token & collection bids"]
+        LP["LaunchPad"]
+        Router --> Core
+        Router --> Bids
     end
 
-    subgraph "Backend Services"
-        Indexer[Indexer Node.js]
-        DB[(Supabase DB)]
+    subgraph Indexer["apps/indexer"]
+        Poll["poll logs<br/>head − CONFIRMATIONS"]
+        Handlers["idempotent handlers<br/>exact wei"]
+        Cursor["cursor + block hash<br/>(reorg detection)"]
+        Poll --> Handlers --> Cursor
     end
 
-    subgraph "Frontend"
-        Web[Next.js App]
+    DB[("Supabase / Postgres<br/>chain-scoped read model")]
+
+    subgraph Web["apps/web (Next.js)"]
+        UI["UI + wagmi/viem"]
+        Svc["services (RLS-aware reads)"]
     end
 
-    Contracts --> Events
-    Events --> Indexer
-    Indexer --> DB
-    DB --> Web
-    Web --> Contracts
+    Gen["packages/contracts<br/>generated ABIs + verified addresses"]
+
+    Chain -- events --> Poll
+    Handlers --> DB
+    DB --> Svc --> UI
+    UI -- transactions --> Router
+    Gen -. ABIs/addresses .-> Indexer
+    Gen -. ABIs/addresses .-> Web
 ```
 
-### Core Components
+| Path | What |
+|---|---|
+| `packages/contracts/foundry` | Solidity sources, Foundry tests (unit, invariant, integration), deploy/verify scripts |
+| `packages/contracts` | Generated ABIs and addresses, the generators and their CI `--check` modes |
+| `packages/database` | SQL migrations, typed repositories, pgTAP/RLS tests |
+| `packages/shared` | Domain types and constants shared by indexer and web |
+| `apps/indexer` | Event indexer (single chain per process) |
+| `apps/web` | Next.js 16 App Router frontend |
+| `scripts/rehearsal` | End-to-end rehearsal on a throwaway Anvil chain with exact DB-vs-chain reconciliation |
 
-- **`apps/web`**: The user-facing marketplace. It reads from Supabase and writes to the blockchain.
-- **`apps/indexer`**: A dedicated worker that listens to blockchain events and updates the database.
-- **`packages/contracts`**: The single source of truth for ABIs and contract addresses.
-- **`packages/shared`**: Universal domain types and constants used by both the indexer and web app.
-- **`packages/database`**: Server-side database repositories used by the indexer for secure writes.
+## Deployments
 
-## 📂 Repository Structure
+Addresses are generated from verified deployment records (`packages/contracts/src/addresses.ts`). The table below is filled in by hand.
 
-```text
-marketplace/
-├── apps/
-│   ├── web/           # Next.js 16 frontend
-│   └── indexer/       # Viem-based blockchain event indexer
-├── packages/
-│   ├── contracts/      # ABIs & deployed contract addresses
-│   ├── shared/         # Domain types + universal constants
-│   ├── database/      # Supabase client factory + typed repositories
-│   └── config/         # Shared tsconfig & ESLint configs
-├── docs/               # Architecture, conventions, and roadmap
-├── turbo.json          # Turborepo pipeline configuration
-└── pnpm-workspace.yaml # pnpm workspace definition
-```
+| Network | Chain ID | Marketplace (router) | MarketplaceCore | MarketplaceBids | LaunchPad | Explorer |
+|---|---|---|---|---|---|---|
+| Sepolia | 11155111 | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<EXPLORER_URL>` |
+| Elysium testnet | 99801 | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<EXPLORER_URL>` |
+| Elysium mainnet | 99901 | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<EXPLORER_URL>` |
 
-## 🚀 Getting Started
+## Technical decisions
 
-### Prerequisites
+These are summarized here. The full story is in [docs/ENGINEERING_NOTES.md](docs/ENGINEERING_NOTES.md).
 
-- **Node.js**: `>=18`
-- **pnpm**: `>=9`
-- **Supabase Account**: For database and authentication.
-- **RPC Provider**: (e.g., Alchemy or Infura) for blockchain connectivity.
+- **Generated, gated ABIs and addresses.** Nothing is hand-pasted. CI fails if the committed ABIs are not byte-identical to a fresh regeneration. Addresses come only from records verified against on-chain state, with creation-code hashes matching the repo's build.
+- **Chain-scoped identity.** `chain_id` is part of every listing, bid, collection, activity and cursor identity. The same contract address on two chains never collides.
+- **Exact-wei math.** Wei stays `bigint` and is stored as `numeric(78,0)`. A guard test forbids `Number(price)` in the indexer.
+- **Idempotent indexer, safe cursor.** It uses a confirmation lag and unique on-chain event identities. The cursor never advances past a failed event. Replaying a range is a no-op. A reorg below the cursor halts the indexer loudly (see [docs/REORG_ROLLBACK_DESIGN.md](docs/REORG_ROLLBACK_DESIGN.md)).
+- **Authorization at the database boundary.** Writes that need elevated rights go through server-side code or RLS-checked RPCs, never the browser's anon key.
+- **End-to-end rehearsal.** The real deploy scripts, real indexer process and real web services run on Anvil and a local Supabase stack. The run ends with 203 indexed events = 203 activity rows and 0 mismatches (see [docs/PHASE5_REHEARSAL.md](docs/PHASE5_REHEARSAL.md)).
 
-### Installation
+## Running locally
 
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/Carl0xFabCol/nft-marketplace.git
-   cd nft-marketplace
-   ```
-
-2. **Install dependencies**
-   ```bash
-   pnpm install
-   ```
-
-### Environment Variables
-
-Create `.env` files in the respective app directories.
-
-#### `apps/web/.env`
-
-| Variable                        | Description                   |
-| :------------------------------ | :---------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`      | Your Supabase project URL     |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Your Supabase anon public key |
-
-#### `apps/indexer/.env`
-
-| Variable               | Description                                  |
-| :--------------------- | :------------------------------------------- |
-| `SUPABASE_SERVICE_KEY` | Supabase service_role key (admin access)     |
-| `RPC_URL`              | Your Ethereum RPC provider URL               |
-| `ETHERSCAN_API_KEY`    | Optional: Etherscan API key for verification |
-
-## 🛠 Development
-
-### Available Scripts
-
-| Command                | Description                                 |
-| :--------------------- | :------------------------------------------ |
-| `pnpm dev`             | Runs all apps in development mode via Turbo |
-| `pnpm build`           | Builds all projects                         |
-| `pnpm lint`            | Runs linting across the monorepo            |
-| `pnpm dev:web`         | Starts only the frontend                    |
-| `pnpm dev:indexer`     | Starts only the indexer                     |
-| `pnpm build:contracts` | Builds the contracts package                |
-
-### Running the Project
-
-To start the entire stack:
+Prerequisites:
+- Node.js 22
+- pnpm 9
+- [Foundry](https://book.getfoundry.sh/) v1.5.1
+- Docker and the Supabase CLI, for local database work
 
 ```bash
-pnpm dev
+git clone https://github.com/Carl0xFabCol/nft-marketplace.git
+cd nft-marketplace
+pnpm install --frozen-lockfile
 ```
 
-### Docker (One-Command Local Dev)
-
-For a full local environment (web + indexer + local Supabase), use Docker Compose:
+**Tests and checks (no secrets, no network).** This is the same set CI runs:
 
 ```bash
-cp apps/web/.env.example apps/web/.env.local
-cp apps/indexer/.env.example apps/indexer/.env
-docker-compose up --build
-# Web: http://localhost:3000
-# Indexer logs: docker-compose logs -f indexer
+pnpm turbo run typecheck
+pnpm turbo run test
+pnpm validate:integration --chain-id 99801
+cd packages/contracts/foundry && forge build && forge test
+pnpm --filter @marketplace/contracts generate:abis:check
 ```
 
-The Docker setup includes a local Supabase stack (Postgres + Realtime) for development.
-See `docker-compose.yml` for configuration details.
+**Environment.** Copy the examples and fill in your own values. Each one has names and comments only:
 
-## 📚 Documentation
+| File | Used by |
+|---|---|
+| `apps/web/.env.example` → `apps/web/.env.local` | Next.js app (Supabase URL + anon key, server-only service key) |
+| `apps/indexer/.env.example` → `apps/indexer/.env` | Indexer (`CHAIN_ID`, RPC URLs, Supabase service key) |
+| `packages/contracts/foundry/.env.example` → `.env` | Foundry deploy scripts (deployer key; testnet only) |
 
-| Document | Description |
-|----------|-------------|
-| [Web Architecture](docs/web-architecture.md) | Full system architecture, data flows, trade-offs |
-| [Smart Contracts & Packages](docs/packages-architecture.md) | Three-contract design, shared packages, contract addresses |
-| [Indexer](docs/indexer-architecture.md) | Provider pooling, batching, handler registry, crash recovery |
-| [LaunchPad System Tasks](docs/launchpad-system-tasks.md) | LaunchPad feature roadmap and tasks |
-| [ADR-001](docs/adr/001-modular-contracts.md) | Why three contracts (Core/Bids/Router) — planned |
-| [ADR-002](docs/adr/002-event-indexing.md) | Event-driven indexing strategy — planned |
-| [ADR-003](docs/adr/003-optimistic-ui.md) | Optimistic UI with idempotent reconciliation — planned |
+**Run the apps.** You need your own Supabase project with the schema applied.
 
-## 🗺 Roadmap
+```bash
+pnpm dev:web       # http://localhost:3000
+pnpm dev:indexer   # one chain per process, selected by CHAIN_ID
+```
 
-- [ ] **Performance**: Implement queue-based indexing (e.g., BullMQ) for better reliability.
-- [ ] **Code Quality**: Implement comprehensive test suite (Unit & Integration).
-- [ ] **Refactor**: Decompose the `hooks/Contract.ts` god-file into domain-specific hooks.
-- [ ] **Multichain**: Support for multiple EVM chains.
-- [ ] **CI/CD**: GitHub Actions for automated testing and deployment.
+Notes:
+- `packages/database/migrations` are incremental migrations on top of a baseline schema that is not committed. A fresh Supabase project therefore needs that baseline first.
+- The end-to-end rehearsal also needs the baseline. See [docs/PHASE5_REHEARSAL.md](docs/PHASE5_REHEARSAL.md).
+- The indexer ships as a container image: `apps/indexer/Dockerfile` runs it with `tsx`. Build it from the repository root: `docker build -f apps/indexer/Dockerfile .`
 
-## 🤝 Contributing
+## Contributing and security
 
-Contributions are welcome! Please follow these steps:
+Issues and PRs are welcome; CI must be green. Report security problems privately: see [SECURITY.md](SECURITY.md).
 
-1. Fork the repository.
-2. Create a feature branch: `git checkout -b feature/AmazingFeature`.
-3. Commit your changes: `git commit -m 'Add some AmazingFeature'`.
-4. Push to the branch: `git push origin feature/AmazingFeature`.
-5. Open a Pull Request.
+## License
 
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
+[MIT](LICENSE)

@@ -10,6 +10,23 @@ coverage
 .env.development
 .env.test
 .env.staging
+.env.*
+!.env.example
+
+# Key material and wallets
+*.pem
+*.key
+*.p12
+keystore/
+**/keystores/
+
+# Database dumps and backups
+*.dump
+*.sql.gz
+*.backup
+*.bak
+backups/
+baseline_schema.sql
 
 AGENTS.md
 CLAUDE.md
@@ -18,13 +35,11 @@ apps/web/.next
 apps/indexer/dist
 
 docs/*
-!docs/PRODUCTION_PLAN.md
-!docs/INTEGRATION_AUDIT.md
-!docs/SEC01_STATUS.md
-!docs/PHASE2_RUNBOOK.md
-!docs/PHASE3B_RUNBOOK.md
+!docs/ENGINEERING_NOTES.md
 !docs/REORG_ROLLBACK_DESIGN.md
 !docs/PHASE5_REHEARSAL.md
+# Internal audit/status docs and runbooks: local only (history still has them).
+docs/internal/
 
 packages/contracts/foundry/out
 packages/contracts/foundry/cache
@@ -33,5 +48,10 @@ packages/contracts/foundry/deployments/test-artifacts
 packages/database/baseline/
 
 .claude
+.kilo/
+.cline/
+*.log
 
 .turbo
+# Supabase CLI local state (linked project ref, pooler URL): never commit.
+supabase/.temp/

@@ -542,7 +542,7 @@ WHERE chain_id = 11155111;
 
 ## 📄 License
 
-MIT © HYPERMARKET
+MIT. See the repository [LICENSE](../../LICENSE).
 
 ---
 

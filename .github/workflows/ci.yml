@@ -86,7 +86,7 @@ jobs:
     name: Integration contract tests
     runs-on: ubuntu-latest
     # Blocking since Phase 4: every audit defect these checks encoded is fixed
-    # (see "Known-failing tests" in docs/PRODUCTION_PLAN.md). Do not weaken a
+    # (see docs/ENGINEERING_NOTES.md). Do not weaken a
     # check to turn this green; fix the code it points at.
     steps:
       - uses: actions/checkout@v4

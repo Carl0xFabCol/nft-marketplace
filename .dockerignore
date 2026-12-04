@@ -1,0 +1,27 @@
+# Secrets and local config never enter the build context.
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+
+# Dependencies and build output (installed/built inside the image).
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+
+# Not needed by the indexer image.
+.git
+.github
+.claude
+.kilo
+docs
+packages/contracts/foundry
+packages/database/baseline
+packages/database/tests
+packages/database/tests-realdata
+packages/database/scripts
+scripts/rehearsal/src
