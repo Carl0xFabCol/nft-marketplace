@@ -10,10 +10,10 @@
 
 Please **do not** open a public issue for security problems.
 
-1. Use GitHub's **private vulnerability reporting**: the repository's *Security* tab → *Report a vulnerability*.
-2. If that is unavailable, contact the maintainer at: `<SECURITY_CONTACT>`.
+Use GitHub's **private vulnerability reporting**: the repository's _Security_ tab → _Report a vulnerability_.
 
 Please include:
+
 - the affected component (contracts, indexer, web app, database migrations);
 - the commit or deployment it applies to;
 - reproduction steps or a proof of concept against a **local** chain or database.
@@ -25,12 +25,14 @@ You can expect an acknowledgement within a reasonable time. This is a one-person
 ## Scope
 
 In scope:
+
 - Solidity contracts in `packages/contracts/foundry/src`
 - the indexer in `apps/indexer`
 - the web app in `apps/web`
 - the database migrations in `packages/database/migrations`
 
 Out of scope:
+
 - third-party dependencies (report those upstream)
 - vendored libraries under `packages/contracts/foundry/lib`
 - test fixtures that intentionally use Anvil's public test keys
