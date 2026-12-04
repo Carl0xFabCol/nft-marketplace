@@ -39,8 +39,12 @@ export const CONTRACT_ADDRESSES: Record<number, ContractAddresses> = {
   99801: ELYSIUM_ADDRESSES,
 }
 
-/** The project's default chain (Elysium). Never used as an address fallback. */
-export const DEFAULT_ADDRESSES_CHAIN_ID = 99801 // Elysium
+/**
+ * The project's default chain (Sepolia), equal to `DEFAULT_CHAIN_ID` in
+ * @marketplace/shared. Never used as an address fallback. It has no entry in
+ * CONTRACT_ADDRESSES until C4, so it resolves to `undefined` (fail closed).
+ */
+export const DEFAULT_ADDRESSES_CHAIN_ID = 11155111 // Sepolia
 
 /**
  * Deployed contract addresses for `chainId`, or `undefined` when nothing is

@@ -120,7 +120,8 @@ describe("validate:integration", () => {
   })
 
   // Was a known failure (indexer default 11155111 vs 99801 elsewhere); green since
-  // Phase 3A (ADDR-3): the indexer has no default, shared and contracts agree on 99801.
+  // Phase 3A (ADDR-3): the indexer has no default, shared and contracts agree
+  // (on 11155111 since FINAL_PLAN B1).
   it("(f) DEFAULT_CHAIN_ID is consistent across shared, contracts and indexer", async () => {
     const whenUnset = await loadEnvWithoutChainId()
     expect(

@@ -7,10 +7,9 @@ const SEPOLIA = 11155111
 const ELYSIUM = 99801
 
 describe("chainGuard", () => {
-  it("keeps an Elysium page pinned to Elysium when the wallet is disconnected", () => {
-    // wagmi's first configured chain is Sepolia; the page must not inherit it.
+  it("pins the page to the default chain (Sepolia), never to the wallet's chain", () => {
     expect(SUPPORTED_CHAINS[0].id).toBe(SEPOLIA)
-    expect(requireSupportedChainId(DEFAULT_CHAIN_ID)).toBe(ELYSIUM)
+    expect(requireSupportedChainId(DEFAULT_CHAIN_ID)).toBe(SEPOLIA)
     expect(() => assertWalletChain(undefined, DEFAULT_CHAIN_ID)).toThrow(ChainGuardError)
   })
 

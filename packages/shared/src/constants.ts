@@ -12,10 +12,18 @@ export const CHAIN_IDS = {
 
 export type ChainId = (typeof CHAIN_IDS)[keyof typeof CHAIN_IDS]
 
-/** The chain the marketplace is currently deployed on */
-export const DEFAULT_CHAIN_ID: ChainId = CHAIN_IDS.ELYSIUM
+/**
+ * The product chain: the one the web app shows and writes to (FINAL_PLAN B1).
+ * Must equal `DEFAULT_ADDRESSES_CHAIN_ID` in @marketplace/contracts
+ * (validate:integration check (f)).
+ */
+export const DEFAULT_CHAIN_ID: ChainId = CHAIN_IDS.SEPOLIA
 
-/** All chains the marketplace UI/indexer can operate against, selectable side-by-side */
+/**
+ * Chains an indexer process may be configured for (CHAIN_ID). Elysium stays
+ * supported as a secondary chain for the indexer and CI; the web app itself is
+ * Sepolia-only (apps/web/lib/chains.ts).
+ */
 export const SUPPORTED_CHAIN_IDS: ChainId[] = [CHAIN_IDS.SEPOLIA, CHAIN_IDS.ELYSIUM]
 
 /** ERC721 zero address — used to filter burned/null tokens */

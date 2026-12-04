@@ -18,8 +18,8 @@ describe("contracts addresses", () => {
     expect(CONTRACT_ADDRESSES[99801]).toBe(ELYSIUM_ADDRESSES)
   })
 
-  it("DEFAULT_ADDRESSES_CHAIN_ID defaults to Elysium", () => {
-    expect(DEFAULT_ADDRESSES_CHAIN_ID).toBe(99801)
+  it("DEFAULT_ADDRESSES_CHAIN_ID defaults to Sepolia", () => {
+    expect(DEFAULT_ADDRESSES_CHAIN_ID).toBe(11155111)
   })
 
   // FINAL_PLAN B1: no verified Sepolia deployment exists until C4, so Sepolia
@@ -45,6 +45,7 @@ describe("contracts addresses", () => {
   it("requireContractAddresses throws for unknown chains and resolves known ones", () => {
     expect(() => requireContractAddresses(1)).toThrow(/chainId 1/)
     expect(requireContractAddresses(99801)).toBe(ELYSIUM_ADDRESSES)
-    expect(CONTRACT_ADDRESSES[DEFAULT_ADDRESSES_CHAIN_ID]).toBe(ELYSIUM_ADDRESSES)
+    // The default chain has no deployment until C4: it must not borrow Elysium's.
+    expect(getContractAddresses(DEFAULT_ADDRESSES_CHAIN_ID)).toBeUndefined()
   })
 })

@@ -56,9 +56,11 @@ beforeEach(() => {
 })
 
 describe("data chain", () => {
-  it("is Elysium and has contracts", () => {
-    expect(DATA_CHAIN_ID).toBe(ELYSIUM)
-    expect(requireChainContracts(DATA_CHAIN_ID)).toBe(ELYSIUM_ADDRESSES)
+  // FINAL_PLAN B1: Sepolia is the product chain but has no verified deployment
+  // until C4, so it must fail closed ("not deployed") rather than borrow addresses.
+  it("is Sepolia and fails closed until its deployment lands (C4)", () => {
+    expect(DATA_CHAIN_ID).toBe(SEPOLIA)
+    expect(() => requireChainContracts(DATA_CHAIN_ID)).toThrow(/not deployed on Sepolia/)
   })
 })
 
