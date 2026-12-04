@@ -123,7 +123,7 @@ export async function setupLocalDb(p: DbPaths, log: (m: string) => void): Promis
   await mustPsql(adapted.main, "postgres", "baseline")
   await mustPsql(adapted.asSupabaseAdmin, "supabase_admin", "baseline default ACLs")
 
-  const migDir = path.join(p.repoRoot, "packages", "database", "migrations")
+  const migDir = path.join(p.repoRoot, "supabase", "migrations")
   const migrations = readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort()
   for (const m of migrations) {
     await mustPsql(readFileSync(path.join(migDir, m)), "postgres", m)
