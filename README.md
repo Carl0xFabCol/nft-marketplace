@@ -133,7 +133,7 @@ pnpm dev:indexer   # one chain per process, selected by CHAIN_ID
 Notes:
 - `packages/database/migrations` are incremental migrations on top of a baseline schema that is not committed. A fresh Supabase project therefore needs that baseline first.
 - The end-to-end rehearsal also needs the baseline. See [docs/PHASE5_REHEARSAL.md](docs/PHASE5_REHEARSAL.md).
-- `docker-compose.yml` is a legacy dev setup and is not maintained. The indexer image in `apps/indexer/Dockerfile` runs the indexer with `tsx`.
+- The indexer ships as a container image: `apps/indexer/Dockerfile` runs it with `tsx`. Build it from the repository root: `docker build -f apps/indexer/Dockerfile .`
 
 ## Contributing and security
 
