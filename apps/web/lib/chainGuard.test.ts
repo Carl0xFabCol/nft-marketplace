@@ -14,12 +14,18 @@ describe("chainGuard", () => {
   })
 
   it("rejects a write when the connected wallet is on another chain", () => {
-    expect(() => assertWalletChain(SEPOLIA, ELYSIUM)).toThrow(/Wrong network/)
     expect(() => assertWalletChain(ELYSIUM, SEPOLIA)).toThrow(/Wrong network/)
+    expect(() => assertWalletChain(1, SEPOLIA)).toThrow(/Wrong network/)
   })
 
   it("allows a write when the wallet and page chains match", () => {
-    expect(assertWalletChain(ELYSIUM, ELYSIUM)).toBe(ELYSIUM)
+    expect(assertWalletChain(SEPOLIA, SEPOLIA)).toBe(SEPOLIA)
+  })
+
+  it("does not support Elysium as a web page chain (Sepolia-only since B1)", () => {
+    expect(SUPPORTED_CHAINS.map((c) => c.id)).toEqual([SEPOLIA])
+    expect(isSupportedChainId(ELYSIUM)).toBe(false)
+    expect(() => assertWalletChain(ELYSIUM, ELYSIUM)).toThrow("unsupported chain")
   })
 
   it("fails closed for missing or unsupported page chains", () => {

@@ -45,7 +45,7 @@ vi.mock("next/cache", () => ({
 import { failListingsByTxHash } from "./failBatch"
 
 const HASH = `0x${"a".repeat(64)}`
-const CHAIN_ID = 99801
+const CHAIN_ID = 11155111
 const CALLER = "0x14730853915f8c5cf9c647dbc3ee7ebb9fe67294"
 const OTHER = "0x0000000000000000000000000000000000000001"
 
