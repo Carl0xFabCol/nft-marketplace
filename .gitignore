@@ -53,3 +53,5 @@ packages/database/baseline/
 *.log
 
 .turbo
+# Supabase CLI local state (linked project ref, pooler URL): never commit.
+supabase/.temp/
