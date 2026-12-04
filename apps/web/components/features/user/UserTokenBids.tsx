@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import { FaInbox } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useTx } from "@/app/context/TxContext"
 import { waitForTxConfirmation } from "@/lib/tx"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
@@ -157,7 +157,7 @@ export default function UserTokenBids({ tokenBids, selectedCollection, batchOps,
                   <span className="flex-1 py-2 pl-6 flex  relative z-10">
                     <div className="flex gap-2 items-center">
                       <span>{formatWei(c.price, 18)}</span>
-                      <HypeIcon />
+                      <NativeSymbol />
                     </div>
                   </span>
                   <div className="flex absolute z-10 right-0 justify-end">

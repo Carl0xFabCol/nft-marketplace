@@ -1,4 +1,4 @@
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { Address } from "viem"
 import { EnrichedUserNFT, UserListing } from "@/types/user.types"
 import { compareWei, formatWei } from "@/lib/wei"
@@ -29,7 +29,7 @@ export function CollectionLabel({ collection }: CollectionLabelProps) {
         <div className="flex-1 flex items-center justify-center">
           {floor.length ? (
             <span className="flex items-center gap-1">
-              {formatWei(floor[0].price, 18)} <HypeIcon />
+              {formatWei(floor[0].price, 18)} <NativeSymbol />
             </span>
           ) : (
             <span>-</span>

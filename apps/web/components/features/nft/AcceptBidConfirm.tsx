@@ -5,7 +5,7 @@ import { createPortal } from "react-dom"
 import { FaGavel } from "react-icons/fa"
 import { formatEther } from "viem"
 import { Modal } from "@/components/ui/Modal"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import type { AcceptQuote, RoyaltySource } from "@/lib/bidAcceptance"
 
 // Confirmation step for accepting a bid (ABI-1). The numbers shown here are the
@@ -27,7 +27,7 @@ function Row({ label, value, strong = false, note }: { label: string; value: big
       </span>
       <span className="flex items-center gap-1 font-mono">
         {formatEther(value)}
-        <HypeIcon className="text-sm" />
+        <NativeSymbol className="text-sm" />
       </span>
     </div>
   )

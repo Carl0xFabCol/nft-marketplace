@@ -4,7 +4,7 @@ import { useState, useMemo } from "react"
 import { Address, erc721Abi, parseEther } from "viem"
 import { useConnection, useWriteContract, useReadContracts, usePublicClient } from "wagmi"
 import { FaTrash } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { MdOutlineLocalOffer } from "react-icons/md"
 import { RiNftFill } from "react-icons/ri"
 import { useContractAddresses } from "@/hooks/useContractAddresses"
@@ -342,7 +342,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
               <div className="flex gap-2 items-center flex-1">
                 <div className="flex gap-1 items-center">
                   <span>{floor ? formatWei(floor) : "-"}</span>
-                  {floor && <HypeIcon className="text-sm" />}
+                  {floor && <NativeSymbol className="text-sm" />}
                 </div>
               </div>
 
@@ -350,7 +350,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
               <div className="flex-1 flex items-center gap-2">
                 <span className="flex items-center gap-1">
                   {royaltyAmount > BigInt(0) ? formatWei(royaltyAmount) : "-"}
-                  {royaltyAmount > BigInt(0) && <HypeIcon className="text-sm" />}
+                  {royaltyAmount > BigInt(0) && <NativeSymbol className="text-sm" />}
                 </span>
                 <span className="text-sm opacity-65">({royaltyPercent ? `${royaltyPercent}%` : "-%"})</span>
               </div>
@@ -395,7 +395,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
               <span className="font-bold text-xl">Total estimated:</span>
               <div className="flex gap-2 items-center text-xl">
                 <span>{formatWei(totalEstimated)}</span>
-                <HypeIcon />
+                <NativeSymbol />
               </div>
             </div>
 

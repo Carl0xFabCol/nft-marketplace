@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { FaInbox } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useAccount } from "wagmi"
 import { Address } from "viem"
 import { UserCollectionBid } from "@/types/user.types"
@@ -67,7 +67,7 @@ export default function CollectionBids({ collectionBids, allBids = true, collect
               <span>Price</span>
               <div className="flex gap-2">
                 <span>(</span>
-                <HypeIcon />
+                <NativeSymbol />
                 <span>)</span>
               </div>
             </div>

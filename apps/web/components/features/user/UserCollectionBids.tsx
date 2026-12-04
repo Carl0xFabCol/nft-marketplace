@@ -5,7 +5,7 @@ import { Collection, UserCollectionBid } from "@/types/user.types"
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { FaInbox } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useTx } from "@/app/context/TxContext"
 import { waitForTxConfirmation } from "@/lib/tx"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
@@ -159,7 +159,7 @@ export default function UserCollectionBids({ collectionBids, collections, batchO
                 <div className="p-2 flex-1 pr-5 pl-5 relative z-10  ">
                   <div className="flex gap-2 items-center">
                     <span>{formatWei(c.price, 18)}</span>
-                    <HypeIcon />
+                    <NativeSymbol />
                   </div>
                 </div>
                 <span className="p-2 flex-1 relative z-10  ">{c.quantity}</span>

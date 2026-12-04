@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { FaGavel, FaTrash } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { RiNftFill } from "react-icons/ri"
 import { useBidToken, useBidTokenBatch } from "@/hooks/useBidActions"
 import { useTx } from "@/app/context/TxContext"
@@ -193,7 +193,7 @@ export function BidCard({ items, collectionAddress, chainId, collectionName, onC
                   {item.price ? (
                     <>
                       <span>{formatWei(item.price)}</span>
-                      <HypeIcon />
+                      <NativeSymbol />
                     </>
                   ) : (
                     <span className="opacity-50">-</span>
@@ -233,7 +233,7 @@ export function BidCard({ items, collectionAddress, chainId, collectionName, onC
               <span className="text-xl font-bold ">Total balance needed: </span>
               <div className="flex items-center gap-2 text-xl">
                 <span>{formatWei(totalValue)}</span>
-                <HypeIcon />
+                <NativeSymbol />
               </div>
             </div>
             {/* Set all price */}

@@ -5,7 +5,7 @@
 
 import { useState } from "react"
 import { FaExternalLinkAlt, FaInbox } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useAccount } from "wagmi"
 import { RiNftFill } from "react-icons/ri"
 import Link from "next/link"
@@ -141,7 +141,7 @@ export default function UserHistory({ activity: initialActivity, userAddress, ch
               {a.price ? (
                 <div className="flex gap-2 items-center">
                   <span>{formatWei(a.price, 18)}</span>
-                  <HypeIcon />
+                  <NativeSymbol />
                 </div>
               ) : (
                 <span>-</span>

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { FaGavel } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useBidCollection } from "@/hooks/useBidActions"
 import { useTx } from "@/app/context/TxContext"
 import { useConnection, usePublicClient } from "wagmi"
@@ -133,7 +133,7 @@ export function ColBidCard({ collectionAddress, chainId, floorPrice, onClose, on
               {floorPrice ? (
                 <>
                   <span className="font-bold">{formatWei(floorPrice)}</span>
-                  <HypeIcon />
+                  <NativeSymbol />
                 </>
               ) : (
                 <span className="opacity-50">No listings</span>
@@ -170,7 +170,7 @@ export function ColBidCard({ collectionAddress, chainId, floorPrice, onClose, on
               <span className="text-sm opacity-75">Total Balance Needed</span>
               <div className="flex items-center gap-2 text-2xl font-bold">
                 <span>{formatWei(totalBalance)}</span>
-                <HypeIcon />
+                <NativeSymbol />
               </div>
             </div>
 

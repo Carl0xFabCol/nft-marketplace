@@ -1,5 +1,5 @@
 import { FaExternalLinkAlt } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { MdCancel, MdGavel, MdLocalOffer, MdShoppingCart, MdSwapHoriz } from "react-icons/md"
 import { Address } from "viem"
 import { formatDistanceToNow } from "date-fns"
@@ -83,7 +83,7 @@ export function NFTHistory({ nft, chainId }: NFTHistoryProps) {
               <div className="col-span-2 flex items-center gap-1">
                 {activity.price ? (
                   <>
-                    <HypeIcon className="text-sm" />
+                    <NativeSymbol className="text-sm" />
                     <span className="font-bold">{formatWei(activity.price)}</span>
                   </>
                 ) : (
