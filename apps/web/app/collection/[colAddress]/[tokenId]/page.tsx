@@ -44,13 +44,13 @@ export async function generateMetadata({ params }: NFTPageProps) {
   const { colAddress, tokenId } = await params
 
   if (!isAddress(colAddress) || !/^\d{1,78}$/.test(tokenId)) {
-    return { title: "NFT not found | Marketplace" }
+    return { title: "NFT not found" }
   }
 
   const nftData = await NFTService.getNFTDetail(colAddress, tokenId, DEFAULT_CHAIN_ID)
 
   return {
-    title: `${nftData?.name || `NFT #${tokenId}`} | Marketplace`,
+    title: nftData?.name || `NFT #${tokenId}`,
     description: `View details for NFT #${tokenId} from collection ${colAddress}`,
     openGraph: {
       images: [nftData?.image_url ?? nftData?.token_uri ?? "/default-nft.png"],
