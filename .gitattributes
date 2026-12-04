@@ -7,3 +7,7 @@ packages/database/migrations/*.sql text eol=lf
 # Rollback/rehearsal SQL: phase3b_down.sql rebuilds CRLF function bodies from LF text.
 packages/database/scripts/rollback/*.sql text eol=lf
 packages/database/scripts/rehearsal/*.sql text eol=lf
+
+# OpenZeppelin and forge-std are vendored (tracked files, not submodules) so the
+# creation-code hashes stay reproducible. Keep them out of GitHub's language stats.
+packages/contracts/foundry/lib/** linguist-vendored
