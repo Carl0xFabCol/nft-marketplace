@@ -3,7 +3,7 @@
 
 # Expected psql outputs compared byte-for-byte by the Phase 2 runbook.
 packages/database/scripts/rehearsal/*.txt text eol=lf
-packages/database/migrations/*.sql text eol=lf
+supabase/migrations/*.sql text eol=lf
 # Rollback/rehearsal SQL: phase3b_down.sql rebuilds CRLF function bodies from LF text.
 packages/database/scripts/rollback/*.sql text eol=lf
 packages/database/scripts/rehearsal/*.sql text eol=lf
@@ -16,3 +16,6 @@ packages/contracts/foundry/lib/** linguist-vendored
 # metadata, so CRLF vs LF checkouts produce different creation code. Pin LF so
 # generate-addresses rule 10 (creation-code hash) matches on every OS.
 *.sol text eol=lf
+# The baseline is a byte-exact pg_dump: function bodies are CRLF and the catalog
+# fingerprint hashes them (md5(prosrc)). Never convert its line endings.
+supabase/migrations/00000000000000_baseline.sql -text

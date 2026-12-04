@@ -89,7 +89,7 @@ async function main() {
       const r = await setupLocalDb(dbPaths, (m) => log.info(m))
       ctx.stack = r.env
       log.check("catalog fingerprint == catalog_fingerprint.after_phase3b.txt", r.fingerprint === "FINGERPRINT-SAME")
-      log.check("17 migrations applied (090000-091600)", r.migrations.length === 17, String(r.migrations.length))
+      log.check("baseline + 17 migrations applied (090000-091600)", r.migrations.length === 18 && r.migrations[0] === "00000000000000_baseline.sql", String(r.migrations.length))
     })
     ctx.admin = adminClient(ctx.stack)
 

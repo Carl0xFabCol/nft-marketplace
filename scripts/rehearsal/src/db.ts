@@ -1,7 +1,7 @@
 // Local Supabase stack for the rehearsal (scratch workdir outside the repo,
-// project_id sec01-local, only db/auth/rest/kong). Schema = the byte-preserving
-// adapted baseline + every migration (090000-091600), proven equal to the
-// committed catalog fingerprint before anything else runs. Keys come from
+// project_id sec01-local, only db/auth/rest/kong). Schema = every file in the
+// committed supabase/migrations (the sanitized baseline, then 090000-091600),
+// proven equal to the committed catalog fingerprint before anything else runs. Keys come from
 // `supabase status -o env` in process memory and are never written to disk.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
@@ -65,43 +65,13 @@ export function parseEnvOutput(text: string): Record<string, string> {
   return out
 }
 
-/**
- * The adapted baseline, byte for byte: only `CREATE SCHEMA public;` is dropped
- * and the 12 `ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin` lines move to a
- * second script run as supabase_admin (SEC01_STATUS §3.1). Line endings (the
- * dump mixes CRLF and LF, and live function bodies are CRLF) are untouched.
- */
-export function adaptBaseline(raw: Buffer): { main: Buffer; asSupabaseAdmin: Buffer; dropped: number } {
-  const text = raw.toString("latin1")
-  const lines = text.split(/(?<=\n)/)
-  const main: string[] = []
-  const admin: string[] = []
-  let dropped = 0
-  for (const line of lines) {
-    const bare = line.replace(/\r?\n$/, "")
-    if (bare === "CREATE SCHEMA public;") {
-      dropped++
-      continue
-    }
-    if (bare.startsWith("ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin ")) {
-      admin.push(line)
-      continue
-    }
-    main.push(line)
-  }
-  if (dropped !== 1 || admin.length !== 12) {
-    throw new Error(`unexpected baseline shape: dropped ${dropped} CREATE SCHEMA line(s), found ${admin.length} supabase_admin default-ACL line(s) (expected 1 and 12)`)
-  }
-  return { main: Buffer.from(main.join(""), "latin1"), asSupabaseAdmin: Buffer.from(admin.join(""), "latin1"), dropped }
-}
-
 export interface SetupResult {
   env: StackEnv
   migrations: string[]
   fingerprint: "FINGERPRINT-SAME"
 }
 
-/** Fresh stack → adapted baseline → all migrations → fingerprint == after_phase3b.txt. */
+/** Fresh stack → supabase/migrations (baseline first) → fingerprint == after_phase3b.txt. */
 export async function setupLocalDb(p: DbPaths, log: (m: string) => void): Promise<SetupResult> {
   mkdirSync(p.workdir, { recursive: true })
   const config = path.join(p.workdir, "supabase", "config.toml")
@@ -117,13 +87,9 @@ export async function setupLocalDb(p: DbPaths, log: (m: string) => void): Promis
   await supabase(p, ["start", "-x", EXCLUDED.join(",")], { timeoutMs: 900_000 })
   const env = await stackEnv(p)
 
-  const baselinePath = path.join(p.repoRoot, "packages", "database", "baseline", "baseline_schema.sql")
-  if (!existsSync(baselinePath)) throw new Error(`baseline not found at ${baselinePath} (gitignored; restore it locally)`)
-  const adapted = adaptBaseline(readFileSync(baselinePath))
-  await mustPsql(adapted.main, "postgres", "baseline")
-  await mustPsql(adapted.asSupabaseAdmin, "supabase_admin", "baseline default ACLs")
-
-  const migDir = path.join(p.repoRoot, "packages", "database", "migrations")
+  // The same files `supabase db reset` applies from the repo root, in the same
+  // order, as postgres. The scratch project has no migrations of its own.
+  const migDir = path.join(p.repoRoot, "supabase", "migrations")
   const migrations = readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort()
   for (const m of migrations) {
     await mustPsql(readFileSync(path.join(migDir, m)), "postgres", m)

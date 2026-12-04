@@ -29,7 +29,7 @@ In scope:
 - Solidity contracts in `packages/contracts/foundry/src`
 - the indexer in `apps/indexer`
 - the web app in `apps/web`
-- the database migrations in `packages/database/migrations`
+- the database migrations in `supabase/migrations`
 
 Out of scope:
 
