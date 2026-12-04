@@ -40,7 +40,7 @@ function data(overrides: Partial<BatchListingData> = {}): BatchListingData {
     tokenIds: ["1"],
     prices: ["100"],
     seller: SELLER,
-    chainId: 99801,
+    chainId: 11155111,
     expiresAts: ["0"],
     ...overrides,
   }
@@ -61,7 +61,7 @@ describe("saveBatchListingToDB", () => {
     expect(mocks.rpc).toHaveBeenCalledWith("sec01_save_listing_batch", {
       p_seller: SELLER,
       p_tx_hash: HASH.toLowerCase(),
-      p_chain_id: 99801,
+      p_chain_id: 11155111,
       p_rows: [
         {
           collection_address: COLLECTION,
@@ -136,7 +136,7 @@ describe("saveBatchListingToDB", () => {
       data: null,
       error: {
         code: "23503",
-        details: 'Key (collection_address, token_id, chain_id)=(0x…c1, 1, 99801) is not present in table "nfts".',
+        details: 'Key (collection_address, token_id, chain_id)=(0x…c1, 1, 11155111) is not present in table "nfts".',
         hint: null,
         message: 'insert or update on table "listings" violates foreign key constraint "listings_nft_fk"',
       },

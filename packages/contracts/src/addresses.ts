@@ -14,13 +14,6 @@ export type ContractAddresses = {
   readonly LAUNCHPAD?: Address
 }
 
-/** Sepolia testnet (chain ID 11155111) */
-export const SEPOLIA_ADDRESSES: ContractAddresses = {
-  MARKETPLACE: "0x880176caEd2C38F889e5E0AD6Ae55A871dd0f3B5" as Address,
-  MARKETPLACE_BIDS: "0x66759517050c84A1AC239C4D37FfB7A2de05F37f" as Address,
-  MARKETPLACE_CORE: "0x80D414fAD89E471E46c97B66F2B567e1b970A5C0" as Address,
-}
-
 /** Elysium (chain ID 99801) */
 export const ELYSIUM_ADDRESSES: ContractAddresses = {
   MARKETPLACE: "0xabD5209ef11AfbBeb42ACd09baa844e913eb4bdb" as Address,
@@ -29,14 +22,29 @@ export const ELYSIUM_ADDRESSES: ContractAddresses = {
   LAUNCHPAD: "0x2039f3b69deF8f2FfC8a0A6c1daE02CA92171A90" as Address,
 }
 
-/** Address map keyed by chain ID */
+/**
+ * Address map keyed by chain ID.
+ *
+ * Sepolia (11155111) is deliberately absent until Phase C4: the old hand-written
+ * Sepolia addresses had unknown provenance, predated the audit fixes and had no
+ * LaunchPad, so they were removed (FINAL_PLAN B1). Until a verified deployment
+ * record exists, Sepolia resolves to `undefined` and every consumer fails closed
+ * ("not deployed" in the web, a startup error in the indexer).
+ *
+ * C4 adds the generated, verified entries here, e.g.
+ * `{ ...GENERATED_CONTRACT_ADDRESSES, 99801: ELYSIUM_ADDRESSES }`, imported from
+ * `./addresses.generated` (written by `pnpm --filter @marketplace/contracts generate:addresses`).
+ */
 export const CONTRACT_ADDRESSES: Record<number, ContractAddresses> = {
-  11155111: SEPOLIA_ADDRESSES,
   99801: ELYSIUM_ADDRESSES,
 }
 
-/** The project's default chain (Elysium). Never used as an address fallback. */
-export const DEFAULT_ADDRESSES_CHAIN_ID = 99801 // Elysium
+/**
+ * The project's default chain (Sepolia), equal to `DEFAULT_CHAIN_ID` in
+ * @marketplace/shared. Never used as an address fallback. It has no entry in
+ * CONTRACT_ADDRESSES until C4, so it resolves to `undefined` (fail closed).
+ */
+export const DEFAULT_ADDRESSES_CHAIN_ID = 11155111 // Sepolia
 
 /**
  * Deployed contract addresses for `chainId`, or `undefined` when nothing is
@@ -55,13 +63,3 @@ export function requireContractAddresses(chainId: number): ContractAddresses {
   if (!addresses) throw new Error(`No contract addresses configured for chainId ${chainId}`)
   return addresses
 }
-
-// ─── Convenience named exports (backward-compatible, default deployment: Elysium) ─
-// NEW consumers should prefer `getContractAddresses(chainId)` so both Sepolia and
-// Elysium are correctly supported side-by-side. These singletons remain for any
-// code that hasn't been updated yet and always resolve to the default chain.
-
-export const MARKETPLACE_CONTRACT_ADDRESS = ELYSIUM_ADDRESSES.MARKETPLACE
-export const BIDS_CONTRACT_ADDRESS = ELYSIUM_ADDRESSES.MARKETPLACE_BIDS
-export const CORE_CONTRACT_ADDRESS = ELYSIUM_ADDRESSES.MARKETPLACE_CORE
-export const LAUNCHPAD_CONTRACT_ADDRESS = ELYSIUM_ADDRESSES.LAUNCHPAD

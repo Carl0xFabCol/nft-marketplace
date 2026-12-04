@@ -1,7 +1,9 @@
 // lib/chains.ts
-// Single source for the chains the app supports (Sepolia + Elysium) and their
-// explorer base URLs. Elysium is a custom Arbitrum-Orbit L2 not natively known
-// to viem/wagmi, so it needs an explicit defineChain().
+// Single source for the chains the app supports and their explorer base URLs.
+// The app is Sepolia-only (FINAL_PLAN B1). Elysium stays defined below, but out
+// of SUPPORTED_CHAINS, as the documented multi-chain path: re-adding it means
+// adding it to SUPPORTED_CHAINS, a transport in app/providers.tsx, and its
+// addresses in @marketplace/contracts (see FINAL_PLAN Phase G).
 import { defineChain } from "viem"
 import { sepolia } from "wagmi/chains"
 
@@ -11,6 +13,7 @@ export const ELYSIUM_RPC_URL = "https://testnet-rpc.elysium.kinetiq.xyz"
 /**
  * Elysium testnet (Kinetiq) — Arbitrum Orbit (Nitro/ArbOS) L2 settling to HyperEVM.
  * Not in viem/wagmi's built-in chain list, so it's defined manually here.
+ * NOT currently supported by the web app (not in SUPPORTED_CHAINS).
  */
 export const elysium = defineChain({
   id: 99801,
@@ -32,12 +35,12 @@ export const elysium = defineChain({
   testnet: true,
 })
 
-/** All chains selectable in the app, side-by-side. */
-export const SUPPORTED_CHAINS = [sepolia, elysium] as const
+/** All chains the app connects to. Sepolia only; see the header comment. */
+export const SUPPORTED_CHAINS = [sepolia] as const
 export const SUPPORTED_CHAIN_IDS: number[] = SUPPORTED_CHAINS.map((c) => c.id)
 
 /** The chain the app defaults to when none/an unsupported one is connected. */
-export const CHAIN_ID = elysium.id
+export const CHAIN_ID = sepolia.id
 
 /** Explorer base URL per chain id. */
 export const EXPLORER_URLS: Record<number, string> = {

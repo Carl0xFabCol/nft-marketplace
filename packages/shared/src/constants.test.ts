@@ -8,8 +8,9 @@ describe("shared constants", () => {
     expect(CHAIN_IDS.MAINNET).toBe(1)
   })
 
-  it("DEFAULT_CHAIN_ID is Elysium", () => {
-    expect(DEFAULT_CHAIN_ID).toBe(CHAIN_IDS.ELYSIUM)
+  it("DEFAULT_CHAIN_ID is Sepolia (the product chain)", () => {
+    expect(DEFAULT_CHAIN_ID).toBe(CHAIN_IDS.SEPOLIA)
+    expect(SUPPORTED_CHAIN_IDS).toContain(DEFAULT_CHAIN_ID)
   })
 
   it("SUPPORTED_CHAIN_IDS includes Sepolia and Elysium", () => {
