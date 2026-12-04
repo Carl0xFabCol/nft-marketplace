@@ -1,20 +1,13 @@
-// @marketplace/database — Supabase client factories and repository classes.
+// @marketplace/database: Supabase client factories.
 //
-// Usage (browser — apps/web):
+// Usage (browser, apps/web):
 //   import { createAnonClient } from "@marketplace/database/client"
 //
-// Usage (server / indexer — apps/indexer):
+// Usage (server / indexer, apps/indexer):
 //   import { createServiceClient } from "@marketplace/database/client"
 //
-// Usage (repositories):
-//   import { ListingsRepository } from "@marketplace/database/repositories"
-//
-// NOTE: Supabase generated types live in apps/web/lib/supabase/types.ts
-// and are not yet moved here. That migration is tracked as Phase 6.
+// The indexer owns its own repositories (apps/indexer/src); this package only
+// provides the clients. Supabase generated types live in
+// apps/web/lib/supabase/types.ts.
 
 export { createAnonClient, createServiceClient } from "./client";
-export {
-  ListingsRepository,
-  CollectionsRepository,
-  ActivityRepository,
-} from "./repositories/index";
