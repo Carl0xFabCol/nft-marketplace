@@ -13,7 +13,7 @@ import { useContractAddresses } from "@/hooks/useContractAddresses"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { useCreateCollection, useLaunchpadInfo } from "@/hooks/useLaunchpadActions"
 import { LaunchPadABI } from "@/lib/abi"
-import { explorerAddressUrl } from "@/lib/chains"
+import { explorerAddressUrl, nativeCurrency } from "@/lib/chains"
 import { contractErrorMessage, isUserRejection } from "@/lib/contractErrors"
 
 type Status = "idle" | "waiting" | "loading" | "success" | "error"
@@ -49,7 +49,7 @@ export function LaunchCollection() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const [createdAddress, setCreatedAddress] = useState<string | null>(null)
 
-  // The factory only exists on chains where it has been deployed (Elysium).
+  // The factory only exists on chains where it has been deployed (Sepolia: from C4).
   // Wait for mount so the server and client first render agree (the wallet
   // chain is only known on the client).
   if (!mounted || !LAUNCHPAD_CONTRACT_ADDRESS) return null
@@ -110,7 +110,7 @@ export function LaunchCollection() {
       case "error":
         return "Launch failed"
       default:
-        return requiresPayment ? `Launch for ${launchFeeDisplay} HYPE` : "Launch collection"
+        return requiresPayment ? `Launch for ${launchFeeDisplay} ${nativeCurrency(DATA_CHAIN_ID).symbol}` : "Launch collection"
     }
   }
 

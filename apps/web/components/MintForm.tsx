@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { useNftStats } from "@/hooks/useMarketplaceReads"
 import { useMint } from "@/hooks/useMintActions"
-import { explorerTxUrl, SUPPORTED_CHAINS } from "@/lib/chains"
+import { explorerTxUrl, nativeCurrency } from "@/lib/chains"
 import { motion, AnimatePresence } from "framer-motion"
 import { useBalance, useAccount } from "wagmi"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
@@ -29,7 +29,7 @@ export function MintForm({ contractAddress, name }: props) {
   const { mint, publicClient } = useMint(chainId)
   const { addTx, updateTx, removeTx } = useTx()
   const { address } = useAccount()
-  const nativeSymbol = SUPPORTED_CHAINS.find((chain) => chain.id === chainId)?.nativeCurrency.symbol ?? "HYPE"
+  const nativeSymbol = nativeCurrency(chainId).symbol
 
   const price = mintPrice ?? BigInt(0)
   const remaining = maxSupply && maxSupply > BigInt(0) ? maxSupply - (totalSupply ?? BigInt(0)) : undefined

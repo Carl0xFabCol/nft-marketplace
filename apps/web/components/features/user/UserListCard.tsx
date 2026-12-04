@@ -5,6 +5,7 @@ import { Address, erc721Abi, parseEther } from "viem"
 import { useConnection, useWriteContract, useReadContracts, usePublicClient } from "wagmi"
 import { FaTrash } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { nativeCurrency } from "@/lib/chains"
 import { MdOutlineLocalOffer } from "react-icons/md"
 import { RiNftFill } from "react-icons/ri"
 import { useContractAddresses } from "@/hooks/useContractAddresses"
@@ -27,7 +28,7 @@ import { contractErrorMessage, isUserRejection } from "@/lib/contractErrors"
 
 interface ListItemWithPrice extends EnrichedUserNFT {
   price?: bigint
-  priceHype?: string
+  priceInput?: string
   expiresAt?: Date
 }
 
@@ -248,7 +249,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
 
     const wei = value === "" ? BigInt(0) : parseEther(value)
 
-    setListItems((prev) => prev.map((item) => (isSameItem(item, target) ? { ...item, priceHype: value, price: wei } : item)))
+    setListItems((prev) => prev.map((item) => (isSameItem(item, target) ? { ...item, priceInput: value, price: wei } : item)))
   }
 
   const updateAllPrices = (value: string) => {
@@ -261,7 +262,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
     setListItems((prev) =>
       prev.map((item) => ({
         ...item,
-        priceHype: value,
+        priceInput: value,
         price: wei,
       })),
     )
@@ -361,10 +362,10 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
                   <input
                     type="text"
                     inputMode="decimal"
-                    value={item.priceHype ?? ""}
+                    value={item.priceInput ?? ""}
                     onChange={(e) => updateItemPrice(item, e.target.value)}
                     className="rounded flex-1 p-3 text-sm w-[80%]"
-                    placeholder="0.00 HYPE"
+                    placeholder={`0.00 ${nativeCurrency(chainId).symbol}`}
                   />
                 </div>
               </div>
@@ -439,7 +440,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
                   value={priceAll}
                   onChange={(e) => updateAllPrices(e.target.value)}
                   className="text-sm rounded w-32 p-2 border border-(--text)/20"
-                  placeholder="0.00 HYPE"
+                  placeholder={`0.00 ${nativeCurrency(chainId).symbol}`}
                 />
               </div>
             </div>
