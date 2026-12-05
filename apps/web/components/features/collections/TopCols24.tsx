@@ -3,7 +3,7 @@ import { TopCollectionsSlider } from "./TopColsSlider"
 import { useState } from "react"
 import { Collection } from "@/types/user.types"
 import Link from "next/link"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { MdOutlineVerified } from "react-icons/md"
 import { formatEtherText, formatWei } from "@/lib/wei"
 
@@ -73,7 +73,7 @@ export function TopCols24({ initialCollections, initialCollections24 }: props) {
                   {collection.floor_price != null ? (
                     <>
                       <span>{formatWei(collection.floor_price, 3)}</span>
-                      <HypeIcon className="text-xs" />
+                      <NativeSymbol className="text-xs" />
                     </>
                   ) : (
                     <span>-</span>
@@ -94,7 +94,7 @@ export function TopCols24({ initialCollections, initialCollections24 }: props) {
                   {collection.total_volume != null ? (
                     <>
                       <span>{formatEtherText(collection.total_volume)}</span>
-                      <HypeIcon className="text-xs" />
+                      <NativeSymbol className="text-xs" />
                     </>
                   ) : (
                     <span>-</span>

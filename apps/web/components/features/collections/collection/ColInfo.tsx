@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { formatEtherText } from "@/lib/wei"
 import { FaExternalLinkAlt } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { FiCopy } from "react-icons/fi"
 import { explorerTokenUrl } from "@/lib/chains"
 import { supabase } from "@/lib/supabase/client"
@@ -58,7 +58,7 @@ export default function ColInfo({ colAddress, chainId }: { colAddress: string; c
             <span className="font-bold text-xs opacity-75">TOTAL VOLUME</span>
             <div className="flex gap-1 items-center justify-center">
               <span>{formatEtherText(col?.total_volume)}</span>
-              <HypeIcon />
+              <NativeSymbol />
             </div>
           </div>
           <div className="card py-2 px-4 rounded-xl border-2 border-(--bg) flex flex-col text-center">

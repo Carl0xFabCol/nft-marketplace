@@ -4,7 +4,8 @@ import { useState, useMemo } from "react"
 import { Address, erc721Abi, parseEther } from "viem"
 import { useConnection, useWriteContract, useReadContracts, usePublicClient } from "wagmi"
 import { FaTrash } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { nativeCurrency } from "@/lib/chains"
 import { MdOutlineLocalOffer } from "react-icons/md"
 import { RiNftFill } from "react-icons/ri"
 import { useContractAddresses } from "@/hooks/useContractAddresses"
@@ -27,7 +28,7 @@ import { contractErrorMessage, isUserRejection } from "@/lib/contractErrors"
 
 interface ListItemWithPrice extends EnrichedUserNFT {
   price?: bigint
-  priceHype?: string
+  priceInput?: string
   expiresAt?: Date
 }
 
@@ -248,7 +249,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
 
     const wei = value === "" ? BigInt(0) : parseEther(value)
 
-    setListItems((prev) => prev.map((item) => (isSameItem(item, target) ? { ...item, priceHype: value, price: wei } : item)))
+    setListItems((prev) => prev.map((item) => (isSameItem(item, target) ? { ...item, priceInput: value, price: wei } : item)))
   }
 
   const updateAllPrices = (value: string) => {
@@ -261,7 +262,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
     setListItems((prev) =>
       prev.map((item) => ({
         ...item,
-        priceHype: value,
+        priceInput: value,
         price: wei,
       })),
     )
@@ -342,7 +343,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
               <div className="flex gap-2 items-center flex-1">
                 <div className="flex gap-1 items-center">
                   <span>{floor ? formatWei(floor) : "-"}</span>
-                  {floor && <HypeIcon className="text-sm" />}
+                  {floor && <NativeSymbol className="text-sm" />}
                 </div>
               </div>
 
@@ -350,7 +351,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
               <div className="flex-1 flex items-center gap-2">
                 <span className="flex items-center gap-1">
                   {royaltyAmount > BigInt(0) ? formatWei(royaltyAmount) : "-"}
-                  {royaltyAmount > BigInt(0) && <HypeIcon className="text-sm" />}
+                  {royaltyAmount > BigInt(0) && <NativeSymbol className="text-sm" />}
                 </span>
                 <span className="text-sm opacity-65">({royaltyPercent ? `${royaltyPercent}%` : "-%"})</span>
               </div>
@@ -361,10 +362,10 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
                   <input
                     type="text"
                     inputMode="decimal"
-                    value={item.priceHype ?? ""}
+                    value={item.priceInput ?? ""}
                     onChange={(e) => updateItemPrice(item, e.target.value)}
                     className="rounded flex-1 p-3 text-sm w-[80%]"
-                    placeholder="0.00 HYPE"
+                    placeholder={`0.00 ${nativeCurrency(chainId).symbol}`}
                   />
                 </div>
               </div>
@@ -395,7 +396,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
               <span className="font-bold text-xl">Total estimated:</span>
               <div className="flex gap-2 items-center text-xl">
                 <span>{formatWei(totalEstimated)}</span>
-                <HypeIcon />
+                <NativeSymbol />
               </div>
             </div>
 
@@ -439,7 +440,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
                   value={priceAll}
                   onChange={(e) => updateAllPrices(e.target.value)}
                   className="text-sm rounded w-32 p-2 border border-(--text)/20"
-                  placeholder="0.00 HYPE"
+                  placeholder={`0.00 ${nativeCurrency(chainId).symbol}`}
                 />
               </div>
             </div>

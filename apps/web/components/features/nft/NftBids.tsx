@@ -6,7 +6,7 @@ import { useAcceptTokenBid } from "@/hooks/useBidActions"
 import { useEnsureApproval } from "@/hooks/useEnsureApproval"
 import Link from "next/link"
 import { FaGavel } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useAccount, useConnection, usePublicClient } from "wagmi"
 import { Address } from "viem"
 import { UserTokenBid } from "@/types/user.types"
@@ -144,7 +144,7 @@ export default function NFTBids({ bids, chainId, owner = false, collectionAddres
                 {/* Event type */}
                 <div className="col-span-3 flex items-center gap-2">
                   <span className="font-semibold">{formatWei(bid.price, 18)}</span>
-                  <HypeIcon className="text-sm" />
+                  <NativeSymbol className="text-sm" />
                 </div>
 
                 {/* From */}

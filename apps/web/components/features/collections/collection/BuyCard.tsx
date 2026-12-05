@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { FaShoppingCart, FaTrash } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { RiNftFill } from "react-icons/ri"
 import { useBuy, useBuyBatch } from "@/hooks/useBuyActions"
 import { useTx } from "@/app/context/TxContext"
@@ -131,7 +131,7 @@ export function BuyCard({ items, chainId, collectionName, onClose, onSuccess, on
                 {/* Price */}
                 <div className="flex flex-1 justify-center items-center gap-2 font-bold">
                   <span>{formatWei(item.price)}</span>
-                  <HypeIcon />
+                  <NativeSymbol />
                 </div>
 
                 {/* Remove button */}
@@ -151,7 +151,7 @@ export function BuyCard({ items, chainId, collectionName, onClose, onSuccess, on
               <span className="text-xl font-bold">Total Price: </span>
               <div className="flex items-center gap-2 text-xl ">
                 <span>{formatWei(totalPrice)}</span>
-                <HypeIcon />
+                <NativeSymbol />
               </div>
             </div>
 

@@ -6,7 +6,7 @@ import { UseBatchOperationsReturn } from "@/hooks/useBatchOperations"
 import { motion } from "framer-motion"
 import Link from "next/link"
 import { useState } from "react"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useConnection, usePublicClient } from "wagmi"
 import { Address } from "viem"
 import { IpfsImage } from "@/components/features/nft/IpfsImage"
@@ -245,7 +245,7 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
               </Link>
               <div className="flex gap-2  text-xs lg:text-sm items-center ">
                 <span className="font-bold  ">{formatWei(token.price ?? token.active_listing?.price, 18)}</span>
-                <HypeIcon />
+                <NativeSymbol />
                 {isUserPage && token.active_listing?.status === "pending" && (
                   <span className="text-[10px] uppercase tracking-wide opacity-70 px-1.5 py-0.5 rounded border border-(--accent)/40 text-(--accent)">Pending…</span>
                 )}
@@ -257,7 +257,7 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
                 <span>Top bid:</span>
                 <span className="flex gap-2 items-center">
                   {token.topBid && formatWei(token.topBid.price, 18)}
-                  {token.topBid && <HypeIcon />}
+                  {token.topBid && <NativeSymbol />}
                   {!token.topBid && "-"}
                 </span>
                 {bidHovered && (

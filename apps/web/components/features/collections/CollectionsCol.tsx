@@ -2,7 +2,7 @@
 "use client"
 
 import Link from "next/link"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { Collection } from "@/types/user.types"
 import { MdOutlineVerified } from "react-icons/md"
 import { formatEtherText, formatWei } from "@/lib/wei"
@@ -57,7 +57,7 @@ export default function CollectionsCol({ collections }: CollectionsColProps) {
                 {floorFromDB !== null ? (
                   <>
                     <span>{floorFromDB}</span>
-                    <HypeIcon className="text-xs" />
+                    <NativeSymbol className="text-xs" />
                   </>
                 ) : (
                   <span>-</span>
@@ -69,7 +69,7 @@ export default function CollectionsCol({ collections }: CollectionsColProps) {
                 {collection.top_bid ? (
                   <>
                     <span>{formatWei(collection.top_bid.price, 3)}</span>
-                    <HypeIcon className="text-xs" />
+                    <NativeSymbol className="text-xs" />
                   </>
                 ) : (
                   <span>-</span>
@@ -86,7 +86,7 @@ export default function CollectionsCol({ collections }: CollectionsColProps) {
                 {totalVol !== "-" ? (
                   <>
                     <span>{totalVol}</span>
-                    <HypeIcon className="text-xs" />
+                    <NativeSymbol className="text-xs" />
                   </>
                 ) : (
                   <span>-</span>

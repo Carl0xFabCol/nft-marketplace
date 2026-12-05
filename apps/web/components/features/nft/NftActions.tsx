@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useAccount, useConnection } from "wagmi"
 import { useRouter } from "next/navigation"
 import { FaShoppingCart, FaGavel, FaTag } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { MdLocalOffer, MdCancel } from "react-icons/md"
 import { useBuy } from "@/hooks/useBuyActions"
 import { useCancelList } from "@/hooks/useListingActions"
@@ -154,7 +154,7 @@ export function NFTActions({ nft, chainId }: NFTActionsProps) {
           <div className="flex flex-col gap-2">
             <span className="text-sm opacity-75">Current Price</span>
             <div className="flex items-center gap-2">
-              <HypeIcon className="text-3xl" />
+              <NativeSymbol className="text-3xl" />
               <span className="text-4xl font-bold">{formatWei(nft.listing!.price)}</span>
             </div>
 

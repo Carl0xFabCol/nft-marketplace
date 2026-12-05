@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import ConnectWallet from "./ConnectWallet"
 import { useSyncExternalStore } from "react"
 import { useAccount } from "wagmi"
+import { APP_NAME } from "@/lib/site"
 import { useAuth } from "./AuthProvider"
 
 interface Props {
@@ -28,7 +29,7 @@ export default function Header({ openWalletModal }: Props) {
     <header className=" flex justify-center items-center card z-100 relative">
       <div className={` px-4 card  w-full items-center fixed top-0 z-20 ${address && session ? " py-2 " : " py-3.5 "}`}>
         <div className="flex  w-full items-center">
-          <h1 className="text-xl font-bold justify-center flex  ">HYPERMARKET</h1>
+          <h1 className="text-xl font-bold justify-center flex  ">{APP_NAME}</h1>
 
           <nav className="flex gap-4  ml-10 items-center text-sm  ">
             <Link href="/" className={linkClass("/")}>

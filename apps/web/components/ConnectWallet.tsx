@@ -3,7 +3,7 @@ import { useState, useSyncExternalStore } from "react"
 import { useDisconnect, useSwitchChain, useBalance, useSignMessage, useConnection } from "wagmi"
 import { LuWallet } from "react-icons/lu"
 import { CHAIN_ID, SUPPORTED_CHAIN_IDS } from "@/lib/chains"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useAuth } from "@/components/AuthProvider"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase/client"
@@ -102,7 +102,7 @@ export default function ConnectWallet({ textMsg, setWalletOptionsCard }: Connect
         <span className="px-4 p-2 h-full flex items-center lg:border-r border-(--bg) gap-2">
           <span>{balance?.value !== undefined && formatWei(balance.value, 3)}</span>
           <span className="opacity-75">
-            <HypeIcon />
+            <NativeSymbol />
           </span>
         </span>
         <div>{address && <div>{`${address?.slice(0, 6)}...${address?.slice(-6)}`}</div>}</div>

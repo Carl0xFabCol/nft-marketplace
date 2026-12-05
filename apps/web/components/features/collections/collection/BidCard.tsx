@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { FaGavel, FaTrash } from "react-icons/fa"
-import { HypeIcon } from "@/components/ui/HypeIcon"
+import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { nativeCurrency } from "@/lib/chains"
 import { RiNftFill } from "react-icons/ri"
 import { useBidToken, useBidTokenBatch } from "@/hooks/useBidActions"
 import { useTx } from "@/app/context/TxContext"
@@ -19,7 +20,7 @@ import { contractErrorMessage, isUserRejection } from "@/lib/contractErrors"
 
 interface BidItemWithPrice extends BatchNFT {
   expiresAt?: Date
-  priceHype?: string
+  priceInput?: string
   bidPrice?: bigint
 }
 
@@ -36,7 +37,7 @@ interface BidCardProps {
 export function BidCard({ items, collectionAddress, chainId, collectionName, onClose, onSuccess, onRemoveItem }: BidCardProps) {
   const [priceAll, setPriceAll] = useState<string>("")
   const [formError, setFormError] = useState<string | null>(null)
-  const [bidItems, setBidItems] = useState<BidItemWithPrice[]>(items.map((item) => ({ ...item, priceHype: "", bidPrice: BigInt(0) })))
+  const [bidItems, setBidItems] = useState<BidItemWithPrice[]>(items.map((item) => ({ ...item, priceInput: "", bidPrice: BigInt(0) })))
 
   const { bidToken } = useBidToken(chainId)
   const publicClient = usePublicClient({ chainId })
@@ -47,7 +48,7 @@ export function BidCard({ items, collectionAddress, chainId, collectionName, onC
   const [prevItems, setPrevItems] = useState(items)
   if (items !== prevItems) {
     setPrevItems(items)
-    setBidItems(items.map((item) => ({ ...item, priceHype: "", bidPrice: BigInt(0) })))
+    setBidItems(items.map((item) => ({ ...item, priceInput: "", bidPrice: BigInt(0) })))
   }
 
   // Total value needed across all bids
@@ -124,7 +125,7 @@ export function BidCard({ items, collectionAddress, chainId, collectionName, onC
 
     const bidPrice = parseEtherInput(value)
 
-    setBidItems((prev) => prev.map((item) => (item.token_id === tokenId ? { ...item, priceHype: value, bidPrice } : item)))
+    setBidItems((prev) => prev.map((item) => (item.token_id === tokenId ? { ...item, priceInput: value, bidPrice } : item)))
   }
 
   const updateItemExpirationDate = (tokenId: string, collection: string, expiresAt: Date) => {
@@ -141,7 +142,7 @@ export function BidCard({ items, collectionAddress, chainId, collectionName, onC
     setBidItems((prev) =>
       prev.map((item) => ({
         ...item,
-        priceHype: value,
+        priceInput: value,
         bidPrice,
       })),
     )
@@ -193,7 +194,7 @@ export function BidCard({ items, collectionAddress, chainId, collectionName, onC
                   {item.price ? (
                     <>
                       <span>{formatWei(item.price)}</span>
-                      <HypeIcon />
+                      <NativeSymbol />
                     </>
                   ) : (
                     <span className="opacity-50">-</span>
@@ -205,10 +206,10 @@ export function BidCard({ items, collectionAddress, chainId, collectionName, onC
                   <input
                     type="text"
                     inputMode="decimal"
-                    value={item.priceHype ?? ""}
+                    value={item.priceInput ?? ""}
                     onChange={(e) => updateItemPrice(item.token_id, e.target.value)}
                     className="rounded p-2 text-sm w-[60%]"
-                    placeholder="0.00 HYPE"
+                    placeholder={`0.00 ${nativeCurrency(chainId).symbol}`}
                   />
                 </div>
 
@@ -233,7 +234,7 @@ export function BidCard({ items, collectionAddress, chainId, collectionName, onC
               <span className="text-xl font-bold ">Total balance needed: </span>
               <div className="flex items-center gap-2 text-xl">
                 <span>{formatWei(totalValue)}</span>
-                <HypeIcon />
+                <NativeSymbol />
               </div>
             </div>
             {/* Set all price */}
@@ -247,7 +248,7 @@ export function BidCard({ items, collectionAddress, chainId, collectionName, onC
                     value={priceAll}
                     onChange={(e) => updateAllPrices(e.target.value)}
                     className="text-sm rounded w-32 p-2 border border-(--text)/20"
-                    placeholder="0.00 HYPE"
+                    placeholder={`0.00 ${nativeCurrency(chainId).symbol}`}
                   />
                 </div>
               </div>

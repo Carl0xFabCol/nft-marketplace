@@ -42,6 +42,18 @@ export const SUPPORTED_CHAIN_IDS: number[] = SUPPORTED_CHAINS.map((c) => c.id)
 /** The chain the app defaults to when none/an unsupported one is connected. */
 export const CHAIN_ID = sepolia.id
 
+/**
+ * Native currency (name, symbol, decimals) of a supported chain, read from its
+ * chain config: never hard-code a symbol in the UI. Unknown/unsupported ids,
+ * or none, resolve to the app's chain (CHAIN_ID). Pure, so it works in server
+ * and client components alike; it deliberately ignores the wallet's chain
+ * (see lib/chainGuard.ts).
+ */
+export function nativeCurrency(chainId: number = CHAIN_ID) {
+  const chain = SUPPORTED_CHAINS.find((c) => c.id === chainId) ?? SUPPORTED_CHAINS.find((c) => c.id === CHAIN_ID)!
+  return chain.nativeCurrency
+}
+
 /** Explorer base URL per chain id. */
 export const EXPLORER_URLS: Record<number, string> = {
   [sepolia.id]: "https://sepolia.etherscan.io",
