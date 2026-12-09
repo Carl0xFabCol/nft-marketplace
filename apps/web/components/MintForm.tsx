@@ -93,12 +93,7 @@ export function MintForm({ contractAddress, name }: props) {
   })
 
   // Derived validation — no effect needed, so the error can never go stale.
-  const error =
-    amount < 1 || amount > 500
-      ? "Mint amount must be > 0 & < 500"
-      : remaining !== undefined && BigInt(amount) > remaining
-        ? `Only ${remaining.toString()} left to mint`
-        : null
+  const error = amount < 1 || amount > 500 ? "Mint amount must be > 0 & < 500" : remaining !== undefined && BigInt(amount) > remaining ? `Only ${remaining.toString()} left to mint` : null
 
   const getBtnMsg = () => {
     if (status == "idle") {
@@ -157,9 +152,6 @@ export function MintForm({ contractAddress, name }: props) {
 
   return (
     <div className="flex flex-col items-center p-4 gap-2 relative justify-between">
-      <div>
-        <h2 className="text-2xl mb-2">{name}</h2>
-      </div>
       <SupplyProgress minted={totalSupply} max={maxSupply} />
       <MintWindow mintEndsAt={mintEndsAt} />
       <div className="flex w-full rounded overflow-hidden">
