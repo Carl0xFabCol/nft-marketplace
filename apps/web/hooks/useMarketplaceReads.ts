@@ -11,7 +11,8 @@ export function useNftStats(NFT_CONTRACT_ADDRESS: `0x${string}`, chainId: number
     functionName: "totalSupply",
     chainId,
     query: {
-      refetchInterval: false,
+      // Keep the launchpad supply counter live while others mint.
+      refetchInterval: 30_000,
     },
   })
 

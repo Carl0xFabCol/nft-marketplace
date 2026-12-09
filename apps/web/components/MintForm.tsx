@@ -12,6 +12,55 @@ import ConnectWallet from "./ConnectWallet"
 import { useTx } from "@/app/context/TxContext"
 import { waitForTxConfirmation } from "@/lib/tx"
 import { contractErrorMessage, isUserRejection } from "@/lib/contractErrors"
+import { formatDuration } from "@/lib/dates"
+import { useNow } from "@/hooks/useNow"
+
+const numberFmt = new Intl.NumberFormat("en-US")
+
+/** Minted vs. max supply, with a progress bar when the supply is capped. */
+function SupplyProgress({ minted, max }: { minted: bigint | undefined; max: bigint | undefined }) {
+  if (minted === undefined || max === undefined) {
+    return <div className="h-9 w-full rounded bg-(--accent)/10 animate-pulse" aria-hidden />
+  }
+  const capped = max > BigInt(0)
+  // Basis points keep bigint math exact before converting to a CSS width.
+  const pct = capped ? Number((minted * BigInt(10_000)) / max) / 100 : 0
+  return (
+    <div className="w-full flex flex-col gap-1">
+      <div className="flex justify-between text-[12px] text-(--muted)">
+        <span>
+          <span className="text-(--foreground) font-medium">{numberFmt.format(minted)}</span>
+          {capped ? ` / ${numberFmt.format(max)} minted` : " minted"}
+        </span>
+        <span>{capped ? `${pct.toFixed(pct > 0 && pct < 1 ? 2 : 0)}%` : "Unlimited supply"}</span>
+      </div>
+      {capped && (
+        <div className="h-1.5 w-full rounded-full bg-(--accent)/15 overflow-hidden" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Minted supply">
+          <div className="h-full rounded-full bg-(--accent) transition-[width] duration-500" style={{ width: `${Math.min(pct, 100)}%` }} />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Mint deadline: countdown, ended date, or open-ended. `mintEndsAt` is epoch seconds (0 = no deadline). */
+function MintWindow({ mintEndsAt }: { mintEndsAt: bigint | undefined }) {
+  const now = useNow(30_000)
+  if (mintEndsAt === undefined || now === null) return null
+  if (mintEndsAt === BigInt(0)) {
+    return <span className="text-[12px] text-(--muted)">Mint open, no end date</span>
+  }
+  const endsMs = Number(mintEndsAt) * 1000
+  const date = new Date(endsMs).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
+  if (endsMs <= now) {
+    return <span className="text-[12px] text-(--muted)">Mint ended {date}</span>
+  }
+  return (
+    <span className="text-[12px] text-(--muted)" title={`Mint closes ${date}`}>
+      Mint ends in <span className="text-(--foreground) font-medium">{formatDuration(endsMs - now)}</span>
+    </span>
+  )
+}
 
 interface props {
   contractAddress: string
@@ -25,7 +74,7 @@ export function MintForm({ contractAddress, name }: props) {
 
   // Launchpad collections live on the data chain, never the wallet's chain.
   const chainId = DATA_CHAIN_ID
-  const { mintPrice, maxSupply, totalSupply, isMintActive, refetchTotalSupply } = useNftStats(contractAddress as `0x${string}`, chainId)
+  const { mintPrice, maxSupply, totalSupply, mintEndsAt, isMintActive, refetchTotalSupply } = useNftStats(contractAddress as `0x${string}`, chainId)
   const { mint, publicClient } = useMint(chainId)
   const { addTx, updateTx, removeTx } = useTx()
   const { address } = useAccount()
@@ -111,6 +160,8 @@ export function MintForm({ contractAddress, name }: props) {
       <div>
         <h2 className="text-2xl mb-2">{name}</h2>
       </div>
+      <SupplyProgress minted={totalSupply} max={maxSupply} />
+      <MintWindow mintEndsAt={mintEndsAt} />
       <div className="flex w-full rounded overflow-hidden">
         <button
           onClick={() => {
