@@ -7,12 +7,14 @@ import {DeployMarketplace} from "../script/DeployMarketplace.s.sol";
 import {ConfigureMarketplace} from "../script/ConfigureMarketplace.s.sol";
 import {RegisterCollection} from "../script/RegisterCollection.s.sol";
 import {CreateHypurr} from "../script/CreateHypurr.s.sol";
+import {CreateDemoCollection} from "../script/CreateDemoCollection.s.sol";
 import {VerifyDeployment} from "../script/VerifyDeployment.s.sol";
 
 import {MarketplaceCore} from "../src/MarketplaceCore.sol";
 import {MarketplaceBids} from "../src/MarketplaceBids.sol";
 import {Marketplace} from "../src/Marketplace.sol";
 import {LaunchPad} from "../src/LaunchPad.sol";
+import {Hyperc} from "../src/MERC721.sol";
 import {MockNFT} from "./MockNFT.t.sol";
 import {MockLegacyCore, MockLegacyBids} from "./MockLegacyCore.sol";
 
@@ -261,6 +263,45 @@ contract LiveCreateHypurr is CreateHypurr {
     function _ensureDir(string memory) internal override {}
 }
 
+contract LiveCreateDemo is CreateDemoCollection {
+    mapping(bytes32 => string) private _vars;
+    RecordStore public store;
+
+    function setStore(RecordStore store_) external {
+        store = store_;
+    }
+
+    function setVar(string calldata name, string calldata value) external {
+        _vars[keccak256(bytes(name))] = value;
+    }
+
+    function _env(string memory name) internal view override returns (string memory) {
+        return _vars[keccak256(bytes(name))];
+    }
+
+    function _isLive() internal view override returns (bool) {
+        return true;
+    }
+
+    function _fileExists(string memory path) internal view override returns (bool) {
+        return store.exists(path);
+    }
+
+    function _readFileRaw(string memory path) internal view override returns (string memory) {
+        return store.read(path);
+    }
+
+    function _writeFileRaw(string memory path, string memory json) internal override {
+        store.write(path, json);
+    }
+
+    function _copyFileRaw(string memory from, string memory to) internal override {
+        store.copy(from, to);
+    }
+
+    function _ensureDir(string memory) internal override {}
+}
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // SHARED FIXTURE
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -285,6 +326,7 @@ abstract contract DeploymentScriptBase is Test {
     LiveVerify internal verifyScript;
     LiveRegister internal registerScript;
     LiveCreateHypurr internal hypurrScript;
+    LiveCreateDemo internal demoScript;
     RecordStore internal store;
 
     function setUp() public virtual {
@@ -300,6 +342,7 @@ abstract contract DeploymentScriptBase is Test {
         verifyScript = new LiveVerify();
         registerScript = new LiveRegister();
         hypurrScript = new LiveCreateHypurr();
+        demoScript = new LiveCreateDemo();
 
         store = new RecordStore();
         deployScript.setStore(store);
@@ -307,6 +350,7 @@ abstract contract DeploymentScriptBase is Test {
         verifyScript.setStore(store);
         registerScript.setStore(store);
         hypurrScript.setStore(store);
+        demoScript.setStore(store);
 
         // vm.startBroadcast behaves like a prank inside a test: it changes
         // msg.sender but value still leaves the calling contract's balance, so
@@ -316,6 +360,7 @@ abstract contract DeploymentScriptBase is Test {
         vm.deal(address(verifyScript), 100 ether);
         vm.deal(address(registerScript), 100 ether);
         vm.deal(address(hypurrScript), 100 ether);
+        vm.deal(address(demoScript), 100 ether);
 
         DIR = string.concat("deployments/test-artifacts/", _suiteName());
 
@@ -347,6 +392,7 @@ abstract contract DeploymentScriptBase is Test {
         verifyScript.setVar(key, value);
         registerScript.setVar(key, value);
         hypurrScript.setVar(key, value);
+        demoScript.setVar(key, value);
     }
 
     // ── record helpers ────────────────────────────────────────────────────────
@@ -1565,5 +1611,134 @@ contract CreateHypurrScriptTest is DeploymentScriptBase {
             )
         );
         _create();
+    }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// DEMO COLLECTION (FINAL_PLAN B4)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+contract CreateDemoCollectionScriptTest is DeploymentScriptBase {
+    string internal constant BASE_URI = "https://demo.example/demo-metadata/";
+
+    function _suiteName() internal pure override returns (string memory) {
+        return "demo";
+    }
+
+    /// @dev A stack with a testnet-sized launch fee, ready for the demo script.
+    function _stack() internal {
+        _set("LAUNCH_FEE", "1000000000000000"); // 0.001 ether
+        _deployAndConfigure();
+        _set("DEMO_BASE_URI", BASE_URI);
+        _set("CONFIRM_NEW_COLLECTION", "true");
+    }
+
+    function _demo() internal view returns (Hyperc) {
+        address[] memory created = _launchpad().getCollectionsCreatedBy(deployer);
+        assertEq(created.length, 1, "exactly one demo collection");
+        return Hyperc(created[0]);
+    }
+
+    function test_CreatesARegisteredFreeOpenEndedCollection() public {
+        _stack();
+        demoScript.run();
+
+        Hyperc demo = _demo();
+        assertEq(demo.name(), "Hypermarket Demo");
+        assertEq(demo.symbol(), "HMDEMO");
+        assertEq(demo.owner(), deployer);
+        assertEq(demo.mintPrice(), 0);
+        assertEq(demo.maxSupply(), 10_000);
+        assertEq(demo.mintEndsAt(), 0);
+        assertEq(demo.baseURI(), BASE_URI);
+        assertTrue(_router().collections(address(demo)).exists, "registered in Core");
+        assertEq(_launchpad().accruedFees(), 0.001 ether, "paid exactly the launch fee");
+    }
+
+    function test_AVisitorCanMintForFree() public {
+        _stack();
+        demoScript.run();
+        Hyperc demo = _demo();
+
+        vm.prank(stranger);
+        uint256 tokenId = demo.mint(stranger);
+
+        assertEq(demo.ownerOf(tokenId), stranger);
+        assertEq(demo.tokenURI(tokenId), string.concat(BASE_URI, "1"));
+    }
+
+    function test_ReRunReusesTheDemoAndCreatesNoDuplicate() public {
+        _stack();
+        demoScript.run();
+        demoScript.run();
+
+        assertEq(_launchpad().getCollectionsCreatedCount(deployer), 1);
+    }
+
+    function test_RequiresExplicitConfirmation() public {
+        _stack();
+        _set("CONFIRM_NEW_COLLECTION", "");
+
+        vm.expectRevert(bytes("Set CONFIRM_NEW_COLLECTION=true to create the demo collection"));
+        demoScript.run();
+    }
+
+    function test_RequiresABaseURI() public {
+        _stack();
+        _set("DEMO_BASE_URI", "");
+
+        vm.expectRevert(bytes("DEMO_BASE_URI is required (absolute URL ending in '/')"));
+        demoScript.run();
+    }
+
+    function test_RequiresATrailingSlashOnTheBaseURI() public {
+        _stack();
+        _set("DEMO_BASE_URI", "https://demo.example/demo-metadata");
+
+        vm.expectRevert(bytes("DEMO_BASE_URI must end in '/' (tokenURI = baseURI + tokenId)"));
+        demoScript.run();
+    }
+
+    /// @dev LaunchPad's constructor default (10 ether) is unaffordable on a testnet.
+    function test_RefusesALaunchFeeAboveTheCap() public {
+        _deployAndConfigure();
+        _set("DEMO_BASE_URI", BASE_URI);
+        _set("CONFIRM_NEW_COLLECTION", "true");
+
+        vm.expectRevert(
+            bytes(
+                "LaunchPad.launchFee 10000000000000000000 wei exceeds MAX_LAUNCH_FEE 10000000000000000. "
+                "Lower it with LaunchPad.setLaunchFee (LAUNCH_FEE at deploy) or raise MAX_LAUNCH_FEE."
+            )
+        );
+        demoScript.run();
+    }
+
+    function test_RefusesWhenLaunchPadIsPaused() public {
+        _stack();
+        LaunchPad launchpad = _launchpad();
+        vm.prank(deployer);
+        launchpad.pause();
+
+        vm.expectRevert(bytes("LaunchPad is paused"));
+        demoScript.run();
+    }
+
+    function test_FailsClosedWithoutARecord() public {
+        _stack();
+        store.remove(_recordPath());
+
+        vm.expectRevert(
+            bytes(
+                string.concat(
+                    "No deployment record at ",
+                    _recordPath(),
+                    ". Run DeployMarketplace first, or set USE_ENV_ADDRESSES=true together with ",
+                    "CORE_ADDRESS, BIDS_ADDRESS and MARKETPLACE_ADDRESS to target explicit addresses. ",
+                    "Addresses are never taken from the environment implicitly."
+                )
+            )
+        );
+        demoScript.run();
     }
 }
