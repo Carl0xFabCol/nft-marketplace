@@ -14,8 +14,12 @@ const { demoCollectionState, isDemoCollection } = await import("./demoCollection
 const { DATA_CHAIN_ID } = await import("./chainGuard")
 
 describe("demoCollectionState", () => {
-  it("is not-deployed on the data chain (Sepolia) until C4/C5", () => {
-    expect(demoCollectionState(DATA_CHAIN_ID)).toEqual({ status: "not-deployed", chainName: "Sepolia" })
+  it("is live on the data chain (Sepolia) since C5", () => {
+    expect(demoCollectionState(DATA_CHAIN_ID)).toEqual({ status: "live", address: "0x90C940286c81626d0e10c54AE918D207940523b2" })
+  })
+
+  it("is not-deployed on a chain without a demo (fail closed)", () => {
+    expect(demoCollectionState(1)).toEqual({ status: "not-deployed", chainName: "chain 1" })
   })
 
   it("is live where a demo address resolves", () => {
@@ -31,6 +35,6 @@ describe("isDemoCollection", () => {
   })
 
   it("never matches while not deployed", () => {
-    expect(isDemoCollection(demoCollectionState(DATA_CHAIN_ID), DEMO)).toBe(false)
+    expect(isDemoCollection(demoCollectionState(1), DEMO)).toBe(false)
   })
 })

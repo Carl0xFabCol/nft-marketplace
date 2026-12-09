@@ -13,10 +13,13 @@ import { getContractAddresses } from "./addresses"
 /**
  * Demo collection address keyed by chain ID.
  *
- * Sepolia (11155111) is absent until C5 runs the script on the live deployment.
- * Until then the web shows its "not deployed" state.
+ * Sepolia (11155111): created by CreateDemoCollection on 2026-12-10 (FINAL_PLAN
+ * C5), tx 0xf21308f2d7ea11b120cac1db8712231370241a4bd741dd202c3d601214aca4e2.
+ * Any other chain has no demo, and the web shows its "not deployed" state.
  */
-export const DEMO_COLLECTION_ADDRESSES: Record<number, Address> = {}
+export const DEMO_COLLECTION_ADDRESSES: Record<number, Address> = {
+  11155111: "0x90C940286c81626d0e10c54AE918D207940523b2",
+}
 
 /**
  * The demo collection on `chainId`, or `undefined` (fail closed). Also

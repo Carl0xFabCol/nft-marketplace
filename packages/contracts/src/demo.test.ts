@@ -6,13 +6,15 @@ import { DEMO_COLLECTION_ADDRESSES, getDemoCollectionAddress } from "./demo"
 const DEMO = "0x00000000000000000000000000000000000000De" as Address
 const mutableDemo = DEMO_COLLECTION_ADDRESSES as Record<number, Address>
 
+const original = { ...mutableDemo }
 afterEach(() => {
   for (const key of Object.keys(mutableDemo)) delete mutableDemo[Number(key)]
+  Object.assign(mutableDemo, original)
 })
 
 describe("getDemoCollectionAddress", () => {
-  it("is undefined on Sepolia until C5 records the demo (fail closed)", () => {
-    expect(getDemoCollectionAddress(DEFAULT_ADDRESSES_CHAIN_ID)).toBeUndefined()
+  it("resolves the Sepolia demo created in C5", () => {
+    expect(getDemoCollectionAddress(DEFAULT_ADDRESSES_CHAIN_ID)).toBe("0x90C940286c81626d0e10c54AE918D207940523b2")
   })
 
   it("is undefined for unknown or malformed chain ids", () => {
