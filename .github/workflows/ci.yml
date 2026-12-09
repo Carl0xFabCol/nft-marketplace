@@ -107,11 +107,10 @@ jobs:
       # One step per supported chain (steps, not a matrix, so the required check
       # name stays "Integration contract tests").
       #
-      # Sepolia (11155111) is the product chain, but it has no addresses until
-      # the verified deployment is generated (FINAL_PLAN C4): the indexer config
-      # resolves addresses at import time and fails closed, so this step would be
-      # red. C4 uncomments it. Elysium (99801) stays as the secondary chain.
-      # - name: validate:integration (Sepolia 11155111)
-      #   run: pnpm validate:integration --chain-id 11155111
+      # Sepolia (11155111) is the product chain; its addresses come from the
+      # generated, verified deployment (FINAL_PLAN C4). Elysium (99801) stays as
+      # the secondary chain.
+      - name: validate:integration (Sepolia 11155111)
+        run: pnpm validate:integration --chain-id 11155111
       - name: validate:integration (Elysium 99801)
         run: pnpm validate:integration --chain-id 99801
