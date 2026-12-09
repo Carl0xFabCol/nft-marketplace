@@ -13,7 +13,7 @@ import { getContractAddresses } from "./addresses"
 /**
  * Demo collection address keyed by chain ID.
  *
- * Sepolia (11155111) is absent until C5 runs the script on the C4 deployment.
+ * Sepolia (11155111) is absent until C5 runs the script on the live deployment.
  * Until then the web shows its "not deployed" state.
  */
 export const DEMO_COLLECTION_ADDRESSES: Record<number, Address> = {}

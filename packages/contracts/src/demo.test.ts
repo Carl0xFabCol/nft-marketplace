@@ -11,7 +11,7 @@ afterEach(() => {
 })
 
 describe("getDemoCollectionAddress", () => {
-  it("is undefined on Sepolia until C4/C5 (fail closed)", () => {
+  it("is undefined on Sepolia until C5 records the demo (fail closed)", () => {
     expect(getDemoCollectionAddress(DEFAULT_ADDRESSES_CHAIN_ID)).toBeUndefined()
   })
 
@@ -27,7 +27,8 @@ describe("getDemoCollectionAddress", () => {
   })
 
   it("refuses a demo on a chain without a marketplace deployment", () => {
-    mutableDemo[DEFAULT_ADDRESSES_CHAIN_ID] = DEMO
-    expect(getDemoCollectionAddress(DEFAULT_ADDRESSES_CHAIN_ID)).toBeUndefined()
+    const undeployed = 1 // Ethereum mainnet: no marketplace contracts
+    mutableDemo[undeployed] = DEMO
+    expect(getDemoCollectionAddress(undeployed)).toBeUndefined()
   })
 })

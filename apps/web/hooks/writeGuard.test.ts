@@ -2,13 +2,14 @@
 // writeContractAsync never reached) unless the wallet is on the data chain and
 // that chain has marketplace contracts.
 //
-// Sepolia is the only web chain and has no verified deployment until C4, so the
-// tests that need one inject fixture addresses through `deployed.sepolia`.
+// Sepolia is the only web chain. Its real (generated, C4) addresses are used by
+// default; `deployed.sepolia` swaps in fixture addresses, or `null` simulates a
+// chain with no deployment so the fail-closed paths stay covered.
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { ContractAddresses } from "@marketplace/contracts"
 
 const wallet = vi.hoisted(() => ({ chainId: undefined as number | undefined }))
-const deployed = vi.hoisted(() => ({ sepolia: undefined as ContractAddresses | undefined }))
+const deployed = vi.hoisted(() => ({ sepolia: undefined as ContractAddresses | null | undefined }))
 const writeContractAsync = vi.hoisted(() => vi.fn(async () => "0xhash" as const))
 
 vi.mock("react", async (orig) => ({ ...(await orig<typeof import("react")>()), useCallback: <T,>(f: T) => f }))
@@ -22,8 +23,10 @@ vi.mock("@marketplace/contracts", async (orig) => {
   const actual = await orig<typeof import("@marketplace/contracts")>()
   return {
     ...actual,
-    getContractAddresses: (chainId: number) =>
-      chainId === 11155111 && deployed.sepolia ? deployed.sepolia : actual.getContractAddresses(chainId),
+    getContractAddresses: (chainId: number) => {
+      if (chainId !== 11155111 || deployed.sepolia === undefined) return actual.getContractAddresses(chainId)
+      return deployed.sepolia ?? undefined // null = simulate "not deployed"
+    },
   }
 })
 
@@ -75,10 +78,18 @@ beforeEach(() => {
 })
 
 describe("data chain", () => {
-  // FINAL_PLAN B1: Sepolia is the product chain but has no verified deployment
-  // until C4, so it must fail closed ("not deployed") rather than borrow addresses.
-  it("is Sepolia and fails closed until its deployment lands (C4)", () => {
+  // FINAL_PLAN C4: Sepolia resolves to its generated, verified deployment.
+  it("is Sepolia and resolves its verified deployment (C4)", async () => {
+    const actual = await vi.importActual<typeof import("@marketplace/contracts")>("@marketplace/contracts")
+    const sepolia = actual.getContractAddresses(SEPOLIA)
     expect(DATA_CHAIN_ID).toBe(SEPOLIA)
+    expect(sepolia?.LAUNCHPAD).toBeDefined()
+    expect(requireChainContracts(DATA_CHAIN_ID)).toBe(sepolia)
+  })
+
+  // FINAL_PLAN B1: without a deployment it must fail closed, never borrow addresses.
+  it("fails closed when the data chain has no deployment", () => {
+    deployed.sepolia = null
     expect(() => requireChainContracts(DATA_CHAIN_ID)).toThrow(/not deployed on Sepolia/)
   })
 })
@@ -93,7 +104,8 @@ describe("write gate (assertWriteTarget)", () => {
     expect(() => requireChainContracts(1)).toThrow(/not deployed/)
   })
 
-  it("rejects a matching wallet while the chain has no deployment (Sepolia until C4)", () => {
+  it("rejects a matching wallet while the chain has no deployment", () => {
+    deployed.sepolia = null
     expect(() => assertWriteTarget(SEPOLIA, SEPOLIA)).toThrow(/not deployed on Sepolia/)
   })
 
@@ -120,6 +132,7 @@ describe("write hooks never reach the wallet on a chain mismatch", () => {
   }
 
   it("wallet on the data chain without a deployment: every write is refused (fail closed)", async () => {
+    deployed.sepolia = null
     wallet.chainId = SEPOLIA
     for (const write of writes()) {
       await expect(write()).rejects.toBeInstanceOf(ChainGuardError)

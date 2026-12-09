@@ -1,4 +1,5 @@
 import type { Address } from "viem"
+import { GENERATED_CONTRACT_ADDRESSES } from "./addresses.generated"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Contract addresses per chain
@@ -25,24 +26,21 @@ export const ELYSIUM_ADDRESSES: ContractAddresses = {
 /**
  * Address map keyed by chain ID.
  *
- * Sepolia (11155111) is deliberately absent until Phase C4: the old hand-written
- * Sepolia addresses had unknown provenance, predated the audit fixes and had no
- * LaunchPad, so they were removed (FINAL_PLAN B1). Until a verified deployment
- * record exists, Sepolia resolves to `undefined` and every consumer fails closed
- * ("not deployed" in the web, a startup error in the indexer).
- *
- * C4 adds the generated, verified entries here, e.g.
- * `{ ...GENERATED_CONTRACT_ADDRESSES, 99801: ELYSIUM_ADDRESSES }`, imported from
- * `./addresses.generated` (written by `pnpm --filter @marketplace/contracts generate:addresses`).
+ * Sepolia (11155111) comes from `./addresses.generated`, written by
+ * `pnpm --filter @marketplace/contracts generate:addresses` from the VERIFIED
+ * record `foundry/deployments/sepolia.json` (FINAL_PLAN C4). Never hand-edit it:
+ * re-run the generator after a redeploy. Elysium stays hand-written (legacy).
+ * Any other chain resolves to `undefined` and every consumer fails closed.
  */
 export const CONTRACT_ADDRESSES: Record<number, ContractAddresses> = {
+  ...GENERATED_CONTRACT_ADDRESSES,
   99801: ELYSIUM_ADDRESSES,
 }
 
 /**
  * The project's default chain (Sepolia), equal to `DEFAULT_CHAIN_ID` in
- * @marketplace/shared. Never used as an address fallback. It has no entry in
- * CONTRACT_ADDRESSES until C4, so it resolves to `undefined` (fail closed).
+ * @marketplace/shared. Never used as an address fallback: it resolves only
+ * through its own generated entry in CONTRACT_ADDRESSES.
  */
 export const DEFAULT_ADDRESSES_CHAIN_ID = 11155111 // Sepolia
 
