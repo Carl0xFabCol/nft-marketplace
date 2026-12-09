@@ -115,10 +115,11 @@ fetch from public gateways).
 ### The public demo collection
 
 `CreateDemoCollection` creates **Hypermarket Demo** (`HMDEMO`) through
-LaunchPad. Anyone can mint it for free with no end date, up to 10,000 tokens.
+LaunchPad. Anyone can mint it for free with no end date, up to 4,600 tokens.
 It has a 5% ERC-2981 royalty to the deployer. LaunchPad registers it in Core
-in the same transaction, so it is tradeable immediately. The web app serves
-its metadata from `/demo-metadata/<id>`.
+in the same transaction, so it is tradeable immediately. The Sepolia demo uses
+an IPFS folder with metadata for ids 1..4600; the web app can also serve
+metadata from `/demo-metadata/<id>` for a self-hosted base URI.
 
 ```bash
 # dry run first (nothing is sent)
@@ -133,7 +134,7 @@ NETWORK=sepolia DEMO_BASE_URI=https://<web-domain>/demo-metadata/ CONFIRM_NEW_CO
 
 | Variable | Meaning |
 |---|---|
-| `DEMO_BASE_URI` | Required. Absolute, ending in `/`; `tokenURI = base + tokenId`. If the web domain does not exist yet, use the planned one and correct it later with `Hyperc.setBaseURI` (owner only). |
+| `DEMO_BASE_URI` | Required. Absolute (`ipfs://<cid>/` or `https://…`), ending in `/`; `tokenURI = base + tokenId`. The folder must cover ids 1..4600. The owner can change it later with `Hyperc.setBaseURI`. |
 | `CONFIRM_NEW_COLLECTION` | Must be `true` to create the collection. |
 | `MAX_LAUNCH_FEE` | Wei, default `0.01 ether`. The script refuses to pay a higher `LaunchPad.launchFee`. The constructor default is 10 ether, so deploy with `LAUNCH_FEE` set (e.g. `1000000000000000`). |
 

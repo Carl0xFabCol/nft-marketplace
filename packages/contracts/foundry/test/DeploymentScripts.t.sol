@@ -1648,7 +1648,7 @@ contract CreateDemoCollectionScriptTest is DeploymentScriptBase {
         assertEq(demo.symbol(), "HMDEMO");
         assertEq(demo.owner(), deployer);
         assertEq(demo.mintPrice(), 0);
-        assertEq(demo.maxSupply(), 10_000);
+        assertEq(demo.maxSupply(), 4_600);
         assertEq(demo.mintEndsAt(), 0);
         assertEq(demo.baseURI(), BASE_URI);
         assertTrue(_router().collections(address(demo)).exists, "registered in Core");

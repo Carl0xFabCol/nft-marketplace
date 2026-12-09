@@ -25,7 +25,8 @@ import {Marketplace} from "../src/Marketplace.sol";
  * Required environment:
  *   NETWORK, PRIVATE_KEY
  *   DEMO_BASE_URI           absolute base URI ending in "/"; tokenURI = base + id
- *                           (e.g. https://<web-domain>/demo-metadata/). The owner
+ *                           (e.g. ipfs://<cid>/ or https://<web-domain>/demo-metadata/).
+ *                           Its folder must cover ids 1..MAX_SUPPLY. The owner
  *                           can change it later with Hyperc.setBaseURI.
  *   CONFIRM_NEW_COLLECTION  must be true to create the collection
  *
@@ -41,7 +42,8 @@ contract CreateDemoCollection is DeploymentConfig {
     string internal constant NAME = "Hypermarket Demo";
     string internal constant SYMBOL = "HMDEMO";
     uint16 internal constant ROYALTY_FEE = 500; // 5%
-    uint256 internal constant MAX_SUPPLY = 10_000;
+    /// @dev The demo metadata folder holds tokens 1..4600; no token may outrun it.
+    uint256 internal constant MAX_SUPPLY = 4_600;
     uint256 internal constant MINT_PRICE = 0; // free: visitors pay gas only
     uint256 internal constant MINT_DURATION = 0; // never ends
     uint256 internal constant DEFAULT_MAX_LAUNCH_FEE = 0.01 ether;

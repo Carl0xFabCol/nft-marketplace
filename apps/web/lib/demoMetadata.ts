@@ -8,7 +8,7 @@
 import { APP_NAME } from "@/lib/site"
 
 /** Mirrors MAX_SUPPLY in packages/contracts/foundry/script/CreateDemoCollection.s.sol. */
-export const DEMO_MAX_SUPPLY = 10_000
+export const DEMO_MAX_SUPPLY = 4_600
 
 export const DEMO_PALETTES = ["Lagoon", "Ember", "Orchid", "Moss"] as const
 
