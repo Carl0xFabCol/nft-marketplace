@@ -5,3 +5,4 @@
 
 export * from "./abis/index";
 export * from "./addresses";
+export * from "./demo";
