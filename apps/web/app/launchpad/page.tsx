@@ -7,6 +7,8 @@ import { LaunchCollection } from "@/components/launchpad/LaunchCollection"
 import { CollectionCard } from "@/components/launchpad/CollectionCard"
 import { CollectionsSkeleton } from "@/components/launchpad/CollectionsSkeleton"
 import { EmptyState } from "@/components/launchpad/EmptyState"
+import { DemoCollectionCard } from "@/components/launchpad/DemoCollectionCard"
+import { demoCollectionState, isDemoCollection } from "@/lib/demoCollection"
 
 export default function MintPage() {
   return (
@@ -22,6 +24,8 @@ export default function MintPage() {
           <RegisterCollection />
         </div>
       </header>
+
+      <DemoCollectionCard state={demoCollectionState(DATA_CHAIN_ID)} chainId={DATA_CHAIN_ID} />
 
       {/* Grid with Suspense */}
       <Suspense fallback={<CollectionsSkeleton />}>
@@ -41,13 +45,17 @@ async function CollectionsGrid() {
     sortDir: "desc",
   })
 
-  if (!collections?.length) {
-    return <EmptyState />
+  // The demo is featured above the grid; don't show it twice.
+  const demo = demoCollectionState(DATA_CHAIN_ID)
+  const others = (collections ?? []).filter((col) => !isDemoCollection(demo, col.contract_address))
+
+  if (!others.length) {
+    return demo.status === "live" ? null : <EmptyState />
   }
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-      {collections.map((col) => (
+      {others.map((col) => (
         <CollectionCard key={col.contract_address} collection={col} />
       ))}
     </div>
