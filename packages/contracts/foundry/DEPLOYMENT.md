@@ -112,6 +112,39 @@ the same `Marketplace.registerCollection` call (`CreateHypurr.s.sol:133`), but i
 was not run in the rehearsal (its `ipfs://` base URI would make the indexer
 fetch from public gateways).
 
+### The public demo collection
+
+`CreateDemoCollection` creates **Hypermarket Demo** (`HMDEMO`) through
+LaunchPad. Anyone can mint it for free with no end date, up to 10,000 tokens.
+It has a 5% ERC-2981 royalty to the deployer. LaunchPad registers it in Core
+in the same transaction, so it is tradeable immediately. The web app serves
+its metadata from `/demo-metadata/<id>`.
+
+```bash
+# dry run first (nothing is sent)
+NETWORK=sepolia DEMO_BASE_URI=https://<web-domain>/demo-metadata/ CONFIRM_NEW_COLLECTION=true \
+  forge script CreateDemoCollection --rpc-url sepolia
+
+# broadcast
+NETWORK=sepolia DEMO_BASE_URI=https://<web-domain>/demo-metadata/ CONFIRM_NEW_COLLECTION=true \
+  forge script CreateDemoCollection --rpc-url sepolia --slow --broadcast \
+  --gas-estimate-multiplier 200
+```
+
+| Variable | Meaning |
+|---|---|
+| `DEMO_BASE_URI` | Required. Absolute, ending in `/`; `tokenURI = base + tokenId`. If the web domain does not exist yet, use the planned one and correct it later with `Hyperc.setBaseURI` (owner only). |
+| `CONFIRM_NEW_COLLECTION` | Must be `true` to create the collection. |
+| `MAX_LAUNCH_FEE` | Wei, default `0.01 ether`. The script refuses to pay a higher `LaunchPad.launchFee`. The constructor default is 10 ether, so deploy with `LAUNCH_FEE` set (e.g. `1000000000000000`). |
+
+Re-running is safe: if the deployer already owns an `HMDEMO` from this
+LaunchPad, the script verifies it and sends nothing. Afterwards, add the printed
+address to `DEMO_COLLECTION_ADDRESSES` in `packages/contracts/src/demo.ts`.
+
+The F-1 multiplier is kept for consistency. On Anvil this transaction
+succeeded without it: it also deploys the collection (about 2.1M gas), so
+forge's default 1.3× limit leaves far more than the bounded-call floor.
+
 ## Royalties: fallback vs. override
 
 The royalty registered with a collection is a **fallback**, not an enforced
