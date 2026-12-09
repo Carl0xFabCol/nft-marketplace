@@ -97,7 +97,8 @@ export default function ConnectWallet({ textMsg, setWalletOptionsCard }: Connect
         return
       }
 
-      router.push("/")
+      // Stay on the current page: re-render its server components with the
+      // new auth cookies instead of navigating home.
       router.refresh()
     } catch (err) {
       console.error("Login error:", err)
