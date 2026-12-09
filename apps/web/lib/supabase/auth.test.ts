@@ -29,7 +29,7 @@ describe("requireWalletMatch", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.getUser.mockResolvedValue({
-      data: { user: { id: "2f1a6f2e-6a5d-4e3f-8f7b-6a4e2c1d9b10" } },
+      data: { user: { id: "2f1a6f2e-6a5d-4e3f-8f7b-6a4e2c1d9b10", last_sign_in_at: new Date().toISOString() } },
       error: null,
     })
     mocks.maybeSingle.mockResolvedValue({
@@ -48,6 +48,16 @@ describe("requireWalletMatch", () => {
     mocks.getUser.mockResolvedValue({ data: { user: null }, error: new Error("session failure") })
 
     await expect(requireWalletMatch(WALLET)).rejects.toThrow("Unauthorized")
+  })
+
+  it("rejects a login older than the session lifetime", async () => {
+    mocks.getUser.mockResolvedValue({
+      data: { user: { id: "2f1a6f2e-6a5d-4e3f-8f7b-6a4e2c1d9b10", last_sign_in_at: new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString() } },
+      error: null,
+    })
+
+    await expect(requireWalletMatch(WALLET)).rejects.toThrow("Unauthorized")
+    expect(mocks.walletFrom).not.toHaveBeenCalled()
   })
 
   it("allows a wallet that matches the server-side user_wallets mapping", async () => {
@@ -98,7 +108,7 @@ describe("getAuthenticatedWallet", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.getUser.mockResolvedValue({
-      data: { user: { id: "2f1a6f2e-6a5d-4e3f-8f7b-6a4e2c1d9b10" } },
+      data: { user: { id: "2f1a6f2e-6a5d-4e3f-8f7b-6a4e2c1d9b10", last_sign_in_at: new Date().toISOString() } },
       error: null,
     })
     mocks.maybeSingle.mockResolvedValue({

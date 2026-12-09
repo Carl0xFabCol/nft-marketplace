@@ -8,6 +8,25 @@ import { useAuth } from "@/components/AuthProvider"
 import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase/client"
 import { formatWei } from "@/lib/wei"
+import { formatDuration } from "@/lib/dates"
+import { useNow } from "@/hooks/useNow"
+
+const WARN_BEFORE_MS = 60 * 60 * 1000
+
+function SessionBadge({ expiresAt }: { expiresAt: number | null }) {
+  const now = useNow(30_000)
+  if (expiresAt === null || now === null) return null
+  const left = expiresAt - now
+  const warn = left < WARN_BEFORE_MS
+  return (
+    <span
+      title={`Signed-in session expires ${new Date(expiresAt).toLocaleString()}. Sign the login message again after that.`}
+      className={`text-[11px] px-2 py-0.5 rounded-full border whitespace-nowrap ${warn ? "border-[#fbc053]/60 text-[#fbc053]" : "border-(--accent)/40 opacity-80"}`}
+    >
+      Session {formatDuration(left)}
+    </span>
+  )
+}
 
 interface ConnectWalletProps {
   textMsg: string
@@ -18,7 +37,7 @@ const emptySubscribe = () => () => {}
 
 export default function ConnectWallet({ textMsg, setWalletOptionsCard }: ConnectWalletProps) {
   const router = useRouter()
-  const { session } = useAuth()
+  const { session, expiresAt } = useAuth()
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -105,7 +124,10 @@ export default function ConnectWallet({ textMsg, setWalletOptionsCard }: Connect
             <NativeSymbol />
           </span>
         </span>
-        <div>{address && <div>{`${address?.slice(0, 6)}...${address?.slice(-6)}`}</div>}</div>
+        <div className="flex items-center gap-2">
+          {address && <div>{`${address?.slice(0, 6)}...${address?.slice(-6)}`}</div>}
+          <SessionBadge expiresAt={expiresAt} />
+        </div>
         <button
           onClick={() => {
             disconnect()

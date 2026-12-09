@@ -7,6 +7,7 @@
 
 import { createSupabaseAdmin } from "./admin"
 import { getServerSupabase } from "./server"
+import { isSessionExpired } from "../authSession"
 
 type ServerSupabase = Awaited<ReturnType<typeof getServerSupabase>>
 
@@ -17,6 +18,12 @@ async function resolveAuthenticatedWallet(supabase: ServerSupabase): Promise<str
   } = await supabase.auth.getUser()
 
   if (authError || !user) {
+    throw new Error("Unauthorized")
+  }
+
+  // Same 24h login lifetime the browser enforces (lib/authSession.ts):
+  // Supabase keeps refreshing tokens, so cap it here as well.
+  if (isSessionExpired(user.last_sign_in_at)) {
     throw new Error("Unauthorized")
   }
 
