@@ -1,0 +1,21 @@
+{
+  "bids": "0xb3F44B48Dd4ad46f2fCcDDddeAdbE9155272BAc0",
+  "bidsCodeHash": "0xb01fd0f5b227ffc1d9101cb8748b07365302e46b906140c0cb2a4b7015479c43",
+  "chainId": 11155111,
+  "configured": true,
+  "core": "0x859cD8e2BE3E5ac3A81390D1f5cB95b8D6cBF10f",
+  "coreCodeHash": "0x2aaf9e0001781cfc3fd4be2b22a08eeffa020072b788ca1938edf77f22e37173",
+  "deployBlock": 12304919,
+  "deployer": "0x14730853915F8C5cF9C647DbC3Ee7EBb9fE67294",
+  "feeReceiver": "0x14730853915F8C5cF9C647DbC3Ee7EBb9fE67294",
+  "launchFee": 1000000000000000,
+  "launchpad": "0xc5598a2C0680ec7d24D54e1eb606e8F0Db443be5",
+  "launchpadCodeHash": "0x7a9d1c46430a5ba9f3e778535fe5bb6e8b0672dff7f33da7e00c470e0064df8c",
+  "marketplace": "0x3D749878Be0978CbeA3D7FD963f779d576F7146E",
+  "marketplaceCodeHash": "0x168c8d9683885b77e9eca565b2925fd52fa8693ac0e67a88f473ef49f37548fa",
+  "marketplaceFee": 100,
+  "network": "sepolia",
+  "stage": "verified",
+  "updatedAt": 1796854536,
+  "verifiedAt": 1796854536
+}
