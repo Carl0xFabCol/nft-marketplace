@@ -17,9 +17,9 @@ export function DemoCollectionCard({ state, chainId }: Props) {
   const symbol = nativeCurrency(chainId).symbol
 
   return (
-    <section aria-labelledby="demo-collection-title" className="mb-10 rounded-xl border border-(--accent)/40 bg-(--accent)/5 overflow-hidden grid grid-cols-1 md:grid-cols-[minmax(0,280px)_1fr]">
-      <div className="relative aspect-square w-full bg-(--accent)/10">
-        <Image src="/demo-images/lagoon.svg" alt={DEMO_NAME} fill unoptimized sizes="(max-width: 768px) 100vw, 280px" className="object-cover" />
+    <section aria-labelledby="demo-collection-title" className="mb-10 w-fit rounded-xl border border-(--accent)/40 bg-(--accent)/5 overflow-hidden flex flex-row justify-between">
+      <div className="relative aspect-square  bg-(--accent)/10">
+        <Image src="/demo-images/lagoon.svg" alt={DEMO_NAME} fill unoptimized sizes="(max-width: 168px) " className="object-cover" />
       </div>
 
       <div className="p-5 flex flex-col gap-4">
@@ -46,11 +46,11 @@ export function DemoCollectionCard({ state, chainId }: Props) {
         </ol>
 
         {state.status === "live" ? (
-          <div className="grid gap-3 sm:grid-cols-[minmax(0,320px)_auto] sm:items-end">
+          <div className="flex flex-col gap-2">
             <div className="rounded-lg border border-(--accent)/20">
               <MintForm contractAddress={state.address} name={DEMO_NAME} />
             </div>
-            <Link href={`/collection/${state.address}`} className="text-sm text-(--accent) hover:underline">
+            <Link href={`/collection/${state.address}`} className="text-sm text-(--accent) hover:underline text-center">
               View the collection →
             </Link>
           </div>

@@ -125,10 +125,7 @@ export default function ConnectWallet({ textMsg, setWalletOptionsCard }: Connect
             <NativeSymbol />
           </span>
         </span>
-        <div className="flex items-center gap-2">
-          {address && <div>{`${address?.slice(0, 6)}...${address?.slice(-6)}`}</div>}
-          <SessionBadge expiresAt={expiresAt} />
-        </div>
+        <div className="flex items-center gap-2">{address && <div>{`${address?.slice(0, 6)}...${address?.slice(-6)}`}</div>}</div>
         <button
           onClick={() => {
             disconnect()
