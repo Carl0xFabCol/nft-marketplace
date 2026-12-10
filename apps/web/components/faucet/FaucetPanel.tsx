@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { formatEther, parseEther, type Address } from "viem"
 import { useAccount, useBalance, usePublicClient, useReadContracts, useSendTransaction, useWriteContract } from "wagmi"
-import { Droplets, HandCoins } from "lucide-react"
+import { Check, Copy, Droplets, ExternalLink, HandCoins } from "lucide-react"
 import { FaucetABI } from "@/lib/abi"
 import { explorerAddressUrl, nativeCurrency } from "@/lib/chains"
 import { contractErrorMessage, isUserRejection } from "@/lib/contractErrors"
@@ -35,6 +35,17 @@ export function FaucetPanel({ faucet, chainId }: Props) {
   const [busy, setBusy] = useState<Busy>("idle")
   const [fundAmount, setFundAmount] = useState("0.5")
   const [message, setMessage] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  const copyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(faucet)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      // Clipboard blocked (permissions / insecure context): the address stays selectable.
+    }
+  }
 
   const { data: faucetBalance, refetch: refetchBalance } = useBalance({ address: faucet, chainId, query: { refetchInterval: 30_000 } })
   const { data: reads, refetch: refetchWallet } = useReadContracts({
@@ -142,13 +153,26 @@ export function FaucetPanel({ faucet, chainId }: Props) {
           <HandCoins className="w-5 h-5 text-(--accent)" />
           <h2 className="text-lg font-bold">Refill the faucet</h2>
         </div>
-        <p className="text-sm text-(--muted)">
-          Anyone can top it up: send {symbol} from here, or transfer it directly to{" "}
-          <a href={explorerAddressUrl(faucet, chainId)} target="_blank" rel="noreferrer" className="underline break-all hover:opacity-75">
-            {faucet}
-          </a>
-          .
-        </p>
+        <p className="text-sm text-(--muted)">Anyone can top it up: send {symbol} from here, or transfer it from any wallet to the faucet address.</p>
+
+        <div className="rounded-lg border border-(--text)/10 p-3 flex flex-col gap-1">
+          <span className="text-xs text-(--muted)">Faucet address (Sepolia)</span>
+          <div className="flex items-center gap-2">
+            <code className="text-xs sm:text-sm break-all select-all grow">{faucet}</code>
+            <button
+              type="button"
+              onClick={copyAddress}
+              title="Copy address"
+              aria-label="Copy faucet address"
+              className="bg-transparent! text-(--text)! hover:opacity-75! shrink-0"
+            >
+              {copied ? <Check className="w-4 h-4 text-[#44ef44]" /> : <Copy className="w-4 h-4" />}
+            </button>
+            <a href={explorerAddressUrl(faucet, chainId)} target="_blank" rel="noreferrer" title="View on Etherscan" aria-label="View faucet on Etherscan" className="hover:opacity-75 shrink-0">
+              <ExternalLink className="w-4 h-4" />
+            </a>
+          </div>
+        </div>
 
         <label className="flex items-center gap-2 rounded border border-(--text)/20 px-3 py-2">
           <input
