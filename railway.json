@@ -1,0 +1,21 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "DOCKERFILE",
+    "dockerfilePath": "apps/indexer/Dockerfile",
+    "watchPatterns": [
+      "apps/indexer/**",
+      "packages/contracts/src/**",
+      "packages/shared/**",
+      "packages/database/src/**",
+      "packages/config/**",
+      "pnpm-lock.yaml",
+      "railway.json"
+    ]
+  },
+  "deploy": {
+    "numReplicas": 1,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+  }
+}
