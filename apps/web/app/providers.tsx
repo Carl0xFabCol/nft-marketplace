@@ -8,6 +8,7 @@ import { AuthProvider } from "@/components/AuthProvider"
 import { TxProvider } from "./context/TxContext"
 import Header from "@/components/Header"
 import { NetworkStatus } from "@/components/NetworkStatus"
+import { IndexerStatus } from "@/components/IndexerStatus"
 import { Modal } from "@/components/ui/Modal"
 import { WalletOptions } from "./WalletOptions"
 import { SUPPORTED_CHAINS } from "@/lib/chains"
@@ -66,7 +67,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
                   <span className="text-[#fbc053]">BETA</span>
                 </div>
               </div>
-              <span className="px-4">Built with Next.js, Wagmi, Viem, Foundry & Love {"<3"}</span>
+              <IndexerStatus />
             </footer>
           </TxProvider>
         </AuthProvider>
