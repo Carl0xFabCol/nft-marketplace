@@ -45,6 +45,7 @@ export const ARTIFACTS: readonly ArtifactSpec[] = [
   { name: "MarketplaceBids", file: "MarketplaceBids.sol", contract: "MarketplaceBids" },
   { name: "LaunchPad", file: "LaunchPad.sol", contract: "LaunchPad" },
   { name: "Hyperc", file: "MERC721.sol", contract: "Hyperc" },
+  { name: "Faucet", file: "Faucet.sol", contract: "Faucet" },
 ]
 
 export const BUNDLES: readonly BundleSpec[] = [
@@ -75,6 +76,11 @@ export const BUNDLES: readonly BundleSpec[] = [
     fileName: "collection.generated.ts",
     description: "Hyperc collection (MERC721.sol) ABI (per-feature bundle).",
     entries: [{ kind: "full", artifact: "Hyperc", exportName: "HypercAbi" }],
+  },
+  {
+    fileName: "faucet.generated.ts",
+    description: "Testnet Faucet ABI (per-feature bundle).",
+    entries: [{ kind: "full", artifact: "Faucet", exportName: "FaucetAbi" }],
   },
 ]
 
