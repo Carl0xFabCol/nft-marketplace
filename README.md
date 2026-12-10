@@ -72,13 +72,18 @@ flowchart LR
 
 ## Deployments
 
-Addresses are generated from verified deployment records (`packages/contracts/src/addresses.ts`). The table below is filled in by hand.
+Sepolia (chain 11155111) is the product chain. Every contract is source-verified on Etherscan. The app reads these addresses from code generated from the verified deployment record ([`deployments/sepolia.json`](deployments/sepolia.json) → `packages/contracts/src/addresses.generated.ts`); nothing is hand-pasted.
 
-| Network | Chain ID | Marketplace (router) | MarketplaceCore | MarketplaceBids | LaunchPad | Explorer |
-|---|---|---|---|---|---|---|
-| Sepolia | 11155111 | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<EXPLORER_URL>` |
-| Elysium testnet | 99801 | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<EXPLORER_URL>` |
-| Elysium mainnet | 99901 | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<ADDRESS>` | `<EXPLORER_URL>` |
+| Contract | Address |
+|---|---|
+| Marketplace (router) | [`0xaF210f56B16da51f9cb20Cd038b68a59b3A9a783`](https://sepolia.etherscan.io/address/0xaF210f56B16da51f9cb20Cd038b68a59b3A9a783#code) |
+| MarketplaceCore | [`0x2E8c5Ea75b883dB59483B20Ef8Ff1866f7B785b9`](https://sepolia.etherscan.io/address/0x2E8c5Ea75b883dB59483B20Ef8Ff1866f7B785b9#code) |
+| MarketplaceBids | [`0x85fD69fdF97808826B9D02c88e798eAF331d42BB`](https://sepolia.etherscan.io/address/0x85fD69fdF97808826B9D02c88e798eAF331d42BB#code) |
+| LaunchPad | [`0x8b6936470Fed86dc4B012767b7D2549F703c8588`](https://sepolia.etherscan.io/address/0x8b6936470Fed86dc4B012767b7D2549F703c8588#code) |
+| Demo collection (free mint, 4,600 supply) | [`0x90C940286c81626d0e10c54AE918D207940523b2`](https://sepolia.etherscan.io/address/0x90C940286c81626d0e10c54AE918D207940523b2#code) |
+| Faucet (0.1 ETH per wallet per week; anyone can refill it) | [`0x6c619a2124d5e36Fc878c37649617d75E00B4019`](https://sepolia.etherscan.io/address/0x6c619a2124d5e36Fc878c37649617d75E00B4019#code) |
+
+Hosting (Vercel for the web, Railway for the indexer, Supabase for the database) is described in [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Technical decisions
 
