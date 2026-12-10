@@ -25,14 +25,21 @@ interface UserInventoryProps {
   collections: Collection[]
   batchOps: UseBatchOperationsReturn
   hasMoreNfts: boolean
+  /** Sidebar filter: only show this collection ("" = all). */
+  collectionAddress?: Address | ""
 }
 
-export default function UserInventory({ userAddress, chainId, initialNfts, hasMoreNfts, collections, batchOps, listings: initialListings }: UserInventoryProps) {
+const PAGE_SIZE = 24
+
+export default function UserInventory({ userAddress, chainId, initialNfts, hasMoreNfts, collections, batchOps, listings: initialListings, collectionAddress = "" }: UserInventoryProps) {
+  const collectionFilter = collectionAddress ? (collectionAddress.toLowerCase() as Address) : undefined
   const [showListCard, setShowListCard] = useState(false)
   const [sortBy, setSortBy] = useState<SortBy>("price")
   const [sortDir, setSortDir] = useState<SortDir>("asc")
   const [searchQuery, setSearchQuery] = useState("")
-  const [nfts, setNfts] = useState(initialNfts)
+  // initialNfts is page 1 of every collection, sorted by price asc. When a
+  // collection is selected on mount, start from its items and fetch the rest.
+  const [nfts, setNfts] = useState(() => (collectionFilter ? initialNfts.filter((n) => n.collection_address.toLowerCase() === collectionFilter) : initialNfts))
   const [listings, setListings] = useState(initialListings ?? [])
   const [isLoading, setIsLoading] = useState(false)
   const [hasMore, setHasMore] = useState(hasMoreNfts)
@@ -43,9 +50,13 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
     () => false,
   )
 
-  const abortControllerRef = useRef<AbortController | null>(null)
   const observerRef = useRef<HTMLDivElement | null>(null)
-  const isFirstRender = useRef(true)
+  // Server data matches the default query (all collections, price asc), so
+  // the first fetch is needed only when the component mounts with a filter.
+  const isFirstRender = useRef(!collectionFilter)
+  // Each fetch takes a ticket; a response whose ticket is stale (the filter
+  // or sort changed meanwhile) is dropped instead of overwriting newer data.
+  const requestIdRef = useRef(0)
 
   const { address } = useAccount()
   const isOwner = isMounted && address?.toLowerCase() === userAddress.toLowerCase()
@@ -136,43 +147,45 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
     onDelistFail: revertOptimisticDelist,
   })
 
-  const reloadFromSort = useCallback(async () => {
+  const reload = useCallback(async () => {
     if (!userAddress) return
-    abortControllerRef.current?.abort()
+    const requestId = ++requestIdRef.current
     setIsLoading(true)
 
     try {
       const data = await UserService.getUserNFTsPaginated(supabase, userAddress, {
         chainId,
         page: 1,
-        limit: 24,
+        limit: PAGE_SIZE,
+        collectionAddress: collectionFilter,
         sortBy,
         sortDir,
       })
+      if (requestId !== requestIdRef.current) return
       setNfts(data.nfts)
       setCurrentPage(1)
       setHasMore(data.hasMore)
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return
-      console.error("Error reloading NFTs:", error)
+      if (requestId === requestIdRef.current) console.error("Error reloading NFTs:", error)
     } finally {
-      setIsLoading(false)
+      if (requestId === requestIdRef.current) setIsLoading(false)
     }
-  }, [userAddress, chainId, sortBy, sortDir])
+  }, [userAddress, chainId, collectionFilter, sortBy, sortDir])
 
+  // Refetch page 1 whenever the sort or the collection filter changes. Until
+  // it lands, show the already-loaded items of the selected collection.
   useEffect(() => {
     if (isFirstRender.current) {
       isFirstRender.current = false
       return
     }
-    reloadFromSort()
-  }, [sortBy, sortDir, reloadFromSort])
+    reload()
+  }, [reload])
 
   const loadMore = useCallback(async () => {
     if (!userAddress || isLoading || !hasMore) return
 
-    abortControllerRef.current?.abort()
-    abortControllerRef.current = new AbortController()
+    const requestId = ++requestIdRef.current
     setIsLoading(true)
 
     try {
@@ -180,10 +193,12 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
       const data = await UserService.getUserNFTsPaginated(supabase, userAddress, {
         chainId,
         page: nextPage,
-        limit: 24,
+        limit: PAGE_SIZE,
+        collectionAddress: collectionFilter,
         sortBy,
         sortDir,
       })
+      if (requestId !== requestIdRef.current) return
 
       setNfts((prev) => {
         const existingIds = new Set(prev.map((n) => listingKey(n.chain_id, n.collection_address, n.token_id)))
@@ -193,13 +208,11 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
       setCurrentPage(nextPage)
       setHasMore(data.hasMore)
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return
-      console.error("Error loading more NFTs:", error)
+      if (requestId === requestIdRef.current) console.error("Error loading more NFTs:", error)
     } finally {
-      setIsLoading(false)
-      abortControllerRef.current = null
+      if (requestId === requestIdRef.current) setIsLoading(false)
     }
-  }, [userAddress, chainId, currentPage, isLoading, hasMore, sortBy, sortDir])
+  }, [userAddress, chainId, collectionFilter, currentPage, isLoading, hasMore, sortBy, sortDir])
 
   useEffect(() => {
     const el = observerRef.current
@@ -214,13 +227,20 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
     return () => observer.disconnect()
   }, [loadMore, isLoading, hasMore])
 
-  useEffect(() => () => abortControllerRef.current?.abort(), [])
+  // Invalidate any in-flight fetch on unmount so it can't set state.
+  useEffect(
+    () => () => {
+      requestIdRef.current++
+    },
+    [],
+  )
 
   const filteredNFTs = useMemo(() => {
-    if (!searchQuery) return nfts
+    const inCollection = collectionFilter ? nfts.filter((nft) => nft.collection_address.toLowerCase() === collectionFilter) : nfts
+    if (!searchQuery) return inCollection
     const q = searchQuery.toLowerCase()
-    return nfts.filter((nft) => nft.token_id.toString().includes(q))
-  }, [nfts, searchQuery])
+    return inCollection.filter((nft) => nft.token_id.toString().includes(q))
+  }, [nfts, searchQuery, collectionFilter])
 
   const sortedNFTs = useMemo(() => {
     if (!searchQuery) return filteredNFTs

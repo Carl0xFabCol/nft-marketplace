@@ -49,8 +49,6 @@ export default function UserDashboard({ userAddress, chainId, initialData, profi
 
   const batchOps = useBatchOperations()
 
-  const filteredNFTs = selectedCollection ? initialData.nfts.filter((nft) => nft.collection_address.toLowerCase() === selectedCollection.toLowerCase()) : initialData.nfts
-
   const handleViewChange = (view: ViewType) => {
     setDirection(VIEW_ORDER[view] - VIEW_ORDER[currentView])
     setCurrentView(view)
@@ -107,7 +105,8 @@ export default function UserDashboard({ userAddress, chainId, initialData, profi
                     <UserInventory
                       userAddress={userAddress}
                       chainId={chainId}
-                      initialNfts={filteredNFTs}
+                      initialNfts={initialData.nfts}
+                      collectionAddress={selectedCollection}
                       listings={initialData.listings}
                       hasMoreNfts={initialData.hasMore}
                       collections={initialData.collections}

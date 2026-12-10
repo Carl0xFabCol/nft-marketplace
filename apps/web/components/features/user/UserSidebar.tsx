@@ -1,3 +1,6 @@
+"use client"
+
+import { useState } from "react"
 import { CollectionLabel } from "@/components/features/collections/collection/CollectionLabel"
 import { FaSearch } from "react-icons/fa"
 import { Address } from "viem"
@@ -12,6 +15,13 @@ interface UserSidebarProps {
 }
 
 export default function UserSidebar({ collections, nfts, listings, selectedCollection, onSelectCollection }: UserSidebarProps) {
+  const [search, setSearch] = useState("")
+  const selected = selectedCollection.toLowerCase()
+  const q = search.trim().toLowerCase()
+  const visibleCollections = q
+    ? collections.filter((col) => [col.name, col.symbol, col.contract_address].some((field) => String(field ?? "").toLowerCase().includes(q)))
+    : collections
+
   return (
     <div className=" flex-1 card w-full rounded overflow-hidden">
       <div className="flex flex-col  h-full   ">
@@ -19,7 +29,7 @@ export default function UserSidebar({ collections, nfts, listings, selectedColle
           <div className="flex items-center gap-2 pt-2">
             <label className="flex items-center gap-3 bg-(--bg)/80 p-2 rounded-xl w-full border-(--text)/10 border">
               <FaSearch className="opacity-50" />
-              <input type="text" className="bg-transparent! w-full" placeholder="Search collection" />
+              <input type="text" className="bg-transparent! w-full" placeholder="Search collection" value={search} onChange={(e) => setSearch(e.target.value)} />
             </label>
           </div>
           <div className="flex flex-col gap-2 pb-4">
@@ -51,7 +61,8 @@ export default function UserSidebar({ collections, nfts, listings, selectedColle
                 </div>
               </div>
             </div>
-            {collections.map((col) => {
+            {visibleCollections.length === 0 && <span className="text-xs opacity-60 px-4">No collection matches</span>}
+            {visibleCollections.map((col) => {
               const colItems = nfts.filter((item) => String(item.collection_address).toLowerCase() == String(col.contract_address).toLowerCase())
               const colListings = listings.filter((l) => String(l.collection_address).toLowerCase() == String(col.contract_address).toLowerCase())
               return (
@@ -59,7 +70,7 @@ export default function UserSidebar({ collections, nfts, listings, selectedColle
                   key={col.contract_address}
                   className={
                     "card rounded border hover:cursor-pointer hover:border-(--accent)/50 border-(--text)/20" +
-                    (selectedCollection == col.contract_address ? " bg-(--accent)/50! text-(--bg-secondary)!" : " ")
+                    (selected === col.contract_address.toLowerCase() ? " bg-(--accent)/50! text-(--bg-secondary)!" : " ")
                   }
                   onClick={() => {
                     onSelectCollection(col.contract_address.toLowerCase() as Address)

@@ -40,7 +40,7 @@ export default function UserHeader({
   }
 
   const colName = useMemo(() => {
-    const col = collections.find((col: Collection) => col.contract_address == selectedCollection)
+    const col = collections.find((col: Collection) => col.contract_address.toLowerCase() === selectedCollection.toLowerCase())
     return col ? col.name : ""
   }, [collections, selectedCollection])
   return (
