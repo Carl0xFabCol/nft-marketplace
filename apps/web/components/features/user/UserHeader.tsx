@@ -23,18 +23,7 @@ interface UserHeaderProps {
   onEditProfile: () => void
 }
 
-export default function UserHeader({
-  userAddress,
-  selectedCollection,
-  collections,
-  currentView,
-  onViewChange,
-  onToggleSidebar,
-  showSidebar,
-  profile,
-  isOwner,
-  onEditProfile,
-}: UserHeaderProps) {
+export default function UserHeader({ userAddress, selectedCollection, collections, currentView, onViewChange, onToggleSidebar, showSidebar, profile, isOwner, onEditProfile }: UserHeaderProps) {
   const copyToClipboard = (value: string) => {
     navigator.clipboard.writeText(value)
   }
@@ -59,21 +48,16 @@ export default function UserHeader({
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="max-w-full truncate text-xl font-bold">
-                  {profile?.username || `${String(userAddress)?.slice(0, 7)}...${String(userAddress)?.slice(-7)}`}
-                </h2>
+                <h2 className="max-w-full truncate text-xl font-bold">{profile?.username || `${String(userAddress)?.slice(0, 7)}...${String(userAddress)?.slice(-7)}`}</h2>
                 <button onClick={() => copyToClipboard(userAddress)} className="bg-transparent! text-(--text)! hover:opacity-75!">
-                  <FiCopy className="text-xl" />
+                  <FiCopy className="text-sm" />
                 </button>
                 <a href={explorerAddressUrl(userAddress)} target="_blank">
-                  <FaExternalLinkAlt className="text-[17px] hover:cursor-pointer hover:opacity-75" />
+                  <FaExternalLinkAlt className="text-sm hover:cursor-pointer hover:opacity-75" />
                 </a>
                 {isOwner && (
                   <span className="ml-2 border-l border-(--text)/20 pl-3">
-                    <button
-                      onClick={onEditProfile}
-                      className="flex items-center gap-1 rounded border border-(--text)/20 bg-transparent! px-2 py-1 text-xs text-(--text)! hover:opacity-75!"
-                    >
+                    <button onClick={onEditProfile} className="flex items-center gap-1 rounded border border-(--text)/20 bg-transparent! px-2 py-1 text-xs text-(--text)! hover:opacity-75!">
                       <FiEdit3 />
                       Edit profile
                     </button>

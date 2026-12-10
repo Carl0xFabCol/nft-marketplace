@@ -25,8 +25,6 @@ export default function MintPage() {
         </div>
       </header>
 
-      <DemoCollectionCard state={demoCollectionState(DATA_CHAIN_ID)} chainId={DATA_CHAIN_ID} />
-
       {/* Grid with Suspense */}
       <Suspense fallback={<CollectionsSkeleton />}>
         <CollectionsGrid />
@@ -45,17 +43,9 @@ async function CollectionsGrid() {
     sortDir: "desc",
   })
 
-  // The demo is featured above the grid; don't show it twice.
-  const demo = demoCollectionState(DATA_CHAIN_ID)
-  const others = (collections ?? []).filter((col) => !isDemoCollection(demo, col.contract_address))
-
-  if (!others.length) {
-    return demo.status === "live" ? null : <EmptyState />
-  }
-
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-      {others.map((col) => (
+      {collections.map((col) => (
         <CollectionCard key={col.contract_address} collection={col} />
       ))}
     </div>
