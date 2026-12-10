@@ -46,6 +46,9 @@ export default function Header({ openWalletModal }: Props) {
             <Link href="/launchpad" className={linkClass("/launchpad")}>
               Launchpad
             </Link>
+            <Link href="/faucet" className={linkClass("/faucet")}>
+              Faucet
+            </Link>
           </nav>
           <div className="flex gap-4 items-center justify-end flex-1 ">
             <div className="flex">

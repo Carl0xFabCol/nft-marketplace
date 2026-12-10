@@ -6,6 +6,7 @@
 //   MarketplaceABI → Marketplace router + every Core/Bids custom error
 //   LaunchPadABI   → LaunchPad
 //   MiColeccionABI → Hyperc (src/MERC721.sol), the launchpad collection
+//   FaucetABI      → Faucet (src/Faucet.sol), the testnet faucet
 // ─────────────────────────────────────────────────────────────────────────────
 
 export {
@@ -13,3 +14,4 @@ export {
   LaunchPadAbi as LaunchPadABI,
   HypercAbi as MiColeccionABI,
 } from "@marketplace/contracts/abis/web"
+export { FaucetAbi as FaucetABI } from "@marketplace/contracts/abis/generated/faucet"

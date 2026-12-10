@@ -9,6 +9,7 @@
 
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, decodeErrorResult, type Hex } from "viem"
 import { HypercAbi, LaunchPadAbi, MarketplaceBidsAbi, MarketplaceCoreAbi, MarketplaceRouterAbi } from "@marketplace/contracts/abis/web"
+import { FaucetAbi } from "@marketplace/contracts/abis/generated/faucet"
 import { BidAcceptanceError } from "@/lib/bidAcceptance"
 import { chainGuardErrorMessage } from "@/lib/chainGuard"
 
@@ -20,6 +21,7 @@ export type ContractErrorName =
   | ErrorNames<typeof MarketplaceBidsAbi>
   | ErrorNames<typeof LaunchPadAbi>
   | ErrorNames<typeof HypercAbi>
+  | ErrorNames<typeof FaucetAbi>
 
 export const CONTRACT_ERROR_MESSAGES: Record<ContractErrorName, string> = {
   // ── Bid acceptance / bids ────────────────────────────────────────────────
@@ -97,13 +99,16 @@ export const CONTRACT_ERROR_MESSAGES: Record<ContractErrorName, string> = {
   ERC2981InvalidDefaultRoyaltyReceiver: "Invalid royalty receiver.",
   ERC2981InvalidTokenRoyalty: "Invalid token royalty.",
   ERC2981InvalidTokenRoyaltyReceiver: "Invalid token royalty receiver.",
+  // ── Faucet ──────────────────────────────────────────────────────────────
+  ClaimTooSoon: "You already claimed from the faucet this week. Come back when your cooldown ends.",
+  FaucetEmpty: "The faucet is empty right now. Anyone can refill it by sending it ETH.",
   // ── Internal ────────────────────────────────────────────────────────────
   ReentrancyGuardReentrantCall: "The transaction was rejected by the reentrancy guard.",
   SafeCastOverflowedUintDowncast: "An amount is too large.",
 }
 
 /** Every error fragment, for decoding raw revert data a narrower ABI could not name. */
-const ALL_ERRORS = [MarketplaceRouterAbi, MarketplaceCoreAbi, MarketplaceBidsAbi, LaunchPadAbi, HypercAbi].flatMap((abi) =>
+const ALL_ERRORS = [MarketplaceRouterAbi, MarketplaceCoreAbi, MarketplaceBidsAbi, LaunchPadAbi, HypercAbi, FaucetAbi].flatMap((abi) =>
   (abi as readonly { type: string }[]).filter((i) => i.type === "error"),
 )
 
