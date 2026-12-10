@@ -1,0 +1,41 @@
+name: Live status
+
+# Daily read-only check of the live demo (docs/DEPLOY.md §3):
+#   - keeps the free-tier Supabase project awake (the endpoint reads the DB);
+#   - fails if the hosted indexer stalled (>= 150 blocks behind, the same
+#     threshold as the site footer, apps/web/lib/indexerStatus.ts).
+# Skips until the repository variable LIVE_URL is set.
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indexer:
+    name: Indexer keeps up with Sepolia
+    runs-on: ubuntu-latest
+    if: ${{ vars.LIVE_URL != '' }}
+    timeout-minutes: 5
+    steps:
+      - name: GET /api/indexer-status
+        env:
+          LIVE_URL: ${{ vars.LIVE_URL }}
+        run: |
+          body=$(curl -fsS --retry 3 --retry-delay 10 --max-time 30 "${LIVE_URL%/}/api/indexer-status")
+          echo "$body"
+          indexed=$(jq -r '.indexedBlock // empty' <<<"$body")
+          head=$(jq -r '.headBlock // empty' <<<"$body")
+          if [ -z "$indexed" ] || [ -z "$head" ]; then
+            echo "::error::Status unknown: the cursor or the chain head could not be read."
+            exit 1
+          fi
+          lag=$(( head - indexed ))
+          echo "Indexed #$indexed / head #$head, $lag blocks behind"
+          if [ "$lag" -ge 150 ]; then
+            echo "::error::Indexer stalled: $lag blocks behind the Sepolia head."
+            exit 1
+          fi
