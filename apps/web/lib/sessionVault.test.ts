@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 import { SESSION_MAX_AGE_MS } from "./authSession"
 import { VAULT_KEY, clearVault, getEntry, readVault, removeEntry, saveSession, sessionWallet, vaultWallets, type SessionLike, type VaultStorage } from "./sessionVault"
 
@@ -62,7 +62,12 @@ describe("sessionVault", () => {
     const s = memoryStorage()
     saveSession(s, session(A, "a1"), NOW)
     saveSession(s, session(B, "b1"), NOW)
-    removeEntry(s, A)
+    const clock = vi.spyOn(Date, "now").mockReturnValue(NOW)
+    try {
+      removeEntry(s, A)
+    } finally {
+      clock.mockRestore()
+    }
     expect(vaultWallets(s, NOW)).toEqual([B.toLowerCase()])
     clearVault(s)
     expect(vaultWallets(s, NOW)).toEqual([])

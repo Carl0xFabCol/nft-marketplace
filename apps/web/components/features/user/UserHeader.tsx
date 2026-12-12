@@ -37,7 +37,7 @@ export default function UserHeader({ userAddress, selectedCollection, collection
       <div className="w-full flex  flex-col  gap-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border border-(--text)/20 bg-(--bg)">
+            <div className="h-14 w-14 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-full border border-(--text)/20 bg-(--bg)">
               {profile?.avatar_url ? (
                 <IpfsImage src={profile.avatar_url} alt={profile.username ?? "Profile picture"} className="h-full w-full object-cover" />
               ) : (
@@ -49,7 +49,7 @@ export default function UserHeader({ userAddress, selectedCollection, collection
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="max-w-full truncate text-xl font-bold">{profile?.username || `${String(userAddress)?.slice(0, 7)}...${String(userAddress)?.slice(-7)}`}</h2>
-                <button onClick={() => copyToClipboard(userAddress)} className="bg-transparent! text-(--text)! hover:opacity-75!">
+                <button aria-label="Copy wallet address" onClick={() => copyToClipboard(userAddress)} className="bg-transparent! text-(--text)! hover:opacity-75!">
                   <FiCopy className="text-sm" />
                 </button>
                 <a href={explorerAddressUrl(userAddress)} target="_blank">
@@ -99,7 +99,7 @@ export default function UserHeader({ userAddress, selectedCollection, collection
 
         <div className="flex gap-3 items-center"></div>
       </div>
-      <div className=" w-full flex  border-b border-(--text)/20  mb-2">
+      <div className="tabs w-full flex border-b border-(--text)/20  mb-2">
         <button
           onClick={() => onViewChange("inventory")}
           className={"flex items-center gap-2 bg-transparent! border-b p-2 px-4 " + (currentView == "inventory" ? " text-(--accent)! " : "text-(--text)/80! border-transparent!")}

@@ -1,103 +1,53 @@
-// components/features/collections/CollectionsCol.tsx
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
+import { BadgeCheck, ChevronRight } from "lucide-react"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
-import { Collection } from "@/types/user.types"
-import { MdOutlineVerified } from "react-icons/md"
+import type { Collection } from "@/types/user.types"
+import type { CollectionWith24hStats } from "@/services/collections.service"
 import { formatEtherText, formatWei } from "@/lib/wei"
 
-interface CollectionsColProps {
-  collections: Collection[]
+interface Props {
+  collections: (Collection | CollectionWith24hStats)[]
+  mode?: "directory" | "daily" | "top"
+  offset?: number
 }
 
-// Renders entirely from the server-fetched `collections` rows (which already
-// include name, floor_price, royalty_fee, total_volume, nft_count and top_bid).
-// No on-chain reads needed — the DB is maintained by the indexer/triggers.
-export default function CollectionsCol({ collections }: CollectionsColProps) {
-  if (!collections.length) {
-    return (
-      <div className="flex flex-col w-full text-(--text)! card rounded-b p-8 text-center">
-        <p className="opacity-50">No collections found</p>
-      </div>
-    )
-  }
+function price(value: string) {
+  return value === "-" ? "—" : <>{value} <NativeSymbol className="unit" /></>
+}
+
+export default function CollectionsCol({ collections, mode = "directory", offset = 0 }: Props) {
+  const daily = mode === "daily"
+  const directory = mode === "directory"
+  if (!collections.length) return <p className="empty">{daily ? "No sales in the last 24 hours." : "No collections found."}</p>
 
   return (
-    <div className="flex flex-col w-full text-(--text)! card rounded-b">
-      {collections.map((collection: Collection) => {
-        const name = collection.name || "-"
-        const floorFromDB = collection.floor_price ? formatWei(collection.floor_price, 3, "") || null : null
-        const royaltyFee = collection.royalty_fee != null ? collection.royalty_fee / 100 : "-"
-        const totalVol = formatEtherText(collection.total_volume)
-        const supply = collection.nft_count || "-"
-
+    <div className="market-table">
+      <div className="market-row labels">
+        <span>#</span><span>Collection</span><span>Floor price</span><span>{daily ? "24h volume" : "Total volume"}</span>
+        <span>{directory ? "Top bid" : daily ? "24h sales" : "Sales"}</span><span>Royalty</span><span>Supply</span>
+      </div>
+      {collections.map((item, index) => {
+        const name = item.name || item.symbol || "Untitled"
+        const stats = "volume_24h" in item ? item : null
         return (
-          <Link href={`/collection/${collection.contract_address}`} key={collection.contract_address} className="flex group justify-between items-center w-full p-2">
-            <div className="flex justify-between items-center w-full p-2 transition-all duration-200 group-hover:bg-(--accent)/20 rounded">
-              {/* Collection info */}
-              <div className="flex flex-2 items-center gap-2">
-                {collection.image_url && (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={collection.image_url} alt={name} className="w-8 h-8 rounded object-cover" />
-                )}
-                <div className="flex items-start flex-col">
-                  <span className="font-medium truncate ">{name}</span>
-                  <span className="text-xs opacity-50">{collection.symbol}</span>
-                </div>
-                {collection.is_verified && (
-                  <span className="text-blue-400 ">
-                    <MdOutlineVerified />
-                  </span>
-                )}
-              </div>
-
-              {/* Floor price */}
-              <div className="flex flex-1 items-center gap-1">
-                {floorFromDB !== null ? (
-                  <>
-                    <span>{floorFromDB}</span>
-                    <NativeSymbol className="text-xs" />
-                  </>
-                ) : (
-                  <span>-</span>
-                )}
-              </div>
-
-              {/* Top bid */}
-              <div className="flex flex-1 items-center gap-1">
-                {collection.top_bid ? (
-                  <>
-                    <span>{formatWei(collection.top_bid.price, 3)}</span>
-                    <NativeSymbol className="text-xs" />
-                  </>
-                ) : (
-                  <span>-</span>
-                )}
-              </div>
-
-              {/* Royalty fee */}
-              <div className="flex flex-1">
-                <span>{royaltyFee !== "-" ? `${royaltyFee}%` : "-"}</span>
-              </div>
-
-              {/* Total volume */}
-              <div className="flex flex-1 items-center gap-1">
-                {totalVol !== "-" ? (
-                  <>
-                    <span>{totalVol}</span>
-                    <NativeSymbol className="text-xs" />
-                  </>
-                ) : (
-                  <span>-</span>
-                )}
-              </div>
-
-              {/* Supply */}
-              <div className="flex flex-1">
-                <span>{supply}</span>
-              </div>
-            </div>
+          <Link className="market-row" key={item.contract_address} href={"/collection/" + item.contract_address}>
+            <span>{index + offset + 1}</span>
+            <span className="collection-id">
+              <span className="avatar">{name.slice(0, 1)}
+                {item.image_url && <Image src={item.image_url} alt="" fill unoptimized onError={e => { e.currentTarget.hidden = true }} />}
+              </span>
+              <span className="truncate">{name}<small>{item.symbol}</small></span>
+              {item.is_verified && <BadgeCheck aria-label="Verified" size={16} className="shrink-0 text-(--accent)" />}
+            </span>
+            <span>{price(formatWei(item.floor_price))}</span>
+            <span>{price(stats ? formatWei(stats.volume_24h) : formatEtherText(item.total_volume))}</span>
+            <span>{directory ? price(formatWei(item.top_bid?.price)) : (stats?.sales_24h ?? item.total_sales ?? "—")}</span>
+            <span>{item.royalty_fee == null ? "—" : item.royalty_fee / 100 + "%"}</span>
+            <span>{item.nft_count?.toLocaleString("en-US") ?? "—"}</span>
+            <ChevronRight size={16} />
           </Link>
         )
       })}

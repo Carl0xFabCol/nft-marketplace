@@ -1,3 +1,4 @@
+import Link from "next/link"
 import Image from "next/image"
 import { Collection } from "@/types/user.types"
 import { MintForm } from "@/components/MintForm"
@@ -11,7 +12,7 @@ export function CollectionCard({ collection }: Props) {
   const { contract_address, name, symbol, image_url, is_verified } = collection
 
   return (
-    <article className="group rounded-xl border border-(--accent)/20 bg-(--accent)/5 overflow-hidden flex flex-col transition hover:border-(--accent)/50 hover:bg-(--accent)/10">
+    <article className="group rounded-xl border border-white/10 card overflow-hidden flex flex-col transition hover:border-(--accent)/50 ">
       {/* Image */}
       <div className="relative aspect-square w-full overflow-hidden bg-(--accent)/10">
         {image_url ? (
@@ -37,7 +38,7 @@ export function CollectionCard({ collection }: Props) {
       {/* Info */}
       <div className="p-4 flex flex-col gap-3 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <h3 className="font-semibold truncate">{name || "Untitled"}</h3>
+          <Link className="font-semibold truncate hover:text-(--accent)" href={"/collection/" + contract_address}>{name || "Untitled"}</Link>
           <span className="text-xs text-(--muted) shrink-0">{symbol}</span>
         </div>
 

@@ -118,21 +118,21 @@ export default function ConnectWallet({ textMsg, setWalletOptionsCard }: Connect
 
   if (loggedIn && isConnected) {
     return (
-      <div className="flex lg:flex-row flex-col items-center gap-4 lg:border-2 rounded-[10px] border-(--bg)! relative">
-        <span className="px-4 p-2 h-full flex items-center lg:border-r border-(--bg) gap-2">
+      <div className="flex items-center gap-2 lg:border rounded-[10px] border-(--bg)! relative">
+        <span className="px-4 p-2 h-full hidden xl:flex items-center lg:border-r border-(--bg) gap-2">
           <span>{balance?.value !== undefined && formatWei(balance.value, 3)}</span>
           <span className="opacity-75">
             <NativeSymbol />
           </span>
         </span>
-        <div className="flex items-center gap-2">{address && <div>{`${address?.slice(0, 6)}...${address?.slice(-6)}`}</div>}</div>
+        <div className="hidden sm:flex items-center gap-2">{address && <div>{`${address?.slice(0, 6)}...${address?.slice(-6)}`}</div>}</div>
         <button
           onClick={() => {
             disconnect()
           }}
           className="px-3 bg-transparent! text-(--accent)! py-1 h-full rounded lg:rounded-none"
         >
-          DISCONNECT
+          Disconnect
         </button>
       </div>
     )
@@ -142,7 +142,7 @@ export default function ConnectWallet({ textMsg, setWalletOptionsCard }: Connect
     return (
       <div className="w-full">
         <button onClick={loginUser} className="px-3 py-1 rounded w-full text-center">
-          <span className="flex w-full items-center gap-2 justify-center">Establish connection</span>
+          <span className="flex w-full items-center gap-2 justify-center">Sign in</span>
         </button>
         {error && <p className="mt-1 text-xs text-red-400 text-center">{error}</p>}
       </div>

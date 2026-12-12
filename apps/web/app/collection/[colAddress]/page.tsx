@@ -9,7 +9,7 @@ import { isAddress } from "viem"
 import { NFTService } from "@/services/nft.service"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 
-export default async function CollectionPage({ params }: { params: { colAddress: string } }) {
+export default async function CollectionPage({ params }: { params: Promise<{ colAddress: string }> }) {
   const supabase = await getServerSupabase()
   const { colAddress } = await params
 
@@ -31,16 +31,16 @@ export default async function CollectionPage({ params }: { params: { colAddress:
 
     supabase
       .from("collections")
-      .select("floor_price::text")
+      .select("name, image_url, royalty_fee, total_volume::text, total_sales, floor_price::text")
       .eq("contract_address", colAddress.toLowerCase())
       .eq("chain_id", chainId)
       .single(),
   ])
 
   return (
-    <div className="flex flex-col gap-1 relative w-full px-1 pb-6 pt-16">
+    <div className="frame workspace collection-view">
       <div>
-        <ColInfo colAddress={colAddress} chainId={chainId} />
+        <ColInfo col={collectionResult.data} colAddress={colAddress} chainId={chainId} />
       </div>
       <CollectionClientArea
         colAddress={colAddress}

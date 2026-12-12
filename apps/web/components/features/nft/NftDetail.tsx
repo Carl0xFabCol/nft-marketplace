@@ -22,8 +22,8 @@ export default function NFTDetail({ nft, chainId }: NFTDetailProps) {
   return (
     <div
       className={`
-        p-2
-        rounded card
+        p-4 sm:p-7 border border-white/10
+        rounded-2xl card
       flex flex-col lg:flex-row gap-6 w-full
      
     `}
@@ -31,7 +31,7 @@ export default function NFTDetail({ nft, chainId }: NFTDetailProps) {
       {/* NFT image */}
       <div
         className={`
-        lg:w-1/2
+        min-w-0 lg:w-1/2
         rounded-2xl overflow-hidden border border-(--text)/20 aspect-square h-min
       `}
       >
@@ -45,7 +45,7 @@ export default function NFTDetail({ nft, chainId }: NFTDetailProps) {
       {/* NFT details */}
       <div
         className={`
-        lg:w-1/2
+        min-w-0 lg:w-1/2
         flex flex-col gap-4
       `}
       >
@@ -66,7 +66,7 @@ export default function NFTDetail({ nft, chainId }: NFTDetailProps) {
         <NFTActions nft={nft} chainId={chainId} />
 
         {/* Tabs */}
-        <div className="flex border-b border-(--text)/20">
+        <div className="tabs flex border-b border-(--text)/20">
           <button
             onClick={() => setActiveTab("details")}
             className={`px-4 py-2 border-b-2 bg-transparent! ${activeTab === "details" ? "border-(--accent) text-(--accent)!" : "border-transparent text-(--text)!"}`}

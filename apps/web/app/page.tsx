@@ -5,13 +5,17 @@ import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 
 export default async function Home() {
   const supabase = await getServerSupabase()
-
-  const collections = await CollectionService.getTopCollectionsByVolume(supabase, DATA_CHAIN_ID)
-  const collections24 = await CollectionService.getTopCollectionsByVolume24h(supabase, DATA_CHAIN_ID)
+  const [all, daily] = await Promise.allSettled([
+    CollectionService.getTopCollectionsByVolume(supabase, DATA_CHAIN_ID),
+    CollectionService.getTopCollectionsByVolume24h(supabase, DATA_CHAIN_ID),
+  ])
 
   return (
-    <section className="w-full  grow   relative  h-full  flex flex-col gap-4  pt-15">
-      <TopCols24 initialCollections={collections} initialCollections24={collections24} />
+    <section className="frame discover">
+      <TopCols24
+        initialCollections={all.status === "fulfilled" ? all.value : null}
+        initialCollections24={daily.status === "fulfilled" ? daily.value : null}
+      />
     </section>
   )
 }

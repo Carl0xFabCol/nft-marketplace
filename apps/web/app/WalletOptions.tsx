@@ -7,7 +7,7 @@ interface Props {
   onConnect: () => void
 }
 export function WalletOptions({ onConnect }: Props) {
-  const { connect } = useConnect()
+  const { connect, isPending, error } = useConnect()
   const connectors = useConnectors()
   const { isConnected } = useConnection()
 
@@ -21,8 +21,9 @@ export function WalletOptions({ onConnect }: Props) {
       {connectors.map((connector) => (
         <button
           key={connector.uid}
+          disabled={isPending}
           onClick={() => connect({ connector })}
-          className="rounded flex items-center  w-full px-4 py-1 hover:opacity-100! not-hover:bg-transparent! hover:bg-(--accent)/20! text-(--text)! transition-colors duration-200"
+          className="rounded-xl border border-white/10 flex items-center w-full px-4 py-3 hover:opacity-100! not-hover:bg-transparent! hover:bg-(--accent)/20! text-(--text)! transition-colors duration-200"
         >
           <div className="flex flex-1 items-center justify-center">
             {connector.name == "Injected" && <LuWallet />}
@@ -39,10 +40,12 @@ export function WalletOptions({ onConnect }: Props) {
               </div>
             )}
           </div>
-          <span className="flex-5">{connector.name}</span>
+          <span className="flex-5">{connector.name === "Injected" ? "Browser wallet" : connector.name}</span>
           <div className="flex-1"></div>
         </button>
       ))}
+      {isPending && <p role="status" className="text-sm text-(--muted)">Confirm the connection in your wallet.</p>}
+      {error && <p role="alert" className="text-sm text-red-300">Could not connect. Check that your wallet is installed and unlocked, then try again.</p>}
     </div>
   )
 }

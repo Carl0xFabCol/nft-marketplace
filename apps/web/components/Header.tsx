@@ -2,60 +2,57 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import ConnectWallet from "./ConnectWallet"
-import { useSyncExternalStore } from "react"
-import { useAccount } from "wagmi"
+import { useState, useSyncExternalStore } from "react"
+import { Menu, Search, X } from "lucide-react"
+import { useConnection } from "wagmi"
 import { APP_NAME } from "@/lib/site"
-import { useAuth } from "./AuthProvider"
+import ConnectWallet from "./ConnectWallet"
 
-interface Props {
-  openWalletModal: () => void
-}
-export default function Header({ openWalletModal }: Props) {
-  const mounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  )
+const subscribe = () => () => {}
 
-  const { session } = useAuth()
+export default function Header({ openWalletModal }: { openWalletModal: () => void }) {
+  const mounted = useSyncExternalStore(subscribe, () => true, () => false)
+  const { address } = useConnection()
   const pathname = usePathname()
-  const { address } = useAccount()
-  const linkClass = (path: string) => {
-    return `h-7 ${pathname == path ? "text-(--accent)" : "text-(--text) hover:text-(--accent)"}`
-  }
+  const [open, setOpen] = useState(false)
+  const links = [
+    ["/", "Discover"],
+    ["/collections", "Collections"],
+    ["/launchpad", "Launchpad"],
+    ...(mounted && address ? [["/user/" + address.toLowerCase(), "Portfolio"]] : []),
+    ["/faucet", "Faucet"],
+  ]
+  const close = () => setOpen(false)
 
   return (
-    <header className=" flex justify-center items-center card z-100 relative">
-      <div className={` px-4 card  w-full items-center fixed top-0 z-20 ${address && session ? " py-2 " : " py-3.5 "}`}>
-        <div className="flex  w-full items-center">
-          <h1 className="text-xl font-bold justify-center flex  ">{APP_NAME}</h1>
-
-          <nav className="flex gap-4  ml-10 items-center text-sm  ">
-            <Link href="/" className={linkClass("/")}>
-              Home
-            </Link>
-            <Link href="/collections" className={linkClass("/collections")}>
-              Collections
-            </Link>
-            {address && mounted && (
-              <Link href={address ? `/user/${address.toLowerCase()}` : "/"} className={linkClass(`/user/${address.toLowerCase()}`)}>
-                Portfolio
+    <header className="mast" onKeyDown={e => { if (e.key === "Escape") close() }}>
+      <div className="frame mast-inner">
+        <Link href="/" className="brand" onClick={close} aria-label="Hypermarket home">
+          <svg width="35" height="32" viewBox="0 0 40 36" aria-hidden="true">
+            <path fill="var(--accent)" d="M10 3h10l-4 11h10l4-11h10L29 33H19l4-11H13L9 33H0z"/>
+          </svg>
+          <span>{APP_NAME}</span>
+        </Link>
+        <div id="navigation" className="navigation" data-open={open}>
+          <nav aria-label="Main">
+            {links.map(([href, label]) => (
+              <Link key={href} href={href} onClick={close}
+                aria-current={pathname === href || (href === "/collections" && pathname.startsWith("/collection/")) ? "page" : undefined}>
+                {label}
               </Link>
-            )}
-            <Link href="/launchpad" className={linkClass("/launchpad")}>
-              Launchpad
-            </Link>
-            <Link href="/faucet" className={linkClass("/faucet")}>
-              Faucet
-            </Link>
+            ))}
           </nav>
-          <div className="flex gap-4 items-center justify-end flex-1 ">
-            <div className="flex">
-              <ConnectWallet setWalletOptionsCard={openWalletModal} textMsg={"CONNECT WALLET"} />
-            </div>
-          </div>
+          <form action="/collections" role="search" className="quick-search" onSubmit={close}>
+            <Search size={16} />
+            <input name="q" maxLength={64} aria-label="Search collections" placeholder="Search collections" />
+          </form>
         </div>
+        <div className="wallet">
+          <ConnectWallet setWalletOptionsCard={() => { close(); openWalletModal() }} textMsg="Connect wallet" />
+        </div>
+        <button className="menu-toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>
+          {open ? <X /> : <Menu />}
+        </button>
       </div>
     </header>
   )

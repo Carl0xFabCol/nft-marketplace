@@ -194,45 +194,40 @@ export class CollectionService {
    */
   static async getTopCollectionsByVolume24h(supabase: SupabaseClient, chainId: number, now: Date = new Date()): Promise<CollectionWith24hStats[]> {
     chainId = requireSupportedChain(chainId)
-    try {
-      const since = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()
-      const { data, error } = await supabase
-        .from("activity")
-        .select("collection_address, price")
-        .eq("chain_id", chainId)
-        .eq("event", "SALE")
-        .gte("created_at", since)
-        .not("price", "is", null)
-        .limit(SALES_24H_ROW_CAP)
+    const since = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString()
+    const { data, error } = await supabase
+      .from("activity")
+      .select("collection_address, price")
+      .eq("chain_id", chainId)
+      .eq("event", "SALE")
+      .gte("created_at", since)
+      .not("price", "is", null)
+      .limit(SALES_24H_ROW_CAP)
 
-      if (error) throw error
-      const volumeData = aggregateSales24h((data ?? []) as Sale24hRow[])
-      if (!volumeData.length) return []
+    if (error) throw error
+    const volumeData = aggregateSales24h((data ?? []) as Sale24hRow[])
+    if (!volumeData.length) return []
 
-      const addresses = volumeData.map((item) => item.collection_address)
+    const addresses = volumeData.map((item) => item.collection_address)
 
-      const { data: collections, error: colErr } = await supabase.from("collections").select(`${COLLECTION_COLUMNS}, nfts(count)`).in("contract_address", addresses).eq("chain_id", chainId)
+    const { data: collections, error: colErr } = await supabase.from("collections").select(`${COLLECTION_COLUMNS}, nfts(count)`).in("contract_address", addresses).eq("chain_id", chainId)
 
-      if (colErr) throw colErr
+    if (colErr) throw colErr
 
-      const collectionMap = new Map(((collections ?? []) as CollectionRowWithCount[]).map((collection) => [collection.contract_address.toLowerCase(), toCollection(collection)]))
+    const collectionMap = new Map(((collections ?? []) as CollectionRowWithCount[]).map((collection) => [collection.contract_address.toLowerCase(), toCollection(collection)]))
 
-      return volumeData.flatMap((volume, index) => {
-        const collection = collectionMap.get(volume.collection_address)
-        if (!collection) return []
+    return volumeData.flatMap((volume, index) => {
+      const collection = collectionMap.get(volume.collection_address)
+      if (!collection) return []
 
-        return [
-          {
-            ...collection,
-            volume_24h: volume.volume_wei,
-            sales_24h: volume.sales,
-            rank: index + 1,
-          },
-        ]
-      })
-    } catch (error) {
-      console.error("Error getting top collections by 24h volume:", error)
-      return []
-    }
+      return [
+        {
+          ...collection,
+          volume_24h: volume.volume_wei,
+          sales_24h: volume.sales,
+          rank: index + 1,
+        },
+      ]
+    })
   }
 }

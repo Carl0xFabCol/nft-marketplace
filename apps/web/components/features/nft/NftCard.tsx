@@ -106,7 +106,7 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
     } else {
       if (batchOps.isInBatch(nft, "buy")) return "border-(--accent)!"
       if (batchOps.isInBatch(nft, "bid")) return "border-[orange]!"
-      return "border-(--accent)/30"
+      return "border-white/10"
     }
   }
 
@@ -198,15 +198,16 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
     }
   }
 
+  const listingPrice = token.price ?? token.active_listing?.price
   return (
     <motion.div
       key={`${token.chain_id}-${token.collection_address}-${token.token_id}`}
       initial={{ filter: "blur(5px)", opacity: 0.3 }}
       animate={{ filter: "blur(0px)", opacity: 1 }}
-      transition={{ duration: 0.2, delay: (index ?? 0) * 0.03 }}
+      transition={{ duration: 0.2, delay: Math.min(index ?? 0, 8) * 0.025 }}
       className={`
-                         relative border-2 
-                        bg-(--accent)/10 rounded-lg
+                         relative border overflow-hidden
+                        bg-(--bg) rounded-2xl
                          transition-all flex flex-col justify-between 
                         ${hovered === `${token.chain_id}-${token.collection_address}-${token.token_id}` ? "border-(--accent)!" : "border-(--accent)/30"}
                         ${getBorderClass(token)}
@@ -214,7 +215,6 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
     >
       <div className="flex flex-col h-full overflow-hidden rounded">
         <div
-          id="nft-img"
           className="relative w-full aspect-square cursor-pointer overflow-hidden"
           onMouseEnter={() => setHovered(`${token.chain_id}-${token.collection_address}-${token.token_id}`)}
           onMouseLeave={() => setHovered(null)}
@@ -233,26 +233,27 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
             </div>
           )}
 
-          <IpfsImage src={token.image_url} alt={token.metadata?.name || token.name || "NFT"} className="w-full h-full object-cover transition-transform duration-300" />
+          <IpfsImage src={token.image_url} alt={token.metadata?.name || token.name || "NFT"} className="w-full h-full object-cover transition-transform duration-300 motion-safe:hover:scale-105" />
         </div>
         <div className="transition-opacity flex flex-col w-full flex-1 card">
           <div className="flex flex-col     w-full justify-between lg:text-sm text-xs">
-            <div className="flex flex-col gap-1 items-start p-2 border-b border-(--text)/20">
-              <Link href={`/collection/${token.collection_address}/${token.token_id}`} onClick={(e) => e.stopPropagation()} className="flex gap-2 opacity-72 hover:opacity-50!">
-                <span id="col_link" className="  ">
+            <div className="flex flex-col gap-1 items-start p-3 break-all border-b border-(--text)/20">
+              <Link href={`/collection/${token.collection_address}/${token.token_id}`} onClick={(e) => e.stopPropagation()} className="block max-w-full truncate font-semibold hover:text-(--accent)">
+                <span>
                   {token.name || token.metadata?.name || "-"}
                 </span>
               </Link>
               <div className="flex gap-2  text-xs lg:text-sm items-center ">
-                <span className="font-bold  ">{formatWei(token.price ?? token.active_listing?.price, 18)}</span>
-                <NativeSymbol />
+                {listingPrice != null ? (
+                  <><span className="font-bold">{formatWei(listingPrice, 18)}</span><NativeSymbol /></>
+                ) : <span className="text-(--muted)">Not listed</span>}
                 {isUserPage && token.active_listing?.status === "pending" && (
                   <span className="text-[10px] uppercase tracking-wide opacity-70 px-1.5 py-0.5 rounded border border-(--accent)/40 text-(--accent)">Pending…</span>
                 )}
               </div>
             </div>
 
-            <div className="flex flex-col p-2 text-xs relative">
+            <div className="flex flex-col p-3 text-xs relative break-all">
               <div className="flex flex-row gap-2" onMouseEnter={handleHoverBid} onMouseLeave={() => setBidHovered(false)}>
                 <span>Top bid:</span>
                 <span className="flex gap-2 items-center">

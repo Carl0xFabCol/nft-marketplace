@@ -21,36 +21,12 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
   })
 
   return (
-    <div className="w-full flex flex-col px-1 pt-16 gap-1">
-      <div className="flex card rounded flex-col w-full p-2 gap-2">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <h1 className="text-3xl font-bold">Collections</h1>
-          <CollectionsSearch initialQuery={search} />
-        </div>
-        <div className="p-4 flex w-full items-center text-sm">
-          <div className="flex-2">
-            <span>Collection</span>
-          </div>
-          <div className="flex-1">
-            <span>Floor</span>
-          </div>
-          <div className="flex-1">
-            <span>Top bid</span>
-          </div>
-          <div className="flex-1">
-            <span>Royalty fee</span>
-          </div>
-          <div className="flex-1">
-            <span>Total volume</span>
-          </div>
-          <div className="flex-1 ">
-            <span>Supply</span>
-          </div>
-        </div>
-      </div>
-      <div>
-        <CollectionsCol collections={collections as Collection[]} />
-      </div>
+    <section className="frame workspace">
+      <header className="directory-head">
+        <h1>Collections</h1>
+        <CollectionsSearch key={search} initialQuery={search} />
+      </header>
+      <CollectionsCol collections={collections as Collection[]} offset={(page - 1) * 20} />
 
       {/* Pagination */}
       {totalPages > 1 && (
@@ -58,6 +34,6 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
           <Pagination currentPage={page} totalPages={totalPages} baseUrl="/collections" query={{ q: search || undefined }} />
         </div>
       )}
-    </div>
+    </section>
   )
 }

@@ -31,7 +31,7 @@ export default async function NFTPage({ params }: NFTPageProps) {
   }
 
   return (
-    <div className="w-full min-h-screen px-1 pb-2 overflow-scroll pt-16">
+    <div className="frame workspace token">
       <Suspense fallback={<NFTDetailSkeleton />}>
         <NFTDetail nft={nftData} chainId={chainId} />
       </Suspense>

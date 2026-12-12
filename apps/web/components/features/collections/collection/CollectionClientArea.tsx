@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useEffect, useCallback, useRef } from "react"
 import { AnimatePresence } from "framer-motion"
-import { FaUsers, FaGavel, FaSearch } from "react-icons/fa"
+import { FaGavel, FaSearch } from "react-icons/fa"
 import { HiOutlineCollection } from "react-icons/hi"
 import { IoIosArrowDown } from "react-icons/io"
 import { useAccount } from "wagmi"
@@ -39,7 +39,7 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
   const [showColBidCard, setShowColBidCard] = useState(false)
   const [showBidCard, setShowBidCard] = useState(false)
   const [showBuyCard, setShowBuyCard] = useState(false)
-  const [collectionCard, setCollectionCard] = useState<"items" | "bids" | "holders">("items")
+  const [collectionCard, setCollectionCard] = useState<"items" | "bids">("items")
   const [sortBy, setSortBy] = useState<SortBy>("price")
   const [sortDir, setSortDir] = useState<SortDir>("asc")
   const [searchQuery, setSearchQuery] = useState("")
@@ -222,10 +222,10 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
 
   return (
     <div>
-      <div className="flex card rounded flex-col px-4">
+      <div className="flex card rounded-2xl flex-col px-4 border border-white/10">
         {/* Tabs */}
         <div className="flex items-center border-b border-(--text)/20">
-          {(["items", "bids", "holders"] as const).map((tab) => (
+          {(["items", "bids"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setCollectionCard(tab)}
@@ -236,7 +236,6 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
             >
               {tab === "items" && <HiOutlineCollection />}
               {tab === "bids" && <FaGavel />}
-              {tab === "holders" && <FaUsers />}
               <span>{tab}</span>
             </button>
           ))}
@@ -244,7 +243,7 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
 
         {/* Controls */}
         {collectionCard === "items" && (
-          <div className="flex w-full justify-between items-center py-2 gap-4">
+          <div className="tools-row flex flex-wrap w-full justify-between items-center py-4 gap-4">
             <div className="flex gap-4 items-center">
               <button
                 onClick={() => setShowBuyCard(true)}
@@ -292,7 +291,7 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
 
               <label className="flex gap-2 items-center px-3 py-1">
                 <FaSearch className="opacity-65" />
-                <input type="text" placeholder="Search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="p-1 bg-transparent! w-full" />
+                <input type="text" aria-label="Search NFTs" placeholder="Search NFTs" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="p-1 bg-transparent! w-full" />
               </label>
             </div>
 
@@ -306,7 +305,8 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
         {/* Content */}
         {collectionCard === "items" && (
           <div>
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4 pr-2">
+            {!isLoading && !sortedNFTs.length && <p className="empty mb-4">No items match these filters.</p>}
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,165px),1fr))] gap-4 pb-4">
               <AnimatePresence>
                 {sortedNFTs.map((nft) => (
                   <NFTCard
@@ -335,11 +335,7 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
 
         {collectionCard === "bids" && <CollectionBids collectionBids={collectionBids} collectionAddress={colAddress} chainId={chainId} />}
 
-        {collectionCard === "holders" && (
-          <div className="py-8 text-center opacity-50">
-            <p>Holders view coming soon</p>
-          </div>
-        )}
+
       </div>
 
       {/* Modals */}

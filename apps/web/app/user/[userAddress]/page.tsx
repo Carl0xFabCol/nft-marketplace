@@ -32,7 +32,7 @@ export default async function UserPage({ params }: UserPageProps) {
   ])
 
   return (
-    <div className="w-full pb-5 pt-16">
+    <div className="frame workspace portfolio">
       <UserDashboard userAddress={userAddress} chainId={chainId} initialData={userData} profile={profile} avatarOptions={avatarOptions} />
     </div>
   )

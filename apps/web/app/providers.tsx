@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useState } from "react"
 import { AuthProvider } from "@/components/AuthProvider"
 import { TxProvider } from "./context/TxContext"
+import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import Header from "@/components/Header"
 import { NetworkStatus } from "@/components/NetworkStatus"
 import { IndexerStatus } from "@/components/IndexerStatus"
@@ -43,30 +44,19 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 id="woc"
                 onClose={() => setWalletModal(false)}
                 title="Connect wallet"
-                titleClassName="text-sm"
+                titleClassName="text-xl font-bold"
                 headerClassName="!pb-2"
                 backdropClassName="absolute w-full bg-[#0000006b] bottom-0 left-0 h-full flex items-center justify-center z-200"
-                panelClassName="min-w-[30%] gap-2"
+                panelClassName="w-[400px] gap-2"
               >
                 <div className="p-4">
                   <WalletOptions onConnect={() => setWalletModal(false)} />
                 </div>
               </Modal>
             )}
-            <main className="flex flex-col grow min-h-0 items-center  overflow-scroll">{children}</main>
-            <footer className=" bg-(--bg) fixed  bottom-0  w-full flex items-center justify-between border-t border-(--text)/20 text-xs mt-auto text-center z-50">
-              <div className="flex px-4 items-center gap-2">
-                <div className="flex gap-1 items-center">
-                  <div className="p-0.5 rounded-full bg-radial animate-pulse from-[#80ff80] to-transparent !">
-                    <div className="p-0.5 rounded-full  bg-[#44ef44] "></div>
-                  </div>
-                  <span className="text-[#44ef44]">ONLINE</span>
-                </div>
-                <div className="p-2 px-4   rounded-xl ">
-                  <span>SYSTEM: </span>
-                  <span className="text-[#fbc053]">BETA</span>
-                </div>
-              </div>
+            <main className="flex flex-col grow min-h-0 items-center  overflow-y-auto">{children}</main>
+            <footer className="status-bar">
+              <span>{chainLabel(DATA_CHAIN_ID)} · Testnet</span>
               <IndexerStatus />
             </footer>
           </TxProvider>

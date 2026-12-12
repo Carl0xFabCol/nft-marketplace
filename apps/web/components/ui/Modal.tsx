@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion"
 import { FaTimes } from "react-icons/fa"
-import { ReactNode } from "react"
+import { ReactNode, useEffect, useRef } from "react"
 
 // components/ui/Modal.tsx
 //
@@ -33,9 +33,19 @@ export interface ModalProps {
 }
 
 export function Modal({ id, onClose, title, icon, children, panelClassName, backdropClassName, headerClassName, titleClassName }: ModalProps) {
+  const panel = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const trigger = document.activeElement
+    panel.current?.focus({ preventScroll: true })
+    return () => {
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true })
+    }
+  }, [])
+
   return (
     <motion.div
       id={`${id}-bg`}
+      data-modal=""
       onClick={(e) => {
         if ((e.target as HTMLElement).id === `${id}-bg`) onClose()
       }}
@@ -49,7 +59,28 @@ export function Modal({ id, onClose, title, icon, children, panelClassName, back
       }
     >
       <motion.div
-        initial={{ opacity: 0, translateY: 50 }}
+        ref={panel}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        onKeyDown={event => {
+          if (event.key === "Escape") {
+            event.stopPropagation()
+            onClose()
+          }
+          if (event.key !== "Tab") return
+          const nodes = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+            'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]'
+          )).filter(node => node.getClientRects().length > 0)
+          const first = nodes[0]
+          const last = nodes[nodes.length - 1]
+          if (!first || event.target === event.currentTarget || event.target === (event.shiftKey ? first : last)) {
+            event.preventDefault()
+            ;(event.shiftKey ? last : first)?.focus()
+          }
+        }}
+        initial={{ opacity: 0, translateY: 16 }}
         animate={{ opacity: 1, translateY: 0 }}
         exit={{ opacity: 0, translateY: 50 }}
         transition={{ duration: 0.2 }}
@@ -61,7 +92,7 @@ export function Modal({ id, onClose, title, icon, children, panelClassName, back
               {icon}
               <span className={titleClassName ?? "font-bold text-2xl"}>{title}</span>
             </div>
-            <button onClick={onClose} className="bg-transparent! text-(--text)! hover:opacity-75">
+            <button aria-label="Close dialog" onClick={onClose} className="bg-transparent! text-(--text)! hover:opacity-75">
               <FaTimes className="opacity-75" />
             </button>
           </div>

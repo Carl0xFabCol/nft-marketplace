@@ -12,10 +12,11 @@ export default function FaucetPage() {
   const state = faucetState(DATA_CHAIN_ID)
 
   return (
-    <div className="w-full max-w-4xl mx-auto px-4 pt-24 pb-16">
+    <div className="frame workspace faucet">
       <header className="mb-8">
+        <span className="eyebrow">{chainLabel(DATA_CHAIN_ID)} testnet</span>
         <h1 className="text-4xl font-bold mb-2">Faucet</h1>
-        <p className="text-(--muted) max-w-xl">Free test funds for {chainLabel(DATA_CHAIN_ID)}, so you can mint, list, bid and buy without hunting for a public faucet.</p>
+        <p className="text-(--muted) max-w-xl">Claim test funds to mint, list, bid and buy on {chainLabel(DATA_CHAIN_ID)}.</p>
       </header>
 
       {state.status === "live" ? (
