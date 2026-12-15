@@ -732,6 +732,10 @@ select throws_ok(
   'duplicate key value violates unique constraint "sec01_listings_chain_identity_key"',
   'listings reject duplicate chain-scoped identities'
 );
+-- The token moved to 0x..02 while 0x..03's listing is still active: the new
+-- owner passes the S0 ownership check but cannot overwrite the old listing.
+update public.nfts set owner_wallet = '0x0000000000000000000000000000000000000002'
+ where chain_id = 99801 and collection_address = '0x0000000000000000000000000000000000000010' and token_id = '1';
 select throws_ok(
   $$
     select public.sec01_save_listing_batch(
@@ -745,6 +749,8 @@ select throws_ok(
   'Forbidden: Listing belongs to another wallet',
   'listing RPC rejects overwriting another seller active listing'
 );
+update public.nfts set owner_wallet = '0x0000000000000000000000000000000000000003'
+ where chain_id = 99801 and collection_address = '0x0000000000000000000000000000000000000010' and token_id = '1';
 
 select ok(
   not has_function_privilege(
@@ -816,6 +822,43 @@ select ok(
       )
   ),
   'known SECURITY DEFINER functions have a pinned search_path'
+);
+
+-- S0 (SEC-03): optimistic listings need the indexed owner and never set the floor.
+select throws_ok(
+  $$
+    select public.sec01_save_listing_batch(
+      '0x14730853915f8c5cf9c647dbc3ee7ebb9fe67294',
+      '0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd',
+      99801,
+      '[{"collection_address":"0x0000000000000000000000000000000000000010","token_id":"52","price":"1","expires_at":null}]'::jsonb
+    )
+  $$,
+  '42501',
+  'Forbidden: Wallet does not own this token',
+  'S0 listing RPC rejects a wallet that does not own the token'
+);
+select lives_ok(
+  $$
+    select public.sec01_save_listing_batch(
+      '0x0000000000000000000000000000000000000002',
+      '0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc',
+      99801,
+      '[{"collection_address":"0x0000000000000000000000000000000000000010","token_id":"52","price":"1","expires_at":null}]'::jsonb
+    )
+  $$,
+  'S0 the indexed owner can save an optimistic listing'
+);
+select is(
+  (select status from public.listings
+    where chain_id = 99801 and collection_address = '0x0000000000000000000000000000000000000010' and token_id = '52'),
+  'pending',
+  'S0 the optimistic listing is stored as pending'
+);
+select ok(
+  (select floor_price is distinct from 1 from public.collections
+    where chain_id = 99801 and contract_address = '0x0000000000000000000000000000000000000010'),
+  'S0 a pending optimistic listing does not set the collection floor'
 );
 
 select * from finish();

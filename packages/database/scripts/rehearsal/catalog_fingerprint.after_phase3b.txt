@@ -231,10 +231,10 @@ fn | indexer_apply_collection_bid_event(text,integer,text,text,bigint,integer,te
 fn | indexer_apply_token_bid_event(text,integer,text,text,text,bigint,integer,text,timestamp with time zone,text,timestamp with time zone) secdef=false cfg={"search_path=public, pg_temp"} md5=7381876c7398268a1393b1f67be8c6ed
 fn | indexer_record_sale(integer,text,text,text,text,text,text,integer,timestamp with time zone,text) secdef=true cfg={"search_path=public, pg_temp"} md5=a8ac113c88793a5f3e0b5516d0ee00aa
 fn | sec01_enforce_listing_tx_seller() secdef=false cfg={"search_path=public, pg_temp"} md5=cbfe052e4f84931d02be4643ffde8716
-fn | sec01_save_listing_batch(text,text,integer,jsonb) secdef=true cfg={"search_path=public, pg_temp"} md5=0d2f0f36f92fbb902ccc567b48537aa8
-fn | trigger_update_floor_price() secdef=false cfg={"search_path=public, pg_temp"} md5=3ce0c91ed3c82e0ca905208a56792b66
-fn | update_collection_floor_price(integer,text) secdef=false cfg={"search_path=public, pg_temp"} md5=7ea4313881b68ff683853dde5e29535f
-fn | update_floor_price() secdef=false cfg={"search_path=public, pg_temp"} md5=97532ca77e2d18d0ff1083e3b369dbcb
+fn | sec01_save_listing_batch(text,text,integer,jsonb) secdef=true cfg={"search_path=public, pg_temp"} md5=08605acf4f56a51d82c7067afceae959
+fn | trigger_update_floor_price() secdef=false cfg={"search_path=public, pg_temp"} md5=627ca6a159efa3ef1f46413d9aa5c59d
+fn | update_collection_floor_price(integer,text) secdef=false cfg={"search_path=public, pg_temp"} md5=c69acd7128933f7b81d8e9eb0d2cb6d0
+fn | update_floor_price() secdef=false cfg={"search_path=public, pg_temp"} md5=627ca6a159efa3ef1f46413d9aa5c59d
 idx | actions_pkey CREATE UNIQUE INDEX actions_pkey ON public.activity USING btree (id)
 idx | activity_unique_event CREATE UNIQUE INDEX activity_unique_event ON public.activity USING btree (tx_hash, log_index)
 idx | collection_bid_fills_pkey CREATE UNIQUE INDEX collection_bid_fills_pkey ON public.collection_bid_fills USING btree (chain_id, tx_hash, log_index)
