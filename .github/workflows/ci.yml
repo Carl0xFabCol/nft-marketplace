@@ -1,7 +1,9 @@
 name: CI
 
-# Phase 0 safety net. No secrets, no deployments, no live-chain or Supabase
-# access: forge tests run on the in-process EVM and TS tests mock all I/O.
+# Safety net. No secrets and no deployments. Forge tests run on the in-process
+# EVM and TS tests mock all I/O. Two jobs reach beyond that: `database` runs a
+# disposable Postgres container, and the non-blocking `seaport-fork` job reads
+# Elysium mainnet through its public RPC.
 
 on:
   pull_request:
@@ -114,3 +116,38 @@ jobs:
         run: pnpm validate:integration --chain-id 11155111
       - name: validate:integration (Elysium 99801)
         run: pnpm validate:integration --chain-id 99801
+  database:
+    name: Database (migrations + fingerprint + pgTAP)
+    runs-on: ubuntu-latest
+    # Builds the schema from supabase/migrations on a disposable
+    # supabase/postgres container and runs the RLS/migration pgTAP suites.
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install psql
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: Migrations, catalog fingerprint and pgTAP
+        run: packages/database/scripts/ci-db-check.sh
+
+  seaport-fork:
+    name: Seaport fork tests (Elysium mainnet)
+    runs-on: ubuntu-latest
+    # Reads the live Elysium chain through its public RPC, so a provider outage
+    # must not block merges. Failures still show in the PR checks.
+    continue-on-error: true
+    defaults:
+      run:
+        working-directory: packages/contracts/foundry
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1
+
+      - name: forge test (fork)
+        env:
+          ELYSIUM_RPC_URL: https://rpc.elysium.kinetiq.xyz
+        run: forge test --match-path 'test/fork/*' -vv
