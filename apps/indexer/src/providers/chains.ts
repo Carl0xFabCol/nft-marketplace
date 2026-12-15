@@ -30,10 +30,35 @@ export const elysium: Chain = defineChain({
   testnet: true,
 })
 
+/**
+ * Elysium mainnet (Kinetiq). Public RPC; production should add a keyed
+ * fallback (FALLBACK_RPC_URL) because the public endpoint caps eth_getLogs
+ * ranges and rate-limits bursts.
+ */
+export const elysiumMainnet: Chain = defineChain({
+  id: CHAIN_IDS.ELYSIUM_MAINNET,
+  name: "Elysium (Kinetiq)",
+  nativeCurrency: {
+    name: "HYPE",
+    symbol: "HYPE",
+    decimals: 18,
+  },
+  rpcUrls: {
+    default: { http: ["https://rpc.elysium.kinetiq.xyz"] },
+  },
+  blockExplorers: {
+    default: {
+      name: "Elysium Explorer",
+      url: "https://elysium.kinetiq.xyz",
+    },
+  },
+})
+
 /** Map of chain id -> viem Chain object, used by ViemRpcProvider to build the right client. */
 export const VIEM_CHAINS_BY_ID: Record<number, Chain> = {
   [CHAIN_IDS.SEPOLIA]: sepolia,
   [CHAIN_IDS.ELYSIUM]: elysium,
+  [CHAIN_IDS.ELYSIUM_MAINNET]: elysiumMainnet,
 }
 
 /** ADDR-3: no silent Sepolia fallback for an unknown chain id. */
