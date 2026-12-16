@@ -151,3 +151,24 @@ jobs:
         env:
           ELYSIUM_RPC_URL: https://rpc.elysium.kinetiq.xyz
         run: forge test --match-path 'test/fork/*' -vv
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+
+      # Builds, signs and fills real orders through @marketplace/seaport on an
+      # Anvil fork (uses the MockNFT artifact from the forge build above).
+      - name: "@marketplace/seaport fork tests"
+        working-directory: .
+        env:
+          ELYSIUM_RPC_URL: https://rpc.elysium.kinetiq.xyz
+        run: pnpm --filter @marketplace/seaport test:fork
