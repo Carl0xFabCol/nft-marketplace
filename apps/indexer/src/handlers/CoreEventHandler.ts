@@ -12,7 +12,9 @@ import type { ListingsRepository } from "../persistence/ListingsRepository"
 import type { NFTRepository } from "../persistence/NFTRepository"
 
 // Resolve the Core contract address for whichever chain this process indexes.
-const CORE_CONTRACT_ADDRESS = requireContractAddresses(env.chainId).MARKETPLACE_CORE
+// Resolved on use, not at import: a Seaport-only chain (Elysium mainnet) has
+// no MARKETPLACE_CORE and never registers these handlers.
+const coreContractAddress = (): string => requireContractAddresses(env.chainId).MARKETPLACE_CORE
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // CORE CONTRACT EVENT HANDLERS - FULLY REFACTORED WITH REPOSITORIES
@@ -468,7 +470,7 @@ export class MarketplaceFeeUpdatedHandler extends BaseCoreHandler<MarketplaceFee
 
     await this.insertActivity({
       event: "MARKETPLACE_FEE_UPDATED",
-      collectionAddress: CORE_CONTRACT_ADDRESS.toLowerCase(),
+      collectionAddress: coreContractAddress().toLowerCase(),
       txHash: String(event.transactionHash),
       createdAt: new Date(event.blockTimestamp * 1000),
       logIndex: event.logIndex,
@@ -499,7 +501,7 @@ export class FeeReceiverUpdatedHandler extends BaseCoreHandler<FeeReceiverUpdate
 
     await this.insertActivity({
       event: "FEE_RECEIVER_UPDATED",
-      collectionAddress: CORE_CONTRACT_ADDRESS.toLowerCase(),
+      collectionAddress: coreContractAddress().toLowerCase(),
       from: String(oldReceiver),
       to: String(newReceiver),
       txHash: String(event.transactionHash),
@@ -532,7 +534,7 @@ export class OwnershipTransferredHandler extends BaseCoreHandler<OwnershipTransf
 
     await this.insertActivity({
       event: "OWNERSHIP_TRANSFERRED",
-      collectionAddress: CORE_CONTRACT_ADDRESS.toLowerCase(),
+      collectionAddress: coreContractAddress().toLowerCase(),
       from: String(previousOwner).toLowerCase(),
       to: String(newOwner).toLowerCase(),
       txHash: String(event.transactionHash).toLowerCase(),
@@ -564,7 +566,7 @@ export class LaunchpadAuthorizedHandler extends BaseCoreHandler<LaunchpadAuthori
     await this.insertActivity({
       event: authorized ? "LAUNCHPAD_AUTHORIZED" : "LAUNCHPAD_DEAUTHORIZED",
       // Admin event: keyed on the Core address like the other admin events (IDX-10 open).
-      collectionAddress: CORE_CONTRACT_ADDRESS.toLowerCase(),
+      collectionAddress: coreContractAddress().toLowerCase(),
       to: String(launchpad).toLowerCase(),
       txHash: String(event.transactionHash).toLowerCase(),
       createdAt: new Date(event.blockTimestamp * 1000),
@@ -590,7 +592,7 @@ export class CoreWithdrawalHandler extends BaseCoreHandler<WithdrawalArgs> {
 
     await this.insertActivity({
       event: "WITHDRAWAL",
-      collectionAddress: CORE_CONTRACT_ADDRESS.toLowerCase(),
+      collectionAddress: coreContractAddress().toLowerCase(),
       to: String(account).toLowerCase(),
       price: toWeiString(amount),
       txHash: String(event.transactionHash).toLowerCase(),
@@ -609,7 +611,7 @@ export class PausedHandler extends BaseCoreHandler {
 
     await this.insertActivity({
       event: "PAUSED",
-      collectionAddress: CORE_CONTRACT_ADDRESS.toLowerCase(),
+      collectionAddress: coreContractAddress().toLowerCase(),
       txHash: String(event.transactionHash),
       createdAt: new Date(event.blockTimestamp * 1000),
       logIndex: event.logIndex,
@@ -626,7 +628,7 @@ export class UnpausedHandler extends BaseCoreHandler {
 
     await this.insertActivity({
       event: "UNPAUSED",
-      collectionAddress: CORE_CONTRACT_ADDRESS.toLowerCase(),
+      collectionAddress: coreContractAddress().toLowerCase(),
       txHash: String(event.transactionHash),
       createdAt: new Date(event.blockTimestamp * 1000),
       logIndex: event.logIndex,

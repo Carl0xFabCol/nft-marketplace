@@ -1,5 +1,7 @@
 import { Address } from "viem"
-import { requireContractAddresses } from "@marketplace/contracts"
+import { getContractAddresses } from "@marketplace/contracts"
+import { SEAPORT_CHAINS } from "@marketplace/shared"
+import { seaportAbi } from "@marketplace/seaport"
 // Decode with the ABIs generated from the compiled contracts, not the
 // hand-pasted ones: the hand-pasted Core ABI lacks CollectionUnverified,
 // RoyaltyOverrideCleared and others, and BatchEventFetcher silently skips logs
@@ -16,16 +18,22 @@ import { env } from "./env"
 // Resolve addresses for whichever chain this indexer process is configured for
 // (via the required CHAIN_ID env var). This lets the same code index
 // either Sepolia or Elysium depending on how the process is launched.
-const addresses = requireContractAddresses(env.chainId)
+// Sepolia has the legacy Core/Bids contracts; Elysium mainnet only has
+// Seaport. A chain with neither is a configuration error.
+const addresses = getContractAddresses(env.chainId)
+const seaport = SEAPORT_CHAINS[env.chainId]
+if (!addresses && !seaport) {
+  throw new Error(`Chain ${env.chainId} has neither marketplace contracts nor Seaport configured`)
+}
 
 /**
  * Centralized configuration for all contracts to index.
  * To add a new contract, simply add it to this array.
  */
-export const CONTRACTS_TO_INDEX: ContractConfig[] = [
+const LEGACY_CONTRACTS = (a: NonNullable<typeof addresses>): ContractConfig[] => [
   {
     name: "core",
-    address: addresses.MARKETPLACE_CORE as Address,
+    address: a.MARKETPLACE_CORE as Address,
     abi: MarketplaceCoreEventsAbi,
     // Deliberately NOT indexed (guarded by handlers/EventCoverage.test.ts):
     // - CollectionRegistrationExecuted: emitted next to CollectionRegistered on
@@ -59,7 +67,7 @@ export const CONTRACTS_TO_INDEX: ContractConfig[] = [
   },
   {
     name: "bids",
-    address: addresses.MARKETPLACE_BIDS as Address,
+    address: a.MARKETPLACE_BIDS as Address,
     abi: MarketplaceBidsEventsAbi,
     events: [
       // Collection bid events
@@ -78,3 +86,22 @@ export const CONTRACTS_TO_INDEX: ContractConfig[] = [
     ],
   },
 ]
+
+/**
+ * Seaport is shared with other marketplaces: these events are fetched for the
+ * whole contract and the handlers act only on orders in seaport_orders.
+ */
+const SEAPORT_CONTRACT = (address: Address): ContractConfig => ({
+  name: "seaport",
+  address,
+  abi: seaportAbi,
+  events: ["OrderFulfilled", "OrderCancelled", "CounterIncremented"],
+})
+
+export const CONTRACTS_TO_INDEX: ContractConfig[] = [
+  ...(addresses ? LEGACY_CONTRACTS(addresses) : []),
+  ...(seaport ? [SEAPORT_CONTRACT(seaport.seaport)] : []),
+]
+
+/** True when this process indexes Seaport orders (the chain has Seaport). */
+export const SEAPORT_ENABLED = Boolean(seaport)

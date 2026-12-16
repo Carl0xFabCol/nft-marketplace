@@ -27,6 +27,9 @@ importers:
       '@marketplace/database':
         specifier: workspace:*
         version: link:../../packages/database
+      '@marketplace/seaport':
+        specifier: workspace:*
+        version: link:../../packages/seaport
       '@marketplace/shared':
         specifier: workspace:*
         version: link:../../packages/shared

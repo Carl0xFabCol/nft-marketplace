@@ -13,7 +13,9 @@ import type { ListingsRepository } from "../persistence/ListingsRepository"
 import type { NFTRepository } from "../persistence/NFTRepository"
 
 // Resolve the Bids contract address for whichever chain this process indexes.
-const BIDS_CONTRACT_ADDRESS = requireContractAddresses(env.chainId).MARKETPLACE_BIDS
+// Resolved on use, not at import: a Seaport-only chain (Elysium mainnet) has
+// no MARKETPLACE_BIDS and never registers these handlers.
+const bidsContractAddress = (): string => requireContractAddresses(env.chainId).MARKETPLACE_BIDS
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // BIDS CONTRACT EVENT HANDLERS - FULLY REFACTORED WITH REPOSITORIES
@@ -440,7 +442,7 @@ export class BidsWithdrawalHandler extends BaseBidsHandler<WithdrawalArgs> {
 
     await this.insertActivity({
       event: "WITHDRAWAL",
-      collectionAddress: BIDS_CONTRACT_ADDRESS.toLowerCase(),
+      collectionAddress: bidsContractAddress().toLowerCase(),
       to: String(account).toLowerCase(),
       price: toWeiString(amount),
       txHash: String(event.transactionHash).toLowerCase(),
@@ -463,7 +465,7 @@ export class BidsPausedHandler extends BaseBidsHandler {
 
     await this.insertActivity({
       event: "PAUSED",
-      collectionAddress: BIDS_CONTRACT_ADDRESS.toLowerCase(),
+      collectionAddress: bidsContractAddress().toLowerCase(),
       txHash: String(event.transactionHash),
       createdAt: new Date(event.blockTimestamp * 1000),
       logIndex: event.logIndex,
@@ -480,7 +482,7 @@ export class BidsUnpausedHandler extends BaseBidsHandler {
 
     await this.insertActivity({
       event: "UNPAUSED",
-      collectionAddress: BIDS_CONTRACT_ADDRESS.toLowerCase(),
+      collectionAddress: bidsContractAddress().toLowerCase(),
       txHash: String(event.transactionHash),
       createdAt: new Date(event.blockTimestamp * 1000),
       logIndex: event.logIndex,

@@ -88,6 +88,28 @@ The indexer follows a **layered architecture** with clean separation of concerns
 
 ---
 
+## 🌊 Seaport chains (Elysium mainnet)
+
+On a chain listed in `SEAPORT_CHAINS` (`@marketplace/shared`) the indexer
+watches Seaport 1.6 instead of (or next to) the legacy Core/Bids contracts.
+Elysium mainnet (`CHAIN_ID=99901`) has only Seaport.
+
+- `OrderFulfilled` → `seaport_record_fulfillment`: SALE activity, collection
+  stats and filled units, only for orders in `seaport_orders`. Seaport is
+  shared with OpenSea and others; their fills are ignored.
+- `OrderCancelled` → `seaport_record_cancel`; `CounterIncremented` →
+  `seaport_record_counter` (cancels every older order of that wallet).
+- ERC-721 `Transfer` of a registered collection → `seaport_record_transfer`:
+  listings by a wallet that no longer owns the token become `invalid`, and
+  come back if the token returns.
+- Every 5 minutes `seaport_expire_orders` marks past orders `expired`.
+
+All writes are replay-safe, so the usual cursor/retry rules apply. Settings
+for the public RPC (`https://rpc.elysium.kinetiq.xyz`): `BATCH_SIZE=2000` or
+lower (its `eth_getLogs` range limit), and a free Alchemy/Chainstack endpoint
+as `FALLBACK_RPC_URL`. Start the cursor at the block where Hypermarket opens
+(`prepare-deployment`), not at Seaport's deployment: earlier orders are not ours.
+
 ## ✨ Features
 
 ### 🚀 Performance
