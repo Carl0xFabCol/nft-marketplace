@@ -1,5 +1,6 @@
 import { Address } from "viem"
-import { getContractAddresses } from "@marketplace/contracts"
+import { getContractAddresses, getStandaloneLaunchpad } from "@marketplace/contracts"
+import { LaunchPadAbi } from "@marketplace/contracts/abis/generated/launchpad"
 import { SEAPORT_CHAINS } from "@marketplace/shared"
 import { seaportAbi } from "@marketplace/seaport"
 // Decode with the ABIs generated from the compiled contracts, not the
@@ -98,10 +99,26 @@ const SEAPORT_CONTRACT = (address: Address): ContractConfig => ({
   events: ["OrderFulfilled", "OrderCancelled", "CounterIncremented"],
 })
 
+/**
+ * A standalone LaunchPad (Seaport chains) announces new collections with
+ * CollectionDeployed; on legacy chains Core's CollectionRegistered does it.
+ */
+const standaloneLaunchpad = getStandaloneLaunchpad(env.chainId)
+const LAUNCHPAD_CONTRACT = (address: Address): ContractConfig => ({
+  name: "launchpad",
+  address,
+  abi: LaunchPadAbi,
+  events: ["CollectionDeployed"],
+})
+
 export const CONTRACTS_TO_INDEX: ContractConfig[] = [
   ...(addresses ? LEGACY_CONTRACTS(addresses) : []),
   ...(seaport ? [SEAPORT_CONTRACT(seaport.seaport)] : []),
+  ...(standaloneLaunchpad ? [LAUNCHPAD_CONTRACT(standaloneLaunchpad.address)] : []),
 ]
+
+/** True when this process indexes a standalone LaunchPad. */
+export const LAUNCHPAD_ENABLED = Boolean(standaloneLaunchpad)
 
 /** True when this process indexes Seaport orders (the chain has Seaport). */
 export const SEAPORT_ENABLED = Boolean(seaport)

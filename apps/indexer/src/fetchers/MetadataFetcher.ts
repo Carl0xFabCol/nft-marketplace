@@ -23,6 +23,22 @@ function resolveGatewayUrl(uri: string, gateway: string): string {
  * Fetches NFT and collection metadata from contracts and IPFS.
  * Extracted from the main indexer logic for better separation of concerns.
  */
+const ROYALTY_INFO_ABI = [
+  {
+    type: "function",
+    name: "royaltyInfo",
+    stateMutability: "view",
+    inputs: [
+      { name: "tokenId", type: "uint256" },
+      { name: "salePrice", type: "uint256" },
+    ],
+    outputs: [
+      { name: "receiver", type: "address" },
+      { name: "royaltyAmount", type: "uint256" },
+    ],
+  },
+] as const
+
 export class MetadataFetcher {
   private provider: IRpcProvider
 
@@ -125,6 +141,24 @@ export class MetadataFetcher {
         "⚠️  Failed to fetch collection metadata",
       )
       return { name: "Unknown", symbol: "UNKNOWN" }
+    }
+  }
+
+  /**
+   * Default ERC-2981 royalty in basis points (royaltyInfo of token 1 for a
+   * price of 10 000). 0 when the collection has no royalty or no ERC-2981.
+   */
+  async getRoyaltyBps(collectionAddress: Address): Promise<number> {
+    try {
+      const [, amount] = await this.provider.readContract<readonly [Address, bigint]>({
+        address: collectionAddress,
+        abi: ROYALTY_INFO_ABI,
+        functionName: "royaltyInfo",
+        args: [1n, 10_000n],
+      })
+      return amount > 10_000n ? 0 : Number(amount)
+    } catch {
+      return 0
     }
   }
 
