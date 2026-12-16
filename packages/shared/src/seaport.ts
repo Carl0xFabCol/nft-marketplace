@@ -34,8 +34,10 @@ export type SeaportChainConfig = {
 }
 
 /**
- * Chains where Hypermarket trades through Seaport. Elysium testnet is absent on
- * purpose: Seaport is not deployed there (checked 2026-12-15).
+ * Chains where Hypermarket trades through Seaport. Elysium testnet is absent
+ * until Seaport is deployed there (packages/contracts/scripts/seaport,
+ * checked empty 2026-12-16). Sepolia has the canonical Seaport 1.6 and
+ * ConduitController (checked on-chain 2026-12-16) and is the Seaport testnet.
  */
 export const SEAPORT_CHAINS: Readonly<Partial<Record<number, SeaportChainConfig>>> = {
   [CHAIN_IDS.ELYSIUM_MAINNET]: {
@@ -43,6 +45,13 @@ export const SEAPORT_CHAINS: Readonly<Partial<Record<number, SeaportChainConfig>
     wrappedNative: "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
     wrappedNativeSymbol: "WHYPE",
     publicRpcUrl: "https://rpc.elysium.kinetiq.xyz",
+  },
+  [CHAIN_IDS.SEPOLIA]: {
+    seaport: SEAPORT_1_6_ADDRESS,
+    // WETH9 used by OpenSea on Sepolia.
+    wrappedNative: "0x7b79995e5f793A07Bc00c21412e50Ecae098E7f9",
+    wrappedNativeSymbol: "WETH",
+    publicRpcUrl: "https://ethereum-sepolia-rpc.publicnode.com",
   },
 }
 

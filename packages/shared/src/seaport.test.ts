@@ -16,6 +16,13 @@ describe("seaport config", () => {
     expect(config.wrappedNativeSymbol).toBe("WHYPE")
   })
 
+  it("configures Sepolia as the Seaport testnet with WETH", () => {
+    const config = getSeaportChainConfig(CHAIN_IDS.SEPOLIA)
+    expect(config.seaport).toBe(SEAPORT_1_6_ADDRESS)
+    expect(config.wrappedNative).toBe("0x7b79995e5f793A07Bc00c21412e50Ecae098E7f9")
+    expect(config.wrappedNativeSymbol).toBe("WETH")
+  })
+
   it("does not configure Elysium testnet, where Seaport is not deployed", () => {
     expect(SEAPORT_CHAINS[CHAIN_IDS.ELYSIUM]).toBeUndefined()
     expect(() => getSeaportChainConfig(CHAIN_IDS.ELYSIUM)).toThrow(/not configured for chain 99801/)
