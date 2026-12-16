@@ -11,13 +11,19 @@ interface IMarketplaceCoreRegistry {
 }
 /**
  * @title LaunchPad
- * @notice Permissionless factory that deploys MiColeccion ERC721 collections and
- *         registers them in MarketplaceCore so they become immediately tradeable.
+ * @notice Permissionless factory that deploys Hyperc ERC721 collections.
+ * @dev Two modes, fixed at deployment:
+ *      - with a MarketplaceCore (legacy chains such as Sepolia): each new
+ *        collection is also registered in Core so it is tradeable there;
+ *      - with core = address(0) (Seaport chains such as Elysium): no on-chain
+ *        registry. Collections trade through Seaport and the indexer picks
+ *        them up from CollectionDeployed.
  */
 contract LaunchPad is Ownable2Step, ReentrancyGuard, Pausable {
     uint16 public constant MAX_ROYALTY_FEE = 2_000;
     uint256 public constant MAX_PAGE_SIZE = 100;
 
+    /// @notice MarketplaceCore registry, or address(0) on Seaport chains.
     IMarketplaceCoreRegistry public immutable core;
 
     uint256 public launchFee;
@@ -51,7 +57,6 @@ contract LaunchPad is Ownable2Step, ReentrancyGuard, Pausable {
     }
 
     constructor(address _core) Ownable(msg.sender) {
-        if (_core == address(0)) revert InvalidAddress();
         core = IMarketplaceCoreRegistry(_core);
         launchFee = 10 ether; // Default launch fee
     }
@@ -91,7 +96,9 @@ contract LaunchPad is Ownable2Step, ReentrancyGuard, Pausable {
         _collectionsByCreator[msg.sender].push(collection);
         isLaunchpadCollection[collection] = true;
 
-        core.registerCollectionFromLaunchpad(collection, royaltyFee, royaltyReceiver, msg.sender);
+        if (address(core) != address(0)) {
+            core.registerCollectionFromLaunchpad(collection, royaltyFee, royaltyReceiver, msg.sender);
+        }
         if (msg.value != 0) {
             accruedFees += msg.value;
         }
