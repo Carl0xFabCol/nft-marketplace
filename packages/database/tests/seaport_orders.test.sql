@@ -1,4 +1,4 @@
--- S2 Seaport order book: privileges, save checks and state transitions.
+-- Seaport order book (S2 + S3): privileges, save checks and state transitions.
 -- Runs inside a transaction that is rolled back; do not point it at production.
 
 begin;
@@ -41,7 +41,8 @@ select ok(not has_table_privilege('authenticated', 'public.seaport_orders', 'upd
 select ok(not has_table_privilege('authenticated', 'public.marketplace_fee_config', 'update'), 'S2 authenticated cannot change the fee');
 select ok(has_table_privilege('anon', 'public.seaport_orders', 'select'), 'S2 anyone can read the order book');
 select ok(not has_function_privilege('authenticated', 'public.seaport_save_order(jsonb)', 'execute'), 'S2 only service_role saves orders');
-select ok(not has_function_privilege('anon', 'public.seaport_record_fill(integer, text, bigint, text)', 'execute'), 'S2 only service_role records fills');
+select ok(not has_function_privilege('anon', 'public.seaport_record_fulfillment(integer, text, bigint, text, text, text, text, text, text, integer, timestamptz)', 'execute'), 'S3 only service_role records fulfillments');
+select ok(not has_function_privilege('authenticated', 'public.seaport_record_transfer(integer, text, text, text)', 'execute'), 'S3 only service_role records transfers');
 select ok(not has_function_privilege('anon', 'public.seaport_record_counter(integer, text, numeric)', 'execute'), 'S2 only service_role records counters');
 select ok(has_function_privilege('anon', 'public.seaport_collection_floor(integer, text)', 'execute'), 'S2 anyone can read the floor');
 
@@ -89,7 +90,7 @@ select lives_ok(
 );
 select is(public.seaport_collection_floor(99901, '0x0000000000000000000000000000000000000a01'), 1000000000000000000::numeric, 'S2 a listing that has not started is not the floor');
 
--- Collection offer for 3 tokens, filled twice then once more.
+-- Collection offer for 3 tokens, filled twice then once more (S3 writer).
 select lives_ok(
   $$ select public.seaport_save_order((select base from s2_order) || jsonb_build_object(
        'order_hash', '0x' || repeat('33', 32), 'kind', 'collection_offer', 'token_id', null, 'quantity', 3,
@@ -97,19 +98,47 @@ select lives_ok(
        'currency', '0xbA876237B0F021A6c6D852d6c26E107997cC5E81')) $$,
   'S2 a collection offer is saved'
 );
-select ok(public.seaport_record_fill(99901, '0x' || repeat('33', 32), 2, '0x' || repeat('cd', 32)), 'S2 fill recorded');
+select ok(public.seaport_record_fulfillment(99901, '0x' || repeat('33', 32), 2, '0x0000000000000000000000000000000000000a01', '8',
+  '0x0000000000000000000000000000000000000b01', '0x0000000000000000000000000000000000000b09', '2000000000000000000',
+  '0x' || repeat('cd', 32), 3, now()), 'S3 fill recorded');
+select ok(public.seaport_record_fulfillment(99901, '0x' || repeat('33', 32), 2, '0x0000000000000000000000000000000000000a01', '8',
+  '0x0000000000000000000000000000000000000b01', '0x0000000000000000000000000000000000000b09', '2000000000000000000',
+  '0x' || repeat('cd', 32), 3, now()), 'S3 a replayed fill is accepted');
 select is(
   (select status || ' ' || filled_quantity from public.seaport_orders where order_hash = '0x' || repeat('33', 32)),
-  'active 2', 'S2 a partly filled collection offer stays active'
+  'active 2', 'S3 a replayed fill is not counted twice and a partly filled offer stays active'
 );
-select ok(public.seaport_record_fill(99901, '0x' || repeat('33', 32), 5, '0x' || repeat('ce', 32)), 'S2 last fill recorded');
+select is(
+  (select count(*)::int from public.activity where tx_hash = '0x' || repeat('cd', 32) and event = 'SALE' and source_contract = 'seaport'),
+  1, 'S3 the fill writes one SALE activity'
+);
+select ok(public.seaport_record_fulfillment(99901, '0x' || repeat('33', 32), 5, '0x0000000000000000000000000000000000000a01', '9',
+  '0x0000000000000000000000000000000000000b01', '0x0000000000000000000000000000000000000b09', '1000000000000000000',
+  '0x' || repeat('ce', 32), 0, now()), 'S3 last fill recorded');
 select is(
   (select status || ' ' || filled_quantity from public.seaport_orders where order_hash = '0x' || repeat('33', 32)),
-  'filled 3', 'S2 a fully filled offer is filled and never over-counted'
+  'filled 3', 'S3 a fully filled offer is filled and never over-counted'
+);
+select ok(not public.seaport_record_fulfillment(99901, '0x' || repeat('77', 32), 1, '0x0000000000000000000000000000000000000a01', '9',
+  '0x0000000000000000000000000000000000000b01', '0x0000000000000000000000000000000000000b09', '1',
+  '0x' || repeat('c1', 32), 0, now()), 'S3 an order that is not ours is ignored');
+select is((select count(*)::int from public.activity where tx_hash = '0x' || repeat('c1', 32)), 0, 'S3 foreign fills write no activity');
+select is(
+  (select total_sales::int from public.collections where chain_id = 99901 and contract_address = '0x0000000000000000000000000000000000000a01'),
+  2, 'S3 collection stats count each fill once'
 );
 
+-- Transfer: the listing of token 7 by b01 becomes invalid when the token moves, and active again when it returns.
+select is(public.seaport_record_transfer(99901, '0x0000000000000000000000000000000000000A01', '7', '0x0000000000000000000000000000000000000b02'), 2, 'S3 a transfer invalidates both listings of the old owner');
+select is((select status || ' ' || status_reason from public.seaport_orders where order_hash = '0x' || repeat('11', 32)), 'invalid owner', 'S3 listing invalid after transfer');
+select is(public.seaport_collection_floor(99901, '0x0000000000000000000000000000000000000a01'), null::numeric, 'S3 an invalid listing is not the floor');
+select is(public.seaport_record_transfer(99901, '0x0000000000000000000000000000000000000a01', '7', '0x0000000000000000000000000000000000000B01'), 2, 'S3 both listings come back when the token returns');
+select is(public.seaport_collection_floor(99901, '0x0000000000000000000000000000000000000a01'), 1000000000000000000::numeric, 'S3 the revived listing is the floor again');
+
 -- Fill of the listing removes it from the floor.
-select ok(public.seaport_record_fill(99901, '0x' || repeat('11', 32), 1, '0x' || repeat('cf', 32)), 'S2 listing fill recorded');
+select ok(public.seaport_record_fulfillment(99901, '0x' || repeat('11', 32), 1, '0x0000000000000000000000000000000000000a01', '7',
+  '0x0000000000000000000000000000000000000b01', '0x0000000000000000000000000000000000000b03', '1000000000000000000',
+  '0x' || repeat('cf', 32), 1, now()), 'S3 listing fill recorded');
 select is(public.seaport_collection_floor(99901, '0x0000000000000000000000000000000000000a01'), null::numeric, 'S2 a filled listing is not the floor');
 
 -- Counter bump cancels older orders of that offerer only.

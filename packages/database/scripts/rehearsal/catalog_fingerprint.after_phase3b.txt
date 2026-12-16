@@ -267,7 +267,8 @@ facl | seaport_collection_floor(integer,text) {postgres=X/postgres,anon=X/postgr
 facl | seaport_expire_orders() {postgres=X/postgres,service_role=X/postgres}
 facl | seaport_record_cancel(integer,text,text) {postgres=X/postgres,service_role=X/postgres}
 facl | seaport_record_counter(integer,text,numeric) {postgres=X/postgres,service_role=X/postgres}
-facl | seaport_record_fill(integer,text,bigint,text) {postgres=X/postgres,service_role=X/postgres}
+facl | seaport_record_fulfillment(integer,text,bigint,text,text,text,text,text,text,integer,timestamp with time zone) {postgres=X/postgres,service_role=X/postgres}
+facl | seaport_record_transfer(integer,text,text,text) {postgres=X/postgres,service_role=X/postgres}
 facl | seaport_save_order(jsonb) {postgres=X/postgres,service_role=X/postgres}
 facl | sec01_enforce_listing_tx_seller() {postgres=X/postgres,service_role=X/postgres}
 facl | sec01_save_listing_batch(text,text,integer,jsonb) {postgres=X/postgres,service_role=X/postgres}
@@ -293,7 +294,8 @@ fn | seaport_collection_floor(integer,text) secdef=false cfg={"search_path=publi
 fn | seaport_expire_orders() secdef=true cfg={"search_path=public, pg_temp"} md5=aba9c81bc9b0d49033039f78dfdf78b9
 fn | seaport_record_cancel(integer,text,text) secdef=true cfg={"search_path=public, pg_temp"} md5=18419cc044ddb5e8d3c664bb8cb532d8
 fn | seaport_record_counter(integer,text,numeric) secdef=true cfg={"search_path=public, pg_temp"} md5=7345f9ae2bf92dff69f1e611d1462e04
-fn | seaport_record_fill(integer,text,bigint,text) secdef=true cfg={"search_path=public, pg_temp"} md5=984a096ceb49d9050a886e3836d45c1b
+fn | seaport_record_fulfillment(integer,text,bigint,text,text,text,text,text,text,integer,timestamp with time zone) secdef=true cfg={"search_path=public, pg_temp"} md5=25f30fa7923733cedba8ad1d0bb9d253
+fn | seaport_record_transfer(integer,text,text,text) secdef=true cfg={"search_path=public, pg_temp"} md5=b686a2ea5e40c9b36329d6bee344e3f5
 fn | seaport_save_order(jsonb) secdef=true cfg={"search_path=public, pg_temp"} md5=c191f91d88b68cad4f4ded7d9ca86833
 fn | sec01_enforce_listing_tx_seller() secdef=false cfg={"search_path=public, pg_temp"} md5=cbfe052e4f84931d02be4643ffde8716
 fn | sec01_save_listing_batch(text,text,integer,jsonb) secdef=true cfg={"search_path=public, pg_temp"} md5=08605acf4f56a51d82c7067afceae959

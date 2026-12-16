@@ -2,7 +2,8 @@ import "dotenv/config"
 import { supabase } from "./supabase"
 import { logger } from "./utils/logger"
 import { env } from "./config/env"
-import { CONTRACTS_TO_INDEX } from "./config/contracts.config"
+import { CONTRACTS_TO_INDEX, SEAPORT_ENABLED } from "./config/contracts.config"
+import { getContractAddresses } from "@marketplace/contracts"
 
 // Providers
 import { ProviderPool } from "./providers/ProviderPool"
@@ -21,12 +22,14 @@ import { BidsRepository } from "./persistence/BidsRepository"
 import { NFTRepository } from "./persistence/NFTRepository"
 import { IndexerStateRepository } from "./persistence/IndexerStateRepository"
 import { ContractIndexerStateRepository } from "./persistence/ContractIndexerStateRepository"
+import { SeaportRepository } from "./persistence/SeaportRepository"
 
 // Handlers
 import { HandlerRegistry } from "./handlers/HandlerRegistry"
 import { createCoreEventHandlers } from "./handlers/CoreEventHandler"
 import { createBidsEventHandlers } from "./handlers/BidsEventHandler"
 import { createTransferHandler } from "./handlers/TransferHandler"
+import { createSeaportEventHandlers } from "./handlers/SeaportEventHandler"
 
 // Orchestrator
 import { IndexerOrchestrator } from "./services/IndexerOrchestrator"
@@ -176,6 +179,7 @@ async function main() {
   const nftRepo = new NFTRepository(supabase)
   const stateRepo = new IndexerStateRepository(supabase)
   const contractStateRepo = new ContractIndexerStateRepository(supabase)
+  const seaportRepo = SEAPORT_ENABLED ? new SeaportRepository(supabase) : undefined
 
   logger.info("✅ Repositories initialized")
 
@@ -208,32 +212,39 @@ async function main() {
 
   const handlerRegistry = new HandlerRegistry()
 
-  // Register Core contract handlers
-  const coreHandlers = createCoreEventHandlers(activityRepo, collectionsRepo, listingsRepo, nftRepo, metadataFetcher)
+  // Legacy Core/Bids handlers only where those contracts exist (Sepolia).
+  const legacyHandlers = getContractAddresses(env.chainId)
+    ? [
+        ...createCoreEventHandlers(activityRepo, collectionsRepo, listingsRepo, nftRepo, metadataFetcher),
+        ...createBidsEventHandlers(activityRepo, bidsRepo, collectionsRepo, listingsRepo, nftRepo, metadataFetcher),
+      ]
+    : []
+  const seaportHandlers = seaportRepo ? createSeaportEventHandlers(seaportRepo) : []
 
-  for (const handler of coreHandlers) {
-    handlerRegistry.register(handler)
-  }
-
-  // Register Bids contract handlers
-  const bidsHandlers = createBidsEventHandlers(activityRepo, bidsRepo, collectionsRepo, listingsRepo, nftRepo, metadataFetcher)
-
-  for (const handler of bidsHandlers) {
-    handlerRegistry.register(handler)
-  }
-
-  // Register NFT Transfer handler (for dynamically-registered collection contracts)
-  const transferHandler = createTransferHandler(activityRepo, nftRepo, metadataFetcher)
-  handlerRegistry.register(transferHandler)
+  // NFT Transfer handler (for dynamically-registered collection contracts)
+  const transferHandler = createTransferHandler(activityRepo, nftRepo, metadataFetcher, seaportRepo)
+  handlerRegistry.registerAll([...legacyHandlers, ...seaportHandlers, transferHandler])
 
   logger.info(
     {
-      coreHandlers: coreHandlers.length,
-      bidsHandlers: bidsHandlers.length,
-      totalHandlers: coreHandlers.length + bidsHandlers.length + 1,
+      legacyHandlers: legacyHandlers.length,
+      seaportHandlers: seaportHandlers.length,
+      totalHandlers: legacyHandlers.length + seaportHandlers.length + 1,
     },
     "✅ Event handlers registered",
   )
+
+  // Seaport orders past their end time stop counting at once (the floor and
+  // reads filter on end_time); this only tidies their status.
+  if (seaportRepo) {
+    const expire = () =>
+      seaportRepo
+        .expireOrders()
+        .then((n) => n > 0 && logger.info({ expired: n }, "⌛ Seaport orders expired"))
+        .catch((error) => logger.warn({ error: error instanceof Error ? error.message : String(error) }, "⚠️  Seaport expiry failed"))
+    void expire()
+    setInterval(expire, 5 * 60_000).unref()
+  }
 
   // ─────────────────────────────────────────────────────────────────────────────
   // 5. INITIALIZE ORCHESTRATOR

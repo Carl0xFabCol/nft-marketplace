@@ -4,6 +4,7 @@ import type { ParsedEvent } from "../types/indexer.types"
 import type { MetadataFetcher } from "../fetchers/MetadataFetcher"
 import type { ActivityRepository } from "../persistence/ActivityRepository"
 import type { NFTRepository } from "../persistence/NFTRepository"
+import type { SeaportRepository } from "../persistence/SeaportRepository"
 import { env } from "../config/env"
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -47,6 +48,8 @@ export class TransferHandler implements IEventHandler<TransferArgs> {
     private activityRepo: ActivityRepository,
     private nftRepo: NFTRepository,
     private metadataFetcher: MetadataFetcher,
+    /** Set on chains with Seaport: listings follow the token's owner. */
+    private seaportRepo?: SeaportRepository,
   ) {}
 
   async handle(event: ParsedEvent<TransferArgs>): Promise<void> {
@@ -101,6 +104,12 @@ export class TransferHandler implements IEventHandler<TransferArgs> {
       }
     }
 
+    // Seaport listings by a wallet that no longer owns the token cannot be
+    // filled; mark them invalid (and revive the new owner's old ones).
+    if (this.seaportRepo && !isMint) {
+      await this.seaportRepo.recordTransfer(collectionAddress, tokenIdString, isBurn ? ZERO_ADDRESS : to)
+    }
+
     // Record the activity (upsert for idempotency on crash/restart)
     await this.activityRepo.insert({
       event: "TRANSFER",
@@ -124,6 +133,7 @@ export function createTransferHandler(
   activityRepo: ActivityRepository,
   nftRepo: NFTRepository,
   metadataFetcher: MetadataFetcher,
+  seaportRepo?: SeaportRepository,
 ): IEventHandler<any> {
-  return new TransferHandler(activityRepo, nftRepo, metadataFetcher)
+  return new TransferHandler(activityRepo, nftRepo, metadataFetcher, seaportRepo)
 }
