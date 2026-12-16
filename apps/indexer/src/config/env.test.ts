@@ -61,5 +61,7 @@ describe("getViemChain (ADDR-3)", () => {
   it("throws for an unknown chain instead of falling back to Sepolia", () => {
     expect(() => getViemChain(1)).toThrow(/Unsupported chain id 1/)
     expect(getViemChain(99801).id).toBe(99801)
+    expect(getViemChain(99901).id).toBe(99901)
+    expect(getViemChain(99901).rpcUrls.default.http[0]).toBe("https://rpc.elysium.kinetiq.xyz")
   })
 })
