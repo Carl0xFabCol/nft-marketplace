@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@marketplace/contracts": "workspace:*",
+    "@marketplace/seaport": "workspace:*",
     "@marketplace/shared": "workspace:*",
     "@supabase/ssr": "^0.12.0",
     "@supabase/supabase-js": "^2.110.0",
