@@ -20,6 +20,8 @@ import {
   orderHash,
   orderTypedData,
   randomSalt,
+  submitOrder,
+  type OrderRow,
   seaportAbi,
   validateOrder,
   type OrderComponents,
@@ -168,5 +170,18 @@ describe.skipIf(!enabled)("Seaport on an Elysium mainnet fork", () => {
     const signature = await sign(c, seller)
     await send(seller, { address: SEAPORT_1_6_ADDRESS, abi: seaportAbi, functionName: "incrementCounter", args: [] })
     await expect(client.simulateContract({ ...fulfillOrderCall(SEAPORT_1_6_ADDRESS, c, signature), account: buyer, chain: elysiumFork })).rejects.toThrow()
+  })
+  it("submitOrder reads real chain state: accepts an owned, approved listing and rejects it after transfer", async () => {
+    await send(seller, { address: nft, abi: mockNftAbi, functionName: "mint", args: [seller.address, 4n] })
+    const t = await times()
+    const c = buildListing({ ...t, counter: await counter(seller.address), fee, seller: seller.address, collection: nft, tokenId: 4n, price: parseEther("1") })
+    const signature = await sign(c, seller)
+    const rows: OrderRow[] = []
+    const store = { feeConfig: async () => fee, save: async (r: OrderRow) => (rows.push(r), "id") }
+    await submitOrder({ chainId: CHAIN, components: c, signature }, { client, store, now: t.startTime + 1n })
+    expect(rows).toHaveLength(1)
+
+    await send(seller, { address: nft, abi: [...mockNftAbi, { type: "function", name: "transferFrom", stateMutability: "nonpayable", inputs: [{ name: "from", type: "address" }, { name: "to", type: "address" }, { name: "tokenId", type: "uint256" }], outputs: [] }], functionName: "transferFrom", args: [seller.address, buyer.address, 4n] })
+    await expect(submitOrder({ chainId: CHAIN, components: c, signature }, { client, store, now: t.startTime + 1n })).rejects.toMatchObject({ code: "owner" })
   })
 })

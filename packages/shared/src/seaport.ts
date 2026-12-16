@@ -29,6 +29,8 @@ export type SeaportChainConfig = {
   /** Wrapped native token used for offers (WHYPE on Elysium). */
   wrappedNative: `0x${string}`
   wrappedNativeSymbol: string
+  /** Public RPC used when no private endpoint is configured. */
+  publicRpcUrl: string
 }
 
 /**
@@ -40,6 +42,7 @@ export const SEAPORT_CHAINS: Readonly<Partial<Record<number, SeaportChainConfig>
     seaport: SEAPORT_1_6_ADDRESS,
     wrappedNative: "0xbA876237B0F021A6c6D852d6c26E107997cC5E81",
     wrappedNativeSymbol: "WHYPE",
+    publicRpcUrl: "https://rpc.elysium.kinetiq.xyz",
   },
 }
 
