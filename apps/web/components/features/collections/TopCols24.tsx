@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
 import type { Collection } from "@/types/user.types"
 import type { CollectionWith24hStats } from "@/services/collections.service"
 import { TopCollectionsSlider } from "./TopColsSlider"
@@ -18,7 +18,14 @@ export function TopCols24({ initialCollections, initialCollections24 }: Props) {
   const rows = daily ? initialCollections24 : initialCollections
   return (
     <>
-      <TopCollectionsSlider collections={initialCollections ?? initialCollections24 ?? []} />
+      <div className="showcase">
+        <TopCollectionsSlider collections={initialCollections?.length ? initialCollections : initialCollections24 ?? []} />
+        <Link className="launch-link" href="/launchpad">
+          <span className="eyebrow">Launchpad</span>
+          <h2>Launch your<br /><em>collection</em></h2>
+          <span className="action secondary">Get started <ArrowUpRight size={17} /></span>
+        </Link>
+      </div>
       <div className="ranking-head">
         <h2>Top collections</h2>
         <div className="period" role="group" aria-label="Volume period">

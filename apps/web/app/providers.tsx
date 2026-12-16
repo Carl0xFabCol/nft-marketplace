@@ -4,10 +4,12 @@ import { sepolia } from "wagmi/chains"
 import { injected } from "wagmi/connectors"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { useState } from "react"
+import { usePathname } from "next/navigation"
 import { AuthProvider } from "@/components/AuthProvider"
 import { TxProvider } from "./context/TxContext"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import Header from "@/components/Header"
+import { WalletDialogContext } from "@/components/ConnectWallet"
 import { NetworkStatus } from "@/components/NetworkStatus"
 import { IndexerStatus } from "@/components/IndexerStatus"
 import { Modal } from "@/components/ui/Modal"
@@ -31,14 +33,18 @@ const config = createConfig({
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient())
   const [walletOptionsCard, setWalletModal] = useState<boolean>(false)
+  const landing = usePathname() === "/"
 
   return (
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <TxProvider>
-            <Header openWalletModal={() => setWalletModal(true)} />
-            <NetworkStatus />
+            <WalletDialogContext.Provider value={setWalletModal}>
+              <Header key={landing ? "home" : "app"} landing={landing} />
+              <NetworkStatus />
+              <main className={landing ? "home-scroll" : "app-scroll"}>{children}</main>
+            </WalletDialogContext.Provider>
             {walletOptionsCard && (
               <Modal
                 id="woc"
@@ -54,11 +60,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 </div>
               </Modal>
             )}
-            <main className="flex flex-col grow min-h-0 items-center  overflow-y-auto">{children}</main>
-            <footer className="status-bar">
+            {!landing && <footer className="status-bar">
               <span>{chainLabel(DATA_CHAIN_ID)} · Testnet</span>
               <IndexerStatus />
-            </footer>
+            </footer>}
           </TxProvider>
         </AuthProvider>
       </QueryClientProvider>

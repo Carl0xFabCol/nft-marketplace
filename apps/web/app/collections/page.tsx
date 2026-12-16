@@ -1,7 +1,5 @@
-import CollectionsCol from "../../components/features/collections/CollectionsCol"
-import { CollectionsSearch } from "@/components/features/collections/CollectionsSearch"
+import { CollectionDirectory } from "@/components/features/collections/CollectionsSearch"
 import { CollectionService } from "@/services/collections.service"
-import { Collection } from "@/types/user.types"
 import { Pagination } from "@/components/ui/ServerPagination"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
@@ -22,11 +20,7 @@ export default async function CollectionsPage({ searchParams }: { searchParams: 
 
   return (
     <section className="frame workspace">
-      <header className="directory-head">
-        <h1>Collections</h1>
-        <CollectionsSearch key={search} initialQuery={search} />
-      </header>
-      <CollectionsCol collections={collections as Collection[]} offset={(page - 1) * 20} />
+      <CollectionDirectory collections={collections} search={search} offset={(page - 1) * 20} />
 
       {/* Pagination */}
       {totalPages > 1 && (

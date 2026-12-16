@@ -151,7 +151,7 @@ export function MintForm({ contractAddress, name }: props) {
   const cost = formatEther(price * BigInt(amount))
 
   return (
-    <div className="flex flex-col items-center p-4 gap-2 relative justify-between">
+    <div className="mint-form flex flex-col items-center gap-3 relative justify-between">
       <SupplyProgress minted={totalSupply} max={maxSupply} />
       <MintWindow mintEndsAt={mintEndsAt} />
       <div className="flex w-full rounded overflow-hidden">
@@ -163,7 +163,7 @@ export function MintForm({ contractAddress, name }: props) {
         >
           -
         </button>
-        <input type="number" min={1} max={5} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="border-none px-2 bg-(--accent)/30! text-center flex-2" />
+        <input type="number" aria-label={`Quantity to mint from ${name}`} min={1} max={5} value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="border-none px-2 bg-(--accent)/30! text-center flex-2" />
         <button
           onClick={() => {
             if (amount < 5) setAmount(amount + 1)
@@ -195,7 +195,7 @@ export function MintForm({ contractAddress, name }: props) {
         >
           {getBtnMsg()}
         </button>
-      )) || <ConnectWallet textMsg="Connect " />}
+      )) || <ConnectWallet textMsg="Connect wallet" />}
 
       {error && <p className="text-red-400 text-sm">{error}</p>}
 

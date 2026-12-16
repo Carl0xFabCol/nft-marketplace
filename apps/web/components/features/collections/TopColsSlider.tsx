@@ -11,7 +11,7 @@ import { NativeSymbol } from "@/components/ui/NativeSymbol"
 export function TopCollectionsSlider({ collections }: { collections: Collection[] }) {
   const [index, setIndex] = useState(0)
   const [broken, setBroken] = useState("")
-  const count = collections.length + 1
+  const count = Math.max(1, collections.length)
   const position = index % count
   const item = collections[position]
   const art = item?.banner_url || item?.image_url
@@ -24,10 +24,10 @@ export function TopCollectionsSlider({ collections }: { collections: Collection[
         <Image key={art} alt="" src={art} fill unoptimized loading="eager" className="object-cover" onError={() => setBroken(art)} />
       )}
       <div className="spot-copy" aria-live="polite">
-        <span className="eyebrow">{item ? "Featured collection" : "Launchpad"}</span>
-        <h1>{item ? item.name || item.symbol || "Untitled" : <>Launch your<br/>collection</>}
+        <span className="eyebrow">{item ? "Featured collection" : "Marketplace"}</span>
+        <h2>{item ? item.name || item.symbol || "Untitled" : "Discover collections"}
           {item?.is_verified && <BadgeCheck aria-label="Verified" className="inline ml-3 text-(--accent)" />}
-        </h1>
+        </h2>
         {item && (
           <dl>
             {[["Floor price", formatWei(item.floor_price)], ["Total volume", formatEtherText(item.total_volume)], ["Market cap", formatWei(cap)]].map(([label, amount]) => (
@@ -35,8 +35,8 @@ export function TopCollectionsSlider({ collections }: { collections: Collection[
             ))}
           </dl>
         )}
-        <Link className="action" href={item ? "/collection/" + item.contract_address : "/launchpad"}>
-          {item ? "View collection" : "Open launchpad"} <ArrowUpRight size={18} />
+        <Link className="action" href={item ? "/collection/" + item.contract_address : "/collections"}>
+          {item ? "View collection" : "View all collections"} <ArrowUpRight size={18} />
         </Link>
       </div>
       {count > 1 && (

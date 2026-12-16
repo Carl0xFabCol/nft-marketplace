@@ -2,7 +2,35 @@
 
 import { FormEvent, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Search, X } from "lucide-react"
+import { LayoutGrid, List, Search, X } from "lucide-react"
+import type { Collection } from "@/types/user.types"
+import { CollectionTiles } from "./CollectionTiles"
+import CollectionsCol from "./CollectionsCol"
+
+interface DirectoryProps {
+  collections: Collection[]
+  search: string
+  offset: number
+}
+
+export function CollectionDirectory({ collections, search, offset }: DirectoryProps) {
+  const [grid, setGrid] = useState(false)
+  return (
+    <>
+      <header className="directory-head">
+        <h1>Collections</h1>
+        <CollectionsSearch key={search} initialQuery={search} />
+        <div className="period layout-switch" role="group" aria-label="Collection layout">
+          <button aria-pressed={!grid} aria-label="Table view" onClick={() => setGrid(false)}><List size={17} /></button>
+          <button aria-pressed={grid} aria-label="Grid view" onClick={() => setGrid(true)}><LayoutGrid size={17} /></button>
+        </div>
+      </header>
+      {grid && collections.length
+        ? <CollectionTiles collections={collections} />
+        : <CollectionsCol collections={collections} offset={offset} />}
+    </>
+  )
+}
 
 export function CollectionsSearch({ initialQuery = "" }: { initialQuery?: string }) {
   const router = useRouter()
@@ -25,9 +53,10 @@ export function CollectionsSearch({ initialQuery = "" }: { initialQuery?: string
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-50" />
         <input
           type="text"
+          aria-label="Search by name, symbol or address"
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          placeholder="Search by name, symbol or address"
+          placeholder="Name, symbol or address"
           className="w-full rounded-lg border border-(--accent)/30 bg-(--accent)/5 pl-9 pr-9 py-2 text-sm focus:outline-none focus:border-(--accent)"
         />
         {value && (

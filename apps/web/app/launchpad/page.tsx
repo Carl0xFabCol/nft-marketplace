@@ -6,12 +6,14 @@ import { RegisterCollection } from "@/components/RegisterCollection"
 import { LaunchCollection } from "@/components/launchpad/LaunchCollection"
 import { CollectionCard } from "@/components/launchpad/CollectionCard"
 import { CollectionsSkeleton } from "@/components/launchpad/CollectionsSkeleton"
+import { Particles } from "@/components/Particles"
 
 export default function MintPage() {
   return (
     <div className="frame workspace">
       {/* Header */}
       <header className="launch-banner">
+        <Particles />
         <div>
           <h1 className="text-4xl font-bold mb-2">Launchpad</h1>
           <p className="text-white/85 max-w-sm">Mint an NFT or deploy your own collection.</p>
@@ -23,7 +25,7 @@ export default function MintPage() {
       </header>
 
       {/* Grid with Suspense */}
-      <h2 className="text-2xl font-bold mb-5">Collections</h2>
+      <h2 className="mint-heading">Collections</h2>
       <Suspense fallback={<CollectionsSkeleton />}>
         <CollectionsGrid />
       </Suspense>
@@ -44,7 +46,7 @@ async function CollectionsGrid() {
   if (!collections.length) return <p className="empty">No collections available to mint yet.</p>
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+    <div className="mint-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
       {collections.map((col) => (
         <CollectionCard key={col.contract_address} collection={col} />
       ))}

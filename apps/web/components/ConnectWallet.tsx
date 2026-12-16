@@ -1,5 +1,5 @@
 "use client"
-import { useState, useSyncExternalStore } from "react"
+import { createContext, useContext, useState, useSyncExternalStore } from "react"
 import { useDisconnect, useSwitchChain, useBalance, useSignMessage, useConnection } from "wagmi"
 import { LuWallet } from "react-icons/lu"
 import { CHAIN_ID, SUPPORTED_CHAIN_IDS } from "@/lib/chains"
@@ -28,14 +28,17 @@ function SessionBadge({ expiresAt }: { expiresAt: number | null }) {
   )
 }
 
+export const WalletDialogContext = createContext<((open: boolean) => void) | null>(null)
+
 interface ConnectWalletProps {
   textMsg: string
-  setWalletOptionsCard?: (open: boolean) => void
+  onOpen?: () => void
 }
 
 const emptySubscribe = () => () => {}
 
-export default function ConnectWallet({ textMsg, setWalletOptionsCard }: ConnectWalletProps) {
+export default function ConnectWallet({ textMsg, onOpen }: ConnectWalletProps) {
+  const setWalletModal = useContext(WalletDialogContext)
   const router = useRouter()
   const { session, expiresAt } = useAuth()
   const mounted = useSyncExternalStore(
@@ -118,7 +121,8 @@ export default function ConnectWallet({ textMsg, setWalletOptionsCard }: Connect
 
   if (loggedIn && isConnected) {
     return (
-      <div className="flex items-center gap-2 lg:border rounded-[10px] border-(--bg)! relative">
+      <div className="account flex items-center gap-2 lg:border rounded-[10px] border-(--bg)! relative">
+        <div className="hidden min-[1600px]:block"><SessionBadge expiresAt={expiresAt} /></div>
         <span className="px-4 p-2 h-full hidden xl:flex items-center lg:border-r border-(--bg) gap-2">
           <span>{balance?.value !== undefined && formatWei(balance.value, 3)}</span>
           <span className="opacity-75">
@@ -150,7 +154,7 @@ export default function ConnectWallet({ textMsg, setWalletOptionsCard }: Connect
   }
 
   return (
-    <button onClick={() => setWalletOptionsCard?.(true)} className="px-3 py-1 rounded w-full text-center">
+    <button onClick={() => { onOpen?.(); setWalletModal?.(true) }} className="px-3 py-1 rounded w-full text-center">
       <span className="flex w-full items-center gap-2 justify-center">
         {textMsg}
         <LuWallet />
