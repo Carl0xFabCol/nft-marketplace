@@ -8,13 +8,14 @@ import { spawn, type ChildProcess } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
 import path from "node:path"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { createTestClient, defineChain, erc20Abi, http, parseEther, publicActions, walletActions, type Address, type Hex } from "viem"
+import { createTestClient, defineChain, erc20Abi, getAddress, http, parseEther, parseEventLogs, type TransactionReceipt, publicActions, walletActions, type Address, type Hex } from "viem"
 import { privateKeyToAccount } from "viem/accounts"
 import { CHAIN_IDS, getSeaportChainConfig, SEAPORT_1_6_ADDRESS } from "@marketplace/shared"
 import {
   buildCollectionOffer,
   buildListing,
   buildTokenOffer,
+  describeFulfillment,
   fulfillCollectionOfferCall,
   fulfillOrderCall,
   orderHash,
@@ -78,6 +79,11 @@ async function sign(c: OrderComponents, account: typeof seller): Promise<Hex> {
   return account.signTypedData(orderTypedData(c, CHAIN, SEAPORT_1_6_ADDRESS))
 }
 
+/** What the indexer reads from the OrderFulfilled events of a receipt. */
+function fulfillments(receipt: TransactionReceipt) {
+  return parseEventLogs({ abi: seaportAbi, eventName: "OrderFulfilled", logs: receipt.logs }).map((l) => ({ hash: l.args.orderHash, ...describeFulfillment(l.args) }))
+}
+
 const whypeBalance = (who: Address) => client.readContract({ address: WHYPE, abi: erc20Abi, functionName: "balanceOf", args: [who] })
 
 describe.skipIf(!enabled)("Seaport on an Elysium mainnet fork", () => {
@@ -95,7 +101,7 @@ describe.skipIf(!enabled)("Seaport on an Elysium mainnet fork", () => {
 
     const artifact = JSON.parse(readFileSync(ARTIFACT, "utf8")) as { bytecode: { object: Hex } }
     const hash = await client.deployContract({ abi: mockNftAbi, bytecode: artifact.bytecode.object, account: seller, chain: elysiumFork })
-    nft = (await client.waitForTransactionReceipt({ hash })).contractAddress!
+    nft = getAddress((await client.waitForTransactionReceipt({ hash })).contractAddress!)
     for (const id of [1n, 2n, 3n]) await send(seller, { address: nft, abi: mockNftAbi, functionName: "mint", args: [seller.address, id] })
     await send(seller, { address: nft, abi: mockNftAbi, functionName: "setApprovalForAll", args: [SEAPORT_1_6_ADDRESS, true] })
   })
@@ -122,7 +128,8 @@ describe.skipIf(!enabled)("Seaport on an Elysium mainnet fork", () => {
     await validateOrder(c, signature, { chainId: CHAIN, seaport: SEAPORT_1_6_ADDRESS, currency: WHYPE, feeBps: 100, feeRecipient: SAFE, now: c.startTime }, client)
 
     const before = await Promise.all([seller.address, SAFE, royalty.recipient].map((a) => client.getBalance({ address: a })))
-    await send(buyer, fulfillOrderCall(SEAPORT_1_6_ADDRESS, c, signature))
+    const receipt = await send(buyer, fulfillOrderCall(SEAPORT_1_6_ADDRESS, c, signature))
+    expect(fulfillments(receipt)).toEqual([{ hash: orderHash(c), collection: nft, tokenId: 1n, seller: seller.address, buyer: buyer.address, price, units: 1n }])
     const after = await Promise.all([seller.address, SAFE, royalty.recipient].map((a) => client.getBalance({ address: a })))
 
     const feeAmount = (price * 100n) / 10_000n
@@ -141,7 +148,8 @@ describe.skipIf(!enabled)("Seaport on an Elysium mainnet fork", () => {
     const c = buildTokenOffer({ ...(await times()), counter: await counter(buyer.address), fee, bidder: buyer.address, collection: nft, tokenId: 2n, currency: WHYPE, price })
     const signature = await sign(c, buyer)
     const sellerBefore = await whypeBalance(seller.address)
-    await send(seller, fulfillOrderCall(SEAPORT_1_6_ADDRESS, c, signature))
+    const receipt = await send(seller, fulfillOrderCall(SEAPORT_1_6_ADDRESS, c, signature))
+    expect(fulfillments(receipt)).toEqual([{ hash: orderHash(c), collection: nft, tokenId: 2n, seller: seller.address, buyer: buyer.address, price, units: 1n }])
 
     expect((await whypeBalance(seller.address)) - sellerBefore).toBe(price - price / 100n)
     expect(await client.readContract({ address: nft, abi: mockNftAbi, functionName: "ownerOf", args: [2n] })).toBe(buyer.address)
@@ -155,8 +163,12 @@ describe.skipIf(!enabled)("Seaport on an Elysium mainnet fork", () => {
     const signature = await sign(c, buyer)
 
     const sellerBefore = await whypeBalance(seller.address)
-    await send(seller, fulfillCollectionOfferCall(SEAPORT_1_6_ADDRESS, c, signature, 10n))
-    await send(seller, fulfillCollectionOfferCall(SEAPORT_1_6_ADDRESS, c, signature, 11n))
+    const first = await send(seller, fulfillCollectionOfferCall(SEAPORT_1_6_ADDRESS, c, signature, 10n))
+    const second = await send(seller, fulfillCollectionOfferCall(SEAPORT_1_6_ADDRESS, c, signature, 11n))
+    // Each partial fill reports one token at the per-token price.
+    expect([...fulfillments(first), ...fulfillments(second)]).toEqual(
+      [10n, 11n].map((tokenId) => ({ hash: orderHash(c), collection: nft, tokenId, seller: seller.address, buyer: buyer.address, price: perToken, units: 1n })),
+    )
     expect((await whypeBalance(seller.address)) - sellerBefore).toBe(2n * (perToken - perToken / 100n))
     expect(await client.readContract({ address: nft, abi: mockNftAbi, functionName: "ownerOf", args: [11n] })).toBe(buyer.address)
 
