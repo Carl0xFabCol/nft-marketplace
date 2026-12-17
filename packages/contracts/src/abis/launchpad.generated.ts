@@ -4,7 +4,7 @@
 // LaunchPad factory ABI (per-feature bundle).
 // solc: 0.8.24+commit.e11b9ed9
 // sources (keccak256 over LF-normalized compilation sources):
-//   LaunchPad        src/LaunchPad.sol          0xbf494943a6971e18a0029a929452a44adfba93afd5410d1952c930248ff25df6
+//   LaunchPad        src/LaunchPad.sol          0x58c47cad829607294f939888d673e254f3af8259d0a5ae0fe8a519d9684d8bd6
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { Abi } from "viem"

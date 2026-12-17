@@ -1699,7 +1699,7 @@ contract CreateDemoCollectionScriptTest is DeploymentScriptBase {
         demoScript.run();
     }
 
-    /// @dev LaunchPad's constructor default (10 ether) is unaffordable on a testnet.
+    /// @dev LaunchPad's constructor default (1 ether) is unaffordable on a testnet.
     function test_RefusesALaunchFeeAboveTheCap() public {
         _deployAndConfigure();
         _set("DEMO_BASE_URI", BASE_URI);
@@ -1707,7 +1707,7 @@ contract CreateDemoCollectionScriptTest is DeploymentScriptBase {
 
         vm.expectRevert(
             bytes(
-                "LaunchPad.launchFee 10000000000000000000 wei exceeds MAX_LAUNCH_FEE 10000000000000000. "
+                "LaunchPad.launchFee 1000000000000000000 wei exceeds MAX_LAUNCH_FEE 10000000000000000. "
                 "Lower it with LaunchPad.setLaunchFee (LAUNCH_FEE at deploy) or raise MAX_LAUNCH_FEE."
             )
         );

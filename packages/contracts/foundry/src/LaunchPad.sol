@@ -58,7 +58,7 @@ contract LaunchPad is Ownable2Step, ReentrancyGuard, Pausable {
 
     constructor(address _core) Ownable(msg.sender) {
         core = IMarketplaceCoreRegistry(_core);
-        launchFee = 10 ether; // Default launch fee
+        launchFee = 1 ether; // Default launch fee (1 HYPE on Elysium); owner can change it with setLaunchFee
     }
 
     // ═══════════════════════════════════════════════════════════════════════════════
