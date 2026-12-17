@@ -20,8 +20,6 @@
 .kilo
 docs
 packages/contracts/foundry
-packages/database/baseline
 packages/database/tests
-packages/database/tests-realdata
 packages/database/scripts
 scripts/rehearsal/src
