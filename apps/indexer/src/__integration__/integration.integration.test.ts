@@ -36,17 +36,24 @@ import {
   type IndexedContract,
   type UnsetChainIdOutcome,
 } from "@marketplace/contracts/integration-checks"
-import { DEFAULT_ADDRESSES_CHAIN_ID } from "@marketplace/contracts"
-import { DEFAULT_CHAIN_ID, SUPPORTED_CHAIN_IDS } from "@marketplace/shared"
-import { CONTRACTS_TO_INDEX } from "../config/contracts.config"
+import { DEFAULT_ADDRESSES_CHAIN_ID, getContractAddresses } from "@marketplace/contracts"
+import { LaunchPadAbi } from "@marketplace/contracts/abis/generated/launchpad"
+import { seaportAbi } from "@marketplace/seaport"
+import { DEFAULT_CHAIN_ID, SEAPORT_CHAINS, SUPPORTED_CHAIN_IDS } from "@marketplace/shared"
+import { CONTRACTS_TO_INDEX, LAUNCHPAD_ENABLED, SEAPORT_ENABLED } from "../config/contracts.config"
+import { env } from "../config/env"
 import { createBidsEventHandlers } from "../handlers/BidsEventHandler"
 import { createCoreEventHandlers } from "../handlers/CoreEventHandler"
+import { createLaunchpadEventHandlers } from "../handlers/LaunchpadEventHandler"
+import { createSeaportEventHandlers } from "../handlers/SeaportEventHandler"
 import { createTransferHandler } from "../handlers/TransferHandler"
 
 const EVENTS_ABI_BY_CONTRACT: Record<string, Abi> = {
   core: MarketplaceCoreEventsAbi,
   bids: MarketplaceBidsEventsAbi,
   nft: Erc721TransferEventAbi,
+  seaport: seaportAbi as Abi,
+  launchpad: LaunchPadAbi as Abi,
 }
 
 /**
@@ -58,14 +65,26 @@ function indexedContracts(): IndexedContract[] {
   return [...CONTRACTS_TO_INDEX.map((c) => ({ name: c.name, events: c.events })), { name: "nft", events: ["Transfer"] }]
 }
 
-/** The real handler set, exactly as src/index.ts registers it. Repos are never called. */
+/** The real handler set, exactly as src/index.ts registers it per chain. Repos are never called. */
 function registeredHandlers() {
   const stub = {} as never
   return [
-    ...createCoreEventHandlers(stub, stub, stub, stub, stub),
-    ...createBidsEventHandlers(stub, stub, stub, stub, stub, stub),
+    ...(getContractAddresses(env.chainId)
+      ? [...createCoreEventHandlers(stub, stub, stub, stub, stub), ...createBidsEventHandlers(stub, stub, stub, stub, stub, stub)]
+      : []),
+    ...(SEAPORT_ENABLED ? createSeaportEventHandlers(stub) : []),
+    ...(LAUNCHPAD_ENABLED ? createLaunchpadEventHandlers(stub, stub, stub) : []),
     createTransferHandler(stub, stub, stub),
   ].map((h) => ({ contractName: h.contractName, eventName: h.eventName }))
+}
+
+/** What this chain must index: legacy contracts where deployed, Seaport where configured. */
+function expectedContractNames(): string[] {
+  return [
+    ...(getContractAddresses(env.chainId) ? ["core", "bids"] : []),
+    ...(SEAPORT_CHAINS[env.chainId] ? ["seaport"] : []),
+    ...(LAUNCHPAD_ENABLED ? ["launchpad"] : []),
+  ]
 }
 
 /** Load the REAL env loader (not the mock above) with CHAIN_ID unset. */
@@ -94,7 +113,8 @@ afterEach(() => {
 
 describe("validate:integration", () => {
   it("sanity: the indexer config and handlers load", () => {
-    expect(CONTRACTS_TO_INDEX.map((c) => c.name)).toEqual(["core", "bids"])
+    expect(CONTRACTS_TO_INDEX.map((c) => c.name)).toEqual(expectedContractNames())
+    expect(CONTRACTS_TO_INDEX.length).toBeGreaterThan(0)
     expect(registeredHandlers().length).toBeGreaterThan(0)
     // The dynamic nft subscription decodes with viem's erc721Abi; the
     // generated Transfer event must be the same event.

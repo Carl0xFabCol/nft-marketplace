@@ -172,3 +172,9 @@ jobs:
         env:
           ELYSIUM_RPC_URL: https://rpc.elysium.kinetiq.xyz
         run: pnpm --filter @marketplace/seaport test:fork
+
+      # Replays the official canonical Seaport deployment on a blank Anvil
+      # chain (the Elysium testnet path). Skipped elsewhere: needs anvil.
+      - name: Canonical Seaport deployment replay
+        working-directory: .
+        run: pnpm --filter @marketplace/contracts exec vitest run scripts/seaport

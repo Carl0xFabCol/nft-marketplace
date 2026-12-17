@@ -28,6 +28,8 @@ import {console} from "forge-std/console.sol";
 abstract contract DeploymentConfig is Script {
     uint256 internal constant ELYSIUM_CHAIN_ID = 99801;
     uint256 internal constant SEPOLIA_CHAIN_ID = 11155111;
+    /// @dev Elysium mainnet: Seaport chain, LaunchPad only (DeployLaunchPadSeaport).
+    uint256 internal constant ELYSIUM_MAINNET_CHAIN_ID = 99901;
 
     /// @dev Written during simulation. Addresses are predicted, not confirmed.
     string internal constant STAGE_PARTIAL = "partial";
@@ -102,11 +104,14 @@ abstract contract DeploymentConfig is Script {
 
     function _selectedNetwork() internal view returns (NetworkConfig memory) {
         string memory name = _env("NETWORK");
-        if (bytes(name).length == 0) revert("NETWORK is required (elysium|sepolia)");
+        if (bytes(name).length == 0) revert("NETWORK is required (elysium|elysium_mainnet|sepolia)");
 
         bytes32 nameHash = keccak256(bytes(name));
         if (nameHash == keccak256(bytes("elysium"))) {
             return NetworkConfig({name: name, chainId: ELYSIUM_CHAIN_ID});
+        }
+        if (nameHash == keccak256(bytes("elysium_mainnet"))) {
+            return NetworkConfig({name: name, chainId: ELYSIUM_MAINNET_CHAIN_ID});
         }
         if (nameHash == keccak256(bytes("sepolia"))) {
             return NetworkConfig({name: name, chainId: SEPOLIA_CHAIN_ID});

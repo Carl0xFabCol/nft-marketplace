@@ -47,3 +47,14 @@ describe("MetadataFetcher", () => {
     expect(data.imageUrl).toBeNull()
   })
 })
+
+describe("getRoyaltyBps (S5)", () => {
+  it("reads ERC-2981 royaltyInfo(1, 10000) as bps and falls back to 0", async () => {
+    const ok = new MetadataFetcher({ readContract: async () => ["0x00000000000000000000000000000000000000aa", 750n] } as never)
+    expect(await ok.getRoyaltyBps("0x00000000000000000000000000000000000000bb")).toBe(750)
+    const none = new MetadataFetcher({ readContract: async () => { throw new Error("no 2981") } } as never)
+    expect(await none.getRoyaltyBps("0x00000000000000000000000000000000000000bb")).toBe(0)
+    const absurd = new MetadataFetcher({ readContract: async () => ["0x00000000000000000000000000000000000000aa", 20_000n] } as never)
+    expect(await absurd.getRoyaltyBps("0x00000000000000000000000000000000000000bb")).toBe(0)
+  })
+})
