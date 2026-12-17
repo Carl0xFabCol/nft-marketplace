@@ -1,11 +1,9 @@
 # Generated files must be byte-identical across OSes so `--check` modes are stable.
 *.generated.ts text eol=lf
 
-# Expected psql outputs compared byte-for-byte by the Phase 2 runbook.
+# Catalog fingerprint compared byte-for-byte by ci-db-check.sh.
 packages/database/scripts/rehearsal/*.txt text eol=lf
 supabase/migrations/*.sql text eol=lf
-# Rollback/rehearsal SQL: phase3b_down.sql rebuilds CRLF function bodies from LF text.
-packages/database/scripts/rollback/*.sql text eol=lf
 packages/database/scripts/rehearsal/*.sql text eol=lf
 
 # OpenZeppelin and forge-std are vendored (tracked files, not submodules) so the
