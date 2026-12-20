@@ -7,3 +7,4 @@ export * from "./abis/index";
 export * from "./addresses";
 export * from "./demo";
 export * from "./faucet";
+export * from "./launchpad";

@@ -23,7 +23,8 @@
     "generate:abis": "tsx scripts/generate-abis.ts",
     "generate:abis:check": "tsx scripts/generate-abis.ts --check",
     "generate:addresses": "tsx scripts/generate-addresses.ts",
-    "generate:addresses:check": "tsx scripts/generate-addresses.ts --check"
+    "generate:addresses:check": "tsx scripts/generate-addresses.ts --check",
+    "deploy:seaport": "tsx scripts/seaport/deploy-canonical.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",

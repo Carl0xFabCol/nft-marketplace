@@ -2,7 +2,7 @@ import "dotenv/config"
 import { supabase } from "./supabase"
 import { logger } from "./utils/logger"
 import { env } from "./config/env"
-import { CONTRACTS_TO_INDEX, SEAPORT_ENABLED } from "./config/contracts.config"
+import { CONTRACTS_TO_INDEX, LAUNCHPAD_ENABLED, SEAPORT_ENABLED } from "./config/contracts.config"
 import { getContractAddresses } from "@marketplace/contracts"
 
 // Providers
@@ -30,6 +30,7 @@ import { createCoreEventHandlers } from "./handlers/CoreEventHandler"
 import { createBidsEventHandlers } from "./handlers/BidsEventHandler"
 import { createTransferHandler } from "./handlers/TransferHandler"
 import { createSeaportEventHandlers } from "./handlers/SeaportEventHandler"
+import { createLaunchpadEventHandlers } from "./handlers/LaunchpadEventHandler"
 
 // Orchestrator
 import { IndexerOrchestrator } from "./services/IndexerOrchestrator"
@@ -219,7 +220,10 @@ async function main() {
         ...createBidsEventHandlers(activityRepo, bidsRepo, collectionsRepo, listingsRepo, nftRepo, metadataFetcher),
       ]
     : []
-  const seaportHandlers = seaportRepo ? createSeaportEventHandlers(seaportRepo) : []
+  const seaportHandlers = [
+    ...(seaportRepo ? createSeaportEventHandlers(seaportRepo) : []),
+    ...(LAUNCHPAD_ENABLED ? createLaunchpadEventHandlers(activityRepo, collectionsRepo, metadataFetcher) : []),
+  ]
 
   // NFT Transfer handler (for dynamically-registered collection contracts)
   const transferHandler = createTransferHandler(activityRepo, nftRepo, metadataFetcher, seaportRepo)

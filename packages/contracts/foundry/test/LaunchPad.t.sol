@@ -320,3 +320,59 @@ contract AuditNB2Test is TestSetup {
         verifier.verify(address(core), address(bids), address(marketplace), address(unverified));
     }
 }
+
+/// @notice LaunchPad on a Seaport chain (Elysium): no MarketplaceCore registry.
+contract LaunchPadStandaloneTest is Test {
+    LaunchPad internal launchPad;
+    address internal owner = vm.addr(1);
+    address internal creator = vm.addr(9);
+    address internal royaltyReceiver = vm.addr(10);
+
+    event CollectionDeployed(address indexed collection, address indexed creator, string name, string symbol);
+
+    function setUp() public {
+        vm.prank(owner);
+        launchPad = new LaunchPad(address(0));
+        vm.deal(creator, 100 ether);
+    }
+
+    function test_Standalone_HasNoCore() public view {
+        assertEq(address(launchPad.core()), address(0));
+    }
+
+    function test_Standalone_CreatesCollectionWithoutRegistry() public {
+        vm.prank(owner);
+        launchPad.setLaunchFee(1 ether);
+
+        vm.expectEmit(false, true, false, true, address(launchPad));
+        emit CollectionDeployed(address(0), creator, "Elysium Cats", "ECAT");
+        vm.prank(creator);
+        address collection = launchPad.createCollection{value: 1 ether}("Elysium Cats", "ECAT", 500, royaltyReceiver, 100, "ipfs://cats/", 0.1 ether, 0);
+
+        assertTrue(launchPad.isLaunchpadCollection(collection));
+        assertEq(launchPad.accruedFees(), 1 ether);
+        MiColeccion c = MiColeccion(collection);
+        assertEq(c.owner(), creator);
+        (address receiver, uint256 royalty) = c.royaltyInfo(1, 10_000);
+        assertEq(receiver, royaltyReceiver);
+        assertEq(royalty, 500);
+
+        address minter = vm.addr(11);
+        vm.deal(minter, 1 ether);
+        vm.prank(minter);
+        uint256 tokenId = c.mint{value: 0.1 ether}(minter);
+        assertEq(c.ownerOf(tokenId), minter);
+    }
+
+    function test_Standalone_StillChargesLaunchFeeAndPauses() public {
+        vm.prank(creator);
+        vm.expectRevert(LaunchPad.InsufficientLaunchFee.selector);
+        launchPad.createCollection("A", "A", 0, address(0), 0, "", 0, 0);
+
+        vm.prank(owner);
+        launchPad.pause();
+        vm.prank(creator);
+        vm.expectRevert(Pausable.EnforcedPause.selector);
+        launchPad.createCollection{value: 10 ether}("A", "A", 0, address(0), 0, "", 0, 0);
+    }
+}
