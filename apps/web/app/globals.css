@@ -7,7 +7,7 @@
   --text: #f3fcf9;
   --text-secondary: #d7e7e4;
   --muted: #9db5b2;
-  --accent: #96fce4;
+  --accent: #91e6cf;
   --line: #bcffef21;
   --mono: "Cascadia Mono", Consolas, monospace;
   --serif: var(--font-display), Georgia, serif;
@@ -49,7 +49,26 @@ h1,h2,h3 { letter-spacing: -.04em }
 }
 .mast-inner { height: 68px; gap: 24px; font-size: 14px; font-weight: 500 }
 .brand { color: var(--text); gap: 7px; font-size: 23px; font-weight: 650; letter-spacing: -.06em; line-height: 1 }
-.brand svg { color: var(--accent) }
+.brand svg { color: var(--accent); overflow: visible; pointer-events: none }
+.brand .scattering > path { animation: brand-solid 1000ms ease-in-out }
+.brand .scattering g path {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brand-scatter 860ms both;
+}
+@keyframes brand-solid {
+  0%, 100% { opacity: 1 }
+  14%, 83% { opacity: 0 }
+}
+@keyframes brand-scatter {
+  0% { transform: none; animation-timing-function: cubic-bezier(.15,.7,.25,1) }
+  37% {
+    transform: translate(var(--dx),var(--dy)) scale(.56);
+    opacity: .78;
+    animation-timing-function: cubic-bezier(.45,0,.2,1);
+  }
+  94%, 100% { transform: none; opacity: 1 }
+}
 .navigation { flex: 1; gap: 22px; justify-content: space-between; height: 100% }
 .navigation nav { height: 100%; gap: clamp(16px,2vw,36px); margin-left: 1.3vw }
 .navigation nav a { height: 100%; display: grid; align-items: center; color: var(--muted); border-bottom: 2px solid transparent }
@@ -160,5 +179,4 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
 @media (max-width: 365px) { .brand span { display: none } }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
-  .particles { display: none }
 }

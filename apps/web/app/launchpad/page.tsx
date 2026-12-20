@@ -6,14 +6,14 @@ import { RegisterCollection } from "@/components/RegisterCollection"
 import { LaunchCollection } from "@/components/launchpad/LaunchCollection"
 import { CollectionCard } from "@/components/launchpad/CollectionCard"
 import { CollectionsSkeleton } from "@/components/launchpad/CollectionsSkeleton"
-import { Particles } from "@/components/Particles"
+import { LaunchRocket } from "@/components/launchpad/LaunchRocket"
 
 export default function MintPage() {
   return (
     <div className="frame workspace">
       {/* Header */}
       <header className="launch-banner">
-        <Particles />
+        <LaunchRocket />
         <div>
           <h1 className="text-4xl font-bold mb-2">Launchpad</h1>
           <p className="text-white/85 max-w-sm">Mint an NFT or deploy your own collection.</p>

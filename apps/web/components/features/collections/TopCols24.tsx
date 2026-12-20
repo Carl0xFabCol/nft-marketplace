@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react"
 import type { Collection } from "@/types/user.types"
 import type { CollectionWith24hStats } from "@/services/collections.service"
 import { TopCollectionsSlider } from "./TopColsSlider"
+import { CardOrbit } from "@/components/CardOrbit"
 import CollectionsCol from "./CollectionsCol"
 
 interface Props {
@@ -21,6 +22,7 @@ export function TopCols24({ initialCollections, initialCollections24 }: Props) {
       <div className="showcase">
         <TopCollectionsSlider collections={initialCollections?.length ? initialCollections : initialCollections24 ?? []} />
         <Link className="launch-link" href="/launchpad">
+          <CardOrbit />
           <span className="eyebrow">Launchpad</span>
           <h2>Launch your<br /><em>collection</em></h2>
           <span className="action secondary">Get started <ArrowUpRight size={17} /></span>

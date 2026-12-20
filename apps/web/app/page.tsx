@@ -1,7 +1,7 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { ArrowRight, Plus } from "lucide-react"
-import { Brand } from "@/components/Header"
+import { Brand } from "@/components/Brand"
 import { OceanGallery } from "@/components/OceanGallery"
 import { CollectionTiles } from "@/components/features/collections/CollectionTiles"
 import { CollectionService } from "@/services/collections.service"

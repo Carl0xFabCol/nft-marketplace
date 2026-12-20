@@ -34,6 +34,12 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient())
   const [walletOptionsCard, setWalletModal] = useState<boolean>(false)
   const landing = usePathname() === "/"
+  const navigation = (
+    <>
+      <Header landing={landing} />
+      <NetworkStatus />
+    </>
+  )
 
   return (
     <WagmiProvider config={config}>
@@ -41,9 +47,17 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <AuthProvider>
           <TxProvider>
             <WalletDialogContext.Provider value={setWalletModal}>
-              <Header key={landing ? "home" : "app"} landing={landing} />
-              <NetworkStatus />
-              <main className={landing ? "home-scroll" : "app-scroll"}>{children}</main>
+              {landing ? (
+                <div className="home-scroll">
+                  {navigation}
+                  <main>{children}</main>
+                </div>
+              ) : (
+                <>
+                  {navigation}
+                  <main className="app-scroll">{children}</main>
+                </>
+              )}
             </WalletDialogContext.Provider>
             {walletOptionsCard && (
               <Modal

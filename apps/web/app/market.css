@@ -6,8 +6,8 @@
   inset: 0 -3% auto;
   height: 450px;
   pointer-events: none;
-  background: radial-gradient(ellipse at 34% 50%, #69ffce19, transparent 40%),
-    radial-gradient(ellipse at 78% 40%, #aa85ff13, transparent 36%);
+  background: radial-gradient(ellipse at 34% 50%, #69ffce0b, transparent 40%),
+    radial-gradient(ellipse at 78% 40%, #9fdfd80b, transparent 36%);
   animation: aurora 14s ease-in-out infinite alternate;
 }
 @keyframes aurora { to { transform: translate(-5%, -17%) scale(1.15); opacity: .7 } }
@@ -33,13 +33,13 @@
   width: 40px;
   height: 40px;
   overflow: hidden;
-  box-shadow: 0 0 0 1px #91fce6aa,0 0 18px #76ffe95c;
+  box-shadow: 0 0 0 1px #91fce6aa,0 0 12px #76ffe91f;
   animation: rise 6s ease-in-out infinite alternate;
 }
 .floaters img { object-fit: cover }
-.floaters a:nth-child(2) { width: 32px; height: 32px; animation-delay: -5s; box-shadow: 0 0 0 1px #c7b1ffbb,0 0 20px #9076ff85 }
+.floaters a:nth-child(2) { width: 32px; height: 32px; animation-delay: -5s; box-shadow: 0 0 0 1px #91fce677,0 0 12px #76ffe922 }
 .floaters a:last-child:nth-child(3) { width: 28px; height: 28px; animation-delay: -2s }
-.floaters a:is(:hover,:focus-visible) { animation-play-state: paused; box-shadow: 0 0 24px #91ffe7c2 }
+.floaters a:is(:hover,:focus-visible) { animation-play-state: paused; box-shadow: 0 0 15px #91ffe771 }
 @keyframes rise {
   from { transform: translate(-4px,13px) rotate(-8deg) }
   to { transform: translate(4px,-12px) rotate(7deg) }
@@ -59,7 +59,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: start;
-  background: #0a2220 url(/breach.webp) center / cover;
+  background: #091e1c;
   padding: clamp(24px,2.4vw,48px);
   border: 1px solid #b6ffed33;
 }
@@ -84,24 +84,40 @@
 .slide-controls span { background: #00100ec9; padding: 7px 12px; border-radius: 20px; font: 11px var(--mono) }
 .slide-controls button { width: 34px; height: 34px; background: #00100ec9 }
 .launch-link {
-  background-image: linear-gradient(90deg,#041212 0%,#041212a6 37%,transparent 90%),url(/drift.webp);
-  background-position: 58% center;
-  box-shadow: inset 0 0 48px #417da122;
-  transition: border-color .25s, box-shadow .25s;
+  container-type: inline-size;
+  padding-inline: clamp(16px,1.9vw,36px);
+  transition: border-color .25s;
+  background: radial-gradient(ellipse at 74% 50%, #10322e 0%, transparent 58%), #081c1b;
 }
-.launch-link:hover { border-color: #96fce48c; box-shadow: 0 0 32px #96fce415 }
-.launch-link h2 { margin: 18px 0 auto; text-shadow: 0 1px 14px #000 }
+.card-orbit {
+  position: absolute;
+  pointer-events: none;
+  inset: 0 0 auto auto;
+  width: 56%;
+  height: 100%;
+  z-index: -1;
+}
+.launch-link:hover { border-color: #96fce46b }
+.launch-link h2 { margin: 18px 0 auto; font-size: clamp(26px,11.4cqw,65px) }
 .launch-link .action { margin-top: 20px }
 .launch-banner {
   isolation: auto;
   overflow: visible;
-  background-image: linear-gradient(90deg,#021513 0%,#021513bd 32%,transparent 75%),url(/current.webp);
   margin-bottom: 32px;
   min-height: clamp(270px,24vw,420px);
   gap: 26px;
   padding: clamp(24px,4vw,60px);
 }
-.launch-banner .particles { opacity: .5 }
+.launch-rocket {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.launch-banner > div { position: relative; max-width: 46% }
+.launch-banner :is(h1, p) { text-shadow: 0 1px 5px #031312, 0 0 12px #031312 }
 .launch-banner h1 { letter-spacing: -.025em }
 .mint-heading,.collection-view header h1 { font: 400 clamp(32px,3vw,48px)/1.12 var(--serif); letter-spacing: -.025em }
 .mint-heading { margin-bottom: 20px }
@@ -135,7 +151,7 @@
   .market-overview dl div { padding-inline: 2vw }
   .showcase { gap: 12px; grid-template-columns: minmax(0,1.8fr) minmax(0,1fr) }
   .slide-controls span { display: none }
-  .launch-link { background-position: 62% center }
+  .launch-link .action { padding-inline: 12px }
 }
 @media (max-width: 720px) {
   .discover { width: 92% }
@@ -158,12 +174,12 @@
   .spot-copy dd { font-size: 14px }
   .spot-copy dt { font-size: 11px }
   .slide-controls { inset: 12px 12px auto auto }
-  .launch-link { min-height: auto; gap: 8px; padding: 18px; background-size: cover, 82% auto; background-repeat: no-repeat; background-position: right 35% }
-  .launch-link h2 { font-size: 28px; margin: 0 }
-  .launch-link h2 br { display: none }
-  .launch-link h2 em::before { content: " " }
-  .launch-link .action { display: none }
-  .launch-banner { padding: 22px 18px; min-height: 335px; justify-content: end; background-image: linear-gradient(0deg,#041312 0%,#041312cf 44%,transparent 92%),url(/current.webp); background-position: 78% 38% }
+  .launch-link { min-height: clamp(185px,53vw,235px); padding: 18px }
+  .launch-link h2 { font-size: clamp(28px,10.6cqw,42px); margin: 11px 0 auto }
+  .launch-link .action { margin-top: 15px; min-height: 34px; font-size: 12px }
+  .launch-banner { padding: clamp(165px,48vw,246px) 18px 22px; justify-content: end }
+  .launch-banner > div { max-width: 100% }
+  .launch-rocket { height: clamp(160px,47vw,240px) }
   .tile-body { padding: 16px }
   .tiles { gap: 14px }
 }

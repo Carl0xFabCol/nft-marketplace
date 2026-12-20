@@ -1,7 +1,25 @@
-.home-mast, .ocean { background: #011514 }
-.home-mast { border-color: #b4ffed16 }
+.home-scroll {
+  --mast-height: clamp(74px, 5.85vw, 94px);
+  scroll-padding-top: var(--mast-height);
+}
+.home-mast {
+  position: sticky;
+  top: 0;
+  background: linear-gradient(to bottom, rgb(from var(--bg) r g b / 50%), transparent 96%);
+  border-bottom: 0;
+}
+.home-mast::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  backdrop-filter: blur(7px);
+  mask-image: linear-gradient(black 46%, transparent 92%);
+}
 .home-mast .frame,.home-scroll .frame { width: min(89%, 1530px) }
-.home-mast .mast-inner { height: clamp(74px, 5.85vw, 94px) }
+.home-mast .mast-inner { height: var(--mast-height); text-shadow: 0 1px 5px #021110 }
+.home-mast .action { text-shadow: none }
 .home-mast nav { margin-left: 0; gap: clamp(26px,3vw,54px) }
 .home-mast nav a { color: #d3e2e0; font-size: 15px }
 .home-mast nav a:hover,.home-footer a:hover { color: var(--accent) }
@@ -13,28 +31,72 @@
 .home-actions { gap: clamp(16px,2vw,34px); margin-left: auto }
 .network { font-size: 13px; gap: 9px; color: #c9ded8 }
 .home-actions .action { min-height: 42px; padding-inline: 18px; gap: 14px }
-.ocean { isolation: isolate; position: relative; overflow: hidden; border-bottom: 1px solid var(--line) }
-.ocean-art { position: absolute; inset: 0; z-index: -1 }
-.ocean-art img { object-fit: cover; object-position: 45% 50%; opacity: 1; transition: opacity .65s ease }
-.ocean-art img[aria-hidden=true] { opacity: 0 }
-.ocean-art::after {
+.ocean {
+  --floor: 19%;
+  --horizon: 50% calc(100% - var(--floor));
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 32% 64% at var(--horizon), #00bd8c30, transparent),
+    radial-gradient(ellipse 58% 80% at var(--horizon), #00705c29, transparent),
+    linear-gradient(var(--bg), #010c0b 58%, #01100f calc(100% - var(--floor)), #021211);
+}
+.ocean::before, .ocean::after {
   content: "";
   position: absolute;
+  pointer-events: none;
   inset: 0;
-  background: linear-gradient(0deg,#021210 0%,#02121088 7%,transparent 23%),
-              linear-gradient(90deg,#00151380,transparent 58%);
 }
+.ocean::before {
+  inset-inline: -10%;
+  animation: horizon-pulse 6.8s ease-in-out infinite;
+  background:
+    radial-gradient(ellipse 25% 2px at var(--horizon), #adffeb, #20ffca99 37%, transparent),
+    radial-gradient(ellipse 51% 6px at var(--horizon), #00ffbcab, transparent 90%),
+    radial-gradient(ellipse 23% 4% at var(--horizon), #00ffbfa6, transparent),
+    radial-gradient(ellipse 10% 12% at var(--horizon), #04fbbc8f, transparent),
+    radial-gradient(ellipse 33% 18% at var(--horizon), #00dba444, transparent);
+}
+@keyframes horizon-pulse {
+  0%, 100% { opacity: .78; transform: scaleX(.97) }
+  50% { opacity: 1; transform: scaleX(1.05) }
+}
+.ocean::after {
+  top: auto;
+  inset-inline: min(-5%, -50px);
+  height: var(--floor);
+  transform-origin: center bottom;
+  background: url("/horizon-grid.svg") center top / max(100%, 780px) 100% no-repeat;
+  mask-image: radial-gradient(ellipse 66% 120% at 50% 20%, #000 12%, #0006 75%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) and (any-hover: hover) {
+  .ocean::before {
+    translate: calc(var(--pointer-x, 0) * 7.5vw) 0;
+    transition: translate .45s ease-out;
+  }
+  .ocean::after {
+    transform: skewX(calc(var(--pointer-x, 0) * -23deg));
+    transition: transform .58s ease-out;
+  }
+}
+.deck-art {
+  position: absolute;
+  inset: 1% max(1.25%, (100% - 1640px) / 2) auto auto;
+  width: min(56.5%, 920px);
+  height: 88%;
+  background: transparent;
+  z-index: 1;
+  border-radius: 16px;
+}
+.deck-art canvas { width: 100%; height: 100%; display: block }
+.deck-art:enabled:hover { filter: none }
+.ocean-copy, .ocean-bottom { z-index: 2 }
+.ocean-copy { position: relative }
 .ocean-inner { position: relative; min-height: clamp(535px,44.5vw,815px); display: flex; align-items: center; padding-block: 4.5% 8% }
 .ocean-copy { width: fit-content }
-.ocean-copy .eyebrow { margin-bottom: clamp(20px,1.7vw,32px); letter-spacing: .18em }
-.ocean-copy .eyebrow::before {
-  width: 30px;
-  height: 1px;
-  border-radius: 0;
-  box-shadow: none;
-}
 .ocean h1 {
-  font: 400 clamp(78px,7.65vw,138px)/.93 var(--serif);
+  font: 400 clamp(74px,7.15vw,126px)/.93 var(--serif);
   letter-spacing: -.038em;
 }
 .ocean h1 em,.launch-link em { color: var(--accent); font-style: italic }
@@ -54,15 +116,15 @@
 .ocean-bottom a { color: #c0d7d2; font-size: 13px; gap: 10px }
 .ocean-bottom a svg,.ocean-bottom a:hover { color: var(--accent) }
 .art-controls { gap: 17px }
-.art-controls button,.slide-controls button {
+.art-controls > button,.slide-controls button {
   width: 39px; height: 39px; border: 1px solid #c4fff345; color: white; border-radius: 50%; display: grid;
   place-items: center; background: #02141480; backdrop-filter: blur(15px); transition: background .2s, color .2s;
 }
-.art-controls button:hover,.slide-controls button:hover { color: var(--accent); background: #103f38bf; border-color: currentColor }
+.art-controls > button:hover,.slide-controls button:hover { color: var(--accent); background: #103f38bf; border-color: currentColor }
 .art-index { font: 12px var(--mono); gap: 13px; text-shadow: 0 1px 5px #000 }
 .art-index span:first-child { width: 78px; height: 2px; background: #d5fff83d }
 .art-index span:last-child { color: #b7c9c6 }
-.art-index i { display: block; width: 33.333%; height: 100%; background: var(--accent); transition: transform .45s }
+.art-index i { display: block; width: 50%; height: 100%; background: var(--accent); transition: transform .65s }
 .highlights { padding-block: clamp(36px,3.8vw,70px) clamp(55px,6vw,112px) }
 .section-title { justify-content: space-between; gap: 16px; margin-bottom: 24px }
 .section-title h2,.guide h2 { font: 400 clamp(38px,3.6vw,66px)/1.08 var(--serif); letter-spacing: -.03em }
@@ -80,36 +142,35 @@
 .home-footer .brand { margin-right: auto }
 @media (max-width: 1100px) {
   .home-mast .frame,.home-scroll .frame { width: 92% }
-  .ocean-art img { object-position: 40% center }
   .ocean-copy p { max-width: 22em }
 }
 @media (max-width: 960px) {
+  .deck-art { width: 52.5% }
   .network { display: none }
   .home-mast nav { gap: 6px }
-  .ocean-art::after { background: linear-gradient(90deg,#001513aa,transparent 72%),linear-gradient(0deg,#021210,transparent 25%) }
   .ocean h1 { font-size: 8.6vw }
   .ocean-inner { min-height: 510px; padding-bottom: 12% }
   .ocean-buttons .action { padding-inline: 17px }
   .ocean-copy p { max-width: 20em }
 }
 @media (max-width: 720px) {
-  .home-mast .mast-inner { height: 65px }
+  .ocean { --floor: clamp(78px, 22vw, 110px) }
+  .home-scroll { --mast-height: 65px }
   .home-actions .action { min-height: 37px; font-size: 13px; gap: 8px; padding-inline: 13px }
   .home-mast .brand { font-size: 19px }
-  .ocean-inner { min-height: 0; padding-block: 40px min(78vw,420px); align-items: start }
+  .ocean-inner { min-height: 0; padding-block: 40px min(90vw,470px); align-items: start }
   .ocean-copy { margin: auto; text-align: center }
-  .ocean-copy .eyebrow { justify-content: center; font-size: 10px; margin-bottom: 15px }
-  .ocean-copy .eyebrow::after { content: ""; height: 1px; width: 30px; background: var(--accent) }
   .ocean h1 { font-size: clamp(58px,15.5vw,85px) }
   .ocean-copy p { font-size: 15px; margin: 18px auto 21px; max-width: 21em }
   .ocean-buttons { justify-content: center; gap: 9px }
   .ocean-buttons .action { padding-inline: 15px; font-size: 13px; min-height: 44px; gap: 8px }
-  .ocean-art { top: auto; height: min(78vw,440px) }
-  .ocean-art img { object-position: 84% 50% }
-  .ocean-art::after { background: linear-gradient(0deg,#041312 0%,#04131280 15%,transparent 33%,transparent 85%,#011514 100%) }
+  .deck-art { inset: auto 0 54px; width: 100%; height: min(75vw,402px) }
   .ocean-bottom { bottom: 14px; justify-content: center }
   .ocean-bottom a { display: none }
-  .art-controls button { width: 36px; height: 36px }
+  .art-controls { gap: 11px }
+  .art-index { gap: 8px }
+  .art-index span:first-child { width: 38px }
+  .art-controls > button { width: 36px; height: 36px }
   .section-title { margin-bottom: 18px }
   .section-title h2 { font-size: clamp(27px,7.9vw,38px) }
   .section-title a { font-size: 13px; gap: 5px }

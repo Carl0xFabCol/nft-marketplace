@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-600 0 1200 120" preserveAspectRatio="none" fill="none" stroke="#22e7b5">
+  <style>
+    /* Each row is 1.24 times farther from y = -11 than the previous one. */
+    @media (prefers-reduced-motion: no-preference) {
+      #rows {
+        transform-origin: 50% -11px;
+        animation: advance 2.8s cubic-bezier(.333, .298, .667, .63) infinite;
+      }
+    }
+    @keyframes advance { to { transform: scaleY(1.24) } }
+  </style>
+  <g stroke-opacity=".42">
+    <path id="rays" d="M18 0l39 120 M54 0l117 120 M90 0l195 120 M126 0l273 120 M162 0l351 120 M198 0l429 120 M234 0l507 120 M270 0l585 120 M306 0l663 120 M342 0l741 120 M378 0l819 120 M414 0l897 120 M450 0l975 120 M486 0l1053 120 M522 0l1131 120 M558 0l1209 120 M594 0l1287 120"/>
+    <use href="#rays" transform="scale(-1 1)"/>
+  </g>
+  <path id="rows" vector-effect="non-scaling-stroke" stroke-opacity=".23"
+    d="M-600 -1H600 M-600 1.4H600 M-600 4.376H600 M-600 8.066H600 M-600 12.642H600 M-600 18.316H600 M-600 25.352H600 M-600 34.077H600 M-600 44.895H600 M-600 58.31H600 M-600 74.944H600 M-600 95.571H600"/>
+</svg>
