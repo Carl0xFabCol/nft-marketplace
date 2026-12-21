@@ -26,14 +26,6 @@ export function getIpfsPath(url: string): string | null {
   return match?.[1] ?? null
 }
 
-export function getIpfsCid(url: string): string | null {
-  const path = getIpfsPath(url)
-
-  if (!path) return null
-
-  return path.split("/")[0]
-}
-
 function isGatewayHealthy(index: number): boolean {
   const state = gatewayStates.get(index)
 

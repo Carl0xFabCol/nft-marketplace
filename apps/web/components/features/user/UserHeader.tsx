@@ -79,7 +79,6 @@ export default function UserHeader({ userAddress, selectedCollection, collection
 
         <div className="flex gap-4 items-center text-2xl">
           <button onClick={() => onToggleSidebar()} className="  text-(--secondary)! bg-transparent!">
-            {/* <HiOutlineCollection className="" /> */}
             {!showSidebar && <IoFilter />}
             {showSidebar && <IoIosArrowBack />}
           </button>

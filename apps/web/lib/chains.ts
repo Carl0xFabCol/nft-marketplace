@@ -62,9 +62,6 @@ export const EXPLORER_URLS: Record<number, string> = {
 
 const explorerBaseUrl = (chainId: number = CHAIN_ID) => EXPLORER_URLS[chainId] ?? EXPLORER_URLS[CHAIN_ID]
 
-/** Backward-compatible constant (defaults to the current default chain's explorer). */
-export const EXPLORER_URL = EXPLORER_URLS[CHAIN_ID]
-
 export const explorerTxUrl = (hash: string, chainId?: number) => `${explorerBaseUrl(chainId)}/tx/${hash}`
 export const explorerAddressUrl = (address: string, chainId?: number) => `${explorerBaseUrl(chainId)}/address/${address}`
 export const explorerTokenUrl = (address: string, chainId?: number) => `${explorerBaseUrl(chainId)}/token/${address}`
