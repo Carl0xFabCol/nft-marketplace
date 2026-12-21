@@ -71,10 +71,6 @@ export function createRecordingSupabase(responder: Responder = () => ({ data: nu
   }
 }
 
-export function hasOp(query: RecordedQuery, method: string): boolean {
-  return query.ops.some((o) => o.method === method)
-}
-
 /**
  * Responder that models the activity unique key (tx_hash, log_index): an
  * activity upsert returns the inserted row the first time and nothing on a
