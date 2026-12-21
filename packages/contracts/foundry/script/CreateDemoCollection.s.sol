@@ -9,7 +9,7 @@ import {Marketplace} from "../src/Marketplace.sol";
 
 /**
  * @title CreateDemoCollection
- * @notice Creates the public demo collection through LaunchPad (FINAL_PLAN B4).
+ * @notice Creates the public demo collection through LaunchPad.
  *         Anyone can mint it for free, forever, up to MAX_SUPPLY, so a visitor
  *         with testnet ETH can walk mint -> list -> bid -> buy.
  *

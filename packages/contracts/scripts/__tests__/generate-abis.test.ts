@@ -1,4 +1,4 @@
-// Test #5 (INTEGRATION_AUDIT §10): generator determinism and --check.
+// Generator determinism and --check.
 // Uses fixture artifacts in a temp dir; CI additionally runs the real
 // `generate:abis --check` against `forge build` output.
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"

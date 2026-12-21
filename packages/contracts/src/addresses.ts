@@ -28,7 +28,7 @@ export const ELYSIUM_ADDRESSES: ContractAddresses = {
  *
  * Sepolia (11155111) comes from `./addresses.generated`, written by
  * `pnpm --filter @marketplace/contracts generate:addresses` from the VERIFIED
- * record `foundry/deployments/sepolia.json` (FINAL_PLAN C4). Never hand-edit it:
+ * record `foundry/deployments/sepolia.json`. Never hand-edit it:
  * re-run the generator after a redeploy. Elysium stays hand-written (legacy).
  * Any other chain resolves to `undefined` and every consumer fails closed.
  */

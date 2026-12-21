@@ -1615,7 +1615,7 @@ contract CreateHypurrScriptTest is DeploymentScriptBase {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// DEMO COLLECTION (FINAL_PLAN B4)
+// DEMO COLLECTION
 // ═══════════════════════════════════════════════════════════════════════════════
 
 contract CreateDemoCollectionScriptTest is DeploymentScriptBase {

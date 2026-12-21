@@ -1,4 +1,4 @@
-// Test #6 (INTEGRATION_AUDIT §10): reject-partial-record suite.
+// Reject-partial-record suite.
 // One or more negative cases per §3.3 rule. Every rejection must exit
 // non-zero and write nothing. Fixture records + mocked ChainReader only:
 // no live RPC is ever contacted.

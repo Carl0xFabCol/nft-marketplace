@@ -1,12 +1,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// validate:integration: checks (a), (b), (c), (d), (f) of INTEGRATION_AUDIT §8
-// step 6, including test #7 (config coverage, §10).
+// validate:integration: checks (a), (b), (c), (d) and (f), including
+// config coverage.
 //
-// Introduced as KNOWN-FAILING by design (Phase 0); (a), (c) and (f) turned
-// green in Phase 3A. These checks encode defects the audit found and must not
-// be weakened. They run in the
-// continue-on-error CI job `integration-contract-tests` and are excluded from
-// the default `vitest run`. See "Known-failing tests" in docs/PRODUCTION_PLAN.md.
+// These checks encode defects the integration audit found and must not be
+// weakened. They run in the blocking CI job `integration-contract-tests` and
+// are excluded from the default `vitest run`.
 //
 // Run: pnpm validate:integration [--chain-id 99801] [--live]
 //
@@ -139,9 +137,7 @@ describe("validate:integration", () => {
     expect(checkChainId(whenUnset, chainId, SUPPORTED_CHAIN_IDS)).toEqual([])
   })
 
-  // Was a known failure (indexer default 11155111 vs 99801 elsewhere); green since
-  // Phase 3A (ADDR-3): the indexer has no default, shared and contracts agree
-  // (on 11155111 since FINAL_PLAN B1).
+  // ADDR-3: the indexer has no default; shared and contracts agree on 11155111.
   it("(f) DEFAULT_CHAIN_ID is consistent across shared, contracts and indexer", async () => {
     const whenUnset = await loadEnvWithoutChainId()
     expect(

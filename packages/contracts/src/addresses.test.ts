@@ -23,7 +23,7 @@ describe("contracts addresses", () => {
     expect(DEFAULT_ADDRESSES_CHAIN_ID).toBe(11155111)
   })
 
-  // FINAL_PLAN C4: Sepolia resolves only to the generated, verified record.
+  // Sepolia resolves only to the generated, verified record.
   it("Sepolia resolves to the generated, verified deployment (C4)", () => {
     const sepolia = getContractAddresses(11155111)
     expect(sepolia).toBe(GENERATED_CONTRACT_ADDRESSES[11155111])

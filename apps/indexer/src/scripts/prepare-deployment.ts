@@ -3,7 +3,7 @@
  * pnpm --filter @marketplace/indexer prepare-deployment -- --network <elysium|sepolia>
  *      [--deployments-dir <dir>] [--deploy-block <n>] [--force] [--dry-run]
  *
- * INTEGRATION_AUDIT §8 step 8. Seeds indexer_state at deployBlock - 1 and the
+ * Seeds indexer_state at deployBlock - 1 and the
  * per-collection cursors for a VERIFIED deployment record
  * (packages/contracts/foundry/deployments/<network>.json). Uses the indexer's
  * own environment (CHAIN_ID, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY); the

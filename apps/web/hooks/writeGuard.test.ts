@@ -78,7 +78,7 @@ beforeEach(() => {
 })
 
 describe("data chain", () => {
-  // FINAL_PLAN C4: Sepolia resolves to its generated, verified deployment.
+  // Sepolia resolves to its generated, verified deployment.
   it("is Sepolia and resolves its verified deployment (C4)", async () => {
     const actual = await vi.importActual<typeof import("@marketplace/contracts")>("@marketplace/contracts")
     const sepolia = actual.getContractAddresses(SEPOLIA)
@@ -87,7 +87,7 @@ describe("data chain", () => {
     expect(requireChainContracts(DATA_CHAIN_ID)).toBe(sepolia)
   })
 
-  // FINAL_PLAN B1: without a deployment it must fail closed, never borrow addresses.
+  // Without a deployment it must fail closed, never borrow addresses.
   it("fails closed when the data chain has no deployment", () => {
     deployed.sepolia = null
     expect(() => requireChainContracts(DATA_CHAIN_ID)).toThrow(/not deployed on Sepolia/)

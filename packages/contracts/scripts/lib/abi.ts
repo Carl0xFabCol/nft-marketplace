@@ -3,7 +3,7 @@ import path from "node:path"
 import { keccak256, stringToBytes, type Abi, type AbiParameter, type Hex } from "viem"
 
 // ─────────────────────────────────────────────────────────────────────────────
-// ABI generation from Foundry artifacts (INTEGRATION_AUDIT §4.4).
+// ABI generation from Foundry artifacts.
 // Pure-ish helpers shared by scripts/generate-abis.ts and its tests.
 // ─────────────────────────────────────────────────────────────────────────────
 

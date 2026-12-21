@@ -1,4 +1,4 @@
-// Tests #9 and #10 (INTEGRATION_AUDIT §10; IDX-2, IDX-3) plus confirmation lag
+// Cursor safety and reorg halt (IDX-2, IDX-3), plus confirmation lag
 // and retry. Every dependency is an in-memory fake; nothing touches a network.
 import { describe, expect, it, vi } from "vitest"
 

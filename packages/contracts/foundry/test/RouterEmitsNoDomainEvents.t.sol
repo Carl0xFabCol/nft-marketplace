@@ -7,7 +7,7 @@ import {Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 
 /**
  * @title RouterEmitsNoDomainEventsTest
- * @notice Test #4 (INTEGRATION_AUDIT §10): pins the architectural assumption
+ * @notice Pins the architectural assumption
  *         the indexer relies on. The router (Marketplace.sol) is a pure
  *         forwarding facade, so the indexer only subscribes to Core and Bids.
  *         If the router ever started emitting a domain event (Sale, Listing*,

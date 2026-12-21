@@ -1,5 +1,5 @@
 /**
- * Generate src/abis/*.generated.ts from Foundry artifacts (INTEGRATION_AUDIT §4.4).
+ * Generate src/abis/*.generated.ts from Foundry artifacts.
  *
  *   forge build                       (in packages/contracts/foundry)
  *   pnpm --filter @marketplace/contracts generate:abis           # write files

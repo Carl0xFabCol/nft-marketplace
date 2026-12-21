@@ -1,5 +1,5 @@
 // ═══════════════════════════════════════════════════════════════════════════════
-// PREPARE DEPLOYMENT (INTEGRATION_AUDIT §8 step 8, DB-7)
+// PREPARE DEPLOYMENT (DB-7)
 // ═══════════════════════════════════════════════════════════════════════════════
 //
 // Seeds the indexer cursors for a VERIFIED contract deployment so the indexer

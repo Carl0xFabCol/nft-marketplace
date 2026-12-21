@@ -1,6 +1,5 @@
 /**
- * Generate src/addresses.generated.ts from VERIFIED deployment records
- * (INTEGRATION_AUDIT §3.3 / §8 step 4).
+ * Generate src/addresses.generated.ts from VERIFIED deployment records.
  *
  *   pnpm --filter @marketplace/contracts generate:addresses [--network elysium]
  *        [--rpc elysium=https://...] [--deployments-dir <dir>] [--out <file>] [--check]
@@ -9,9 +8,6 @@
  * consumed). Every record must pass rules 1-10 or the command exits 1 and writes
  * nothing. RPC URLs default to [rpc_endpoints] in foundry.toml. Rule 10 needs
  * `forge build` (foundry/out) from the same sources the stack was deployed from.
- *
- * Phase 0: this is NOT run against the legacy stack (it would be rejected),
- * and addresses.ts is not repointed. Activation happens in Phase 6.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs"
 import path from "node:path"

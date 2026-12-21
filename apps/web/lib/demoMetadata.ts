@@ -1,5 +1,5 @@
 // lib/demoMetadata.ts
-// ERC-721 metadata for the public demo collection (FINAL_PLAN B4).
+// ERC-721 metadata for the public demo collection.
 //
 // Served by app/demo-metadata/[id]/route.ts. The collection's on-chain base URI
 // is `https://<web-domain>/demo-metadata/`, so tokenURI(id) = base + id with no

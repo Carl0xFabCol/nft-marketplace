@@ -16,7 +16,7 @@ export const CHAIN_IDS = {
 export type ChainId = (typeof CHAIN_IDS)[keyof typeof CHAIN_IDS]
 
 /**
- * The product chain: the one the web app shows and writes to (FINAL_PLAN B1).
+ * The product chain: the one the web app shows and writes to.
  * Must equal `DEFAULT_ADDRESSES_CHAIN_ID` in @marketplace/contracts
  * (validate:integration check (f)).
  */

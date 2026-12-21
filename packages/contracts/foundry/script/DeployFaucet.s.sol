@@ -20,7 +20,7 @@ import {Faucet} from "../src/Faucet.sol";
  *   FAUCET_INITIAL_FUNDING  wei sent to the faucet right after deployment (default 0)
  *
  * Sepolia: use --skip-simulation so gas limits come from the node's estimate
- * (forge simulates an older gas schedule; see FINAL_PLAN C2).
+ * (forge simulates an older gas schedule than Sepolia runs).
  */
 contract DeployFaucet is DeploymentConfig {
     function run() external returns (Faucet faucet) {

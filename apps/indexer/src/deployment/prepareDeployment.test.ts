@@ -1,4 +1,4 @@
-// prepare-deployment (INTEGRATION_AUDIT §8 step 8, DB-7), offline: the real
+// prepare-deployment (DB-7), offline: the real
 // rules 1-4 checker from @marketplace/contracts and in-memory cursor stores.
 import { describe, expect, it } from "vitest"
 import { checkRecordStatic, type RecordFile } from "@marketplace/contracts/deployment-records"

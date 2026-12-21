@@ -110,7 +110,7 @@ jobs:
       # name stays "Integration contract tests").
       #
       # Sepolia (11155111) is the product chain; its addresses come from the
-      # generated, verified deployment (FINAL_PLAN C4). Elysium (99801) stays as
+      # generated, verified deployment. Elysium (99801) stays as
       # the secondary chain.
       - name: validate:integration (Sepolia 11155111)
         run: pnpm validate:integration --chain-id 11155111
