@@ -1,6 +1,6 @@
 // Local Supabase stack for the rehearsal (scratch workdir outside the repo,
 // project_id sec01-local, only db/auth/rest/kong). Schema = every file in the
-// committed supabase/migrations (the sanitized baseline, then 090000-091600),
+// committed supabase/migrations (the sanitized baseline, then every migration),
 // proven equal to the committed catalog fingerprint before anything else runs. Keys come from
 // `supabase status -o env` in process memory and are never written to disk.
 
