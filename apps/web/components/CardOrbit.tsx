@@ -13,7 +13,7 @@ export function CardOrbit() {
     const link = canvas?.parentElement
     if (!canvas || !ctx || !link) return
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)")
-    const cards = makeFaces({ looseInk: false }).map(({ texture }, index) => ({
+    const cards = makeFaces().map((texture, index) => ({
       texture, index, angle: 0, depth: 0,
     }))
     const outline = new Path2D()

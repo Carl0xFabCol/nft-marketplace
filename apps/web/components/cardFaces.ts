@@ -73,9 +73,8 @@ function printFace(ctx: CanvasRenderingContext2D, index: number) {
   }
 }
 
-// Bake the stationary halftone once. Loose grains keep their original print
-// coordinates so they can lift off the face and return to exactly the same spot.
-export function makeFaces({ looseInk = true } = {}) {
+// Bake each face once as a halftone of small dots.
+export function makeFaces() {
   const mask = document.createElement("canvas")
   mask.width = cardWidth
   mask.height = cardHeight
@@ -92,8 +91,6 @@ export function makeFaces({ looseInk = true } = {}) {
     const dots = texture.getContext("2d")!
     dots.scale(2, 2)
     dots.fillStyle = "#a0ffe0"
-    const grains = []
-    const hoverGrains = []
     for (let row = 0; row < 198; row++) {
       const y = row * 2 + 1
       for (let col = 0; col < 140; col++) {
@@ -104,19 +101,9 @@ export function makeFaces({ looseInk = true } = {}) {
         const edge = x / cardWidth
         const light = .95 - .32 * edge + .12 * Math.cos(y * .021 + x * .014)
         const size = (.38 + 1.74 * Math.sqrt(tone)) * (light + Math.random() * .28)
-        if (looseInk && Math.random() < .014 + .35 * edge ** 7) {
-          grains.push({ x: x - 140, y: y - 198, size, phase: Math.random() * Math.PI * 2,
-            distance: Math.random() ** 2, slope: Math.random() - .5 })
-        } else {
-          dots.fillRect(x - size / 2, y - size / 2, size, size)
-          // Keep the print intact at rest. Only animate this sample near the pointer.
-          if (looseInk && Math.random() < .115) {
-            hoverGrains.push({ x: x - 140, y: y - 198, size, lift: 0,
-              phase: Math.random() * Math.PI * 2, reach: .35 + Math.random() * .85 })
-          }
-        }
+        dots.fillRect(x - size / 2, y - size / 2, size, size)
       }
     }
-    return { texture, grains, hoverGrains }
+    return texture
   })
 }

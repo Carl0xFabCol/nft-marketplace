@@ -7,16 +7,16 @@ import type { Metadata } from "next"
 import localFont from "next/font/local"
 import { APP_NAME } from "@/lib/site"
 
+// Marcellus follows Roman inscription lettering, like the names carved on the
+// plinths. Commissioner is a sans whose FLAR axis gives it similar flared strokes.
 const sans = localFont({
-  src: "../public/fonts/dm/files/dm-sans-latin-wght-normal.woff2",
-  weight: "100 1000",
+  src: "../public/fonts/commissioner/files/commissioner-latin-flar-normal.woff2",
+  weight: "100 900",
   variable: "--font-sans-ui",
 })
 const display = localFont({
-  src: [
-    { path: "../public/fonts/instrument/files/instrument-serif-latin-400-normal.woff2", style: "normal" },
-    { path: "../public/fonts/instrument/files/instrument-serif-latin-400-italic.woff2", style: "italic" },
-  ],
+  src: "../public/fonts/marcellus/files/marcellus-latin-400-normal.woff2",
+  weight: "400",
   variable: "--font-display",
   fallback: ["Georgia", "serif"],
 })

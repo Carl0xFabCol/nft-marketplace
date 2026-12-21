@@ -23,7 +23,7 @@
 .sales-strip img { border-radius: 5px }
 .sales-strip b { color: var(--text); font-weight: 600 }
 .market-overview { padding-block: clamp(20px,2vw,40px); justify-content: space-between; gap: 16px }
-.market-overview h1 { font: 400 clamp(44px,4vw,70px)/1 var(--serif); letter-spacing: -.025em }
+.market-overview h1 { font: 400 clamp(44px,4vw,70px)/1 var(--serif); letter-spacing: -.01em }
 .market-overview p { color: var(--muted); font-size: 14px; margin-top: 6px }
 .market-overview dl { width: 65%; justify-content: space-between }
 .floaters { display: flex; align-items: center; justify-content: space-evenly; flex: 1; height: 74px }
@@ -73,7 +73,7 @@
 }
 .spotlight > img { z-index: -2 }
 .spot-copy { width: min(94%,760px) }
-.spot-copy h2,.launch-link h2 { font: 400 clamp(40px,3.8vw,72px)/1.02 var(--serif); letter-spacing: -.025em; margin: 14px 0 20px; overflow-wrap: anywhere }
+.spot-copy h2,.launch-link h2 { font: 400 clamp(40px,3.8vw,72px)/1.02 var(--serif); letter-spacing: -.01em; margin: 14px 0 20px; overflow-wrap: anywhere }
 .spot-copy dl { gap: 2vw; margin-bottom: 26px }
 .spot-copy dl div + div { border-left: 1px solid #ffffff42; padding-left: 2vw }
 .spot-copy dt,.tile dt { font-size: 12px; color: #c4d2d0 }
@@ -98,7 +98,7 @@
   z-index: -1;
 }
 .launch-link:hover { border-color: #96fce46b }
-.launch-link h2 { margin: 18px 0 auto; font-size: clamp(26px,11.4cqw,65px) }
+.launch-link h2 { margin: 18px 0 auto; font-size: clamp(24px,9.6cqw,56px) }
 .launch-link .action { margin-top: 20px }
 .launch-banner {
   isolation: auto;
@@ -119,7 +119,7 @@
 .launch-banner > div { position: relative; max-width: 46% }
 .launch-banner :is(h1, p) { text-shadow: 0 1px 5px #031312, 0 0 12px #031312 }
 .launch-banner h1 { letter-spacing: -.025em }
-.mint-heading,.collection-view header h1 { font: 400 clamp(32px,3vw,48px)/1.12 var(--serif); letter-spacing: -.025em }
+.mint-heading,.collection-view header h1 { font: 400 clamp(32px,3vw,48px)/1.12 var(--serif); letter-spacing: -.01em }
 .mint-heading { margin-bottom: 20px }
 .mint-form > button { border-radius: 9px; min-height: 40px; font-size: 14px; font-weight: 600 }
 .mint-form > div:has(input) { border-radius: 8px; height: 34px }
@@ -175,7 +175,7 @@
   .spot-copy dt { font-size: 11px }
   .slide-controls { inset: 12px 12px auto auto }
   .launch-link { min-height: clamp(185px,53vw,235px); padding: 18px }
-  .launch-link h2 { font-size: clamp(28px,10.6cqw,42px); margin: 11px 0 auto }
+  .launch-link h2 { font-size: clamp(25px,9cqw,38px); margin: 11px 0 auto }
   .launch-link .action { margin-top: 15px; min-height: 34px; font-size: 12px }
   .launch-banner { padding: clamp(165px,48vw,246px) 18px 22px; justify-content: end }
   .launch-banner > div { max-width: 100% }
@@ -183,3 +183,9 @@
   .tile-body { padding: 16px }
   .tiles { gap: 14px }
 }
+.slide-controls button {
+  width: 39px; height: 39px; border: 1px solid #c4fff345; color: white; border-radius: 50%; display: grid;
+  place-items: center; background: #02141480; backdrop-filter: blur(15px); transition: background .2s, color .2s;
+}
+.slide-controls button:hover { color: var(--accent); background: #103f38bf; border-color: currentColor }
+.launch-link em { color: var(--accent); font-style: normal }
