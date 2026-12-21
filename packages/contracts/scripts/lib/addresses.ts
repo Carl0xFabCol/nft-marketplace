@@ -3,7 +3,7 @@ import { getAddress, isAddress, zeroAddress, type Address, type Hex } from "viem
 import { normalizeEol } from "./abi"
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Address generation from VERIFIED deployment records (INTEGRATION_AUDIT §3.3).
+// Address generation from VERIFIED deployment records.
 //
 // Rule 10 (provenance: deployBlock, verifiedAt, creation-code hashes equal to
 // the local Foundry artifacts) was added in Phase 5 (audit §8.3).
@@ -275,7 +275,7 @@ async function checkLive(d: VerifiedDeployment, fileName: string, reader: ChainR
 /**
  * Rules 1-4 only (no RPC) for ONE record: stage=verified + configured, chainId
  * matches the network, required addresses present, distinct and checksummed.
- * Used by the indexer's prepare-deployment (INTEGRATION_AUDIT §8 step 8),
+ * Used by the indexer's prepare-deployment,
  * which must refuse an unverified record without needing a live RPC.
  */
 export function checkRecordStatic(

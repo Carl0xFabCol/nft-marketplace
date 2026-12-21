@@ -64,15 +64,17 @@ flowchart LR
 |---|---|
 | `packages/contracts/foundry` | Solidity sources, Foundry tests (unit, invariant, integration), deploy/verify scripts |
 | `packages/contracts` | Generated ABIs and addresses, the generators and their CI `--check` modes |
-| `packages/database` | SQL migrations, typed repositories, pgTAP/RLS tests |
+| `packages/database` | Supabase client, type generator, pgTAP/RLS tests (migrations live in `supabase/`) |
+| `packages/seaport` | Seaport 1.6 order building, signing, validation and fulfillment |
 | `packages/shared` | Domain types and constants shared by indexer and web |
+| `packages/config` | Shared tsconfig presets |
 | `apps/indexer` | Event indexer (single chain per process) |
 | `apps/web` | Next.js 16 App Router frontend |
 | `scripts/rehearsal` | End-to-end rehearsal on a throwaway Anvil chain with exact DB-vs-chain reconciliation |
 
 ## Deployments
 
-Sepolia (chain 11155111) is the product chain. Every contract is source-verified on Etherscan. The app reads these addresses from code generated from the verified deployment record ([`deployments/sepolia.json`](deployments/sepolia.json) → `packages/contracts/src/addresses.generated.ts`); nothing is hand-pasted.
+Sepolia (chain 11155111) is the product chain. Every contract is source-verified on Etherscan. The app reads these addresses from code generated from the verified deployment record ([`deployments/sepolia.json`](packages/contracts/foundry/deployments/sepolia.json) → `packages/contracts/src/addresses.generated.ts`); nothing is hand-pasted.
 
 | Contract | Address |
 |---|---|
@@ -110,11 +112,12 @@ cd nft-marketplace
 pnpm install --frozen-lockfile
 ```
 
-**Tests and checks (no secrets, no network).** This is the same set CI runs:
+**Tests and checks (no secrets, no network).** CI runs these, plus a database job and non-blocking Seaport fork tests:
 
 ```bash
 pnpm turbo run typecheck
 pnpm turbo run test
+pnpm validate:integration --chain-id 11155111
 pnpm validate:integration --chain-id 99801
 cd packages/contracts/foundry && forge build && forge test
 pnpm --filter @marketplace/contracts generate:abis:check
@@ -128,13 +131,13 @@ pnpm --filter @marketplace/contracts generate:abis:check
 | `apps/indexer/.env.example` → `apps/indexer/.env` | Indexer (`CHAIN_ID`, RPC URLs, Supabase service key) |
 | `packages/contracts/foundry/.env.example` → `.env` | Foundry deploy scripts (deployer key; testnet only) |
 
-**Database.** The schema is the Supabase CLI project in `supabase/`. `supabase/migrations` holds a sanitized, schema-only baseline (`00000000000000_baseline.sql`) followed by the 17 incremental migrations. Locally, from the repository root (Docker running):
+**Database.** The schema is the Supabase CLI project in `supabase/`. `supabase/migrations` holds a sanitized, schema-only baseline (`00000000000000_baseline.sql`) followed by the incremental migrations. Locally, from the repository root (Docker running):
 
 ```bash
 supabase start      # applies supabase/migrations on the first start
 supabase db reset   # rebuild the local database from scratch at any time
 SEC01_TEST_DB_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres \
-  pnpm --filter @marketplace/database test:rls -- --workdir ../..        # pgTAP: 237 tests
+  pnpm --filter @marketplace/database test:rls -- --workdir ../..        # pgTAP suites
 pnpm --filter @marketplace/database gen:types:local -- --workdir ../.. --check
 ```
 

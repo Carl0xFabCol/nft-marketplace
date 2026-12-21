@@ -1,7 +1,7 @@
 import type { Abi } from "viem"
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Pure checks behind `pnpm validate:integration` (INTEGRATION_AUDIT §8 step 6).
+// Pure checks behind `pnpm validate:integration`.
 // Each returns a list of problems; an empty list means the check passed.
 // Data gathering (importing the indexer config, handlers, env loader) lives in
 // the callers so these stay side-effect free and unit-testable.

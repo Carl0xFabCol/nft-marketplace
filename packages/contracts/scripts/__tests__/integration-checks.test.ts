@@ -1,6 +1,6 @@
-// Unit tests for the pure checks behind validate:integration. These always
-// pass; the checks applied to the real repository live in
-// *.integration.test.ts (known-failing, continue-on-error CI job).
+// Unit tests for the pure checks behind validate:integration. The
+// checks applied to the real repository live in
+// *.integration.test.ts (pnpm validate:integration).
 import { describe, expect, it } from "vitest"
 import type { Abi } from "viem"
 import {

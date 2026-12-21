@@ -17,7 +17,7 @@ import { WalletOptions } from "./WalletOptions"
 import { SUPPORTED_CHAINS } from "@/lib/chains"
 
 const config = createConfig({
-  // Sepolia only (FINAL_PLAN B1). To re-add Elysium, put it in SUPPORTED_CHAINS
+  // Sepolia only. To re-add Elysium, put it in SUPPORTED_CHAINS
   // and give it a transport pinned to ELYSIUM_RPC_URL from "@/lib/chains".
   chains: SUPPORTED_CHAINS,
   connectors: [injected()],

@@ -1,6 +1,7 @@
 import "dotenv/config"
 import { SUPPORTED_CHAIN_IDS } from "@marketplace/shared"
 import { logger } from "../utils/logger"
+import { redactSecrets } from "../utils/redact"
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // ENVIRONMENT CONFIGURATION
@@ -139,7 +140,7 @@ export const env = loadEnv()
 logger.info(
   {
     chainId: env.chainId,
-    fastRpcUrl: env.fastRpcUrl,
+    fastRpcUrl: redactSecrets(env.fastRpcUrl),
     hasArchiveRpc: !!env.archiveRpcUrl,
     hasFallbackRpc: !!env.fallbackRpcUrl,
     batchSize: env.batchSize,

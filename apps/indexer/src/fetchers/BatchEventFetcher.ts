@@ -46,20 +46,6 @@ export class BatchEventFetcher implements IEventFetcher {
   }
 
   /**
-   * Fetch all events from multiple contracts within a block range.
-   * Implements parallel fetching and automatic chunking for large ranges.
-   * @deprecated Use fetchEventsForContracts() for per-contract block ranges.
-   */
-  async fetchEventsInRange(contracts: ContractConfig[], fromBlock: bigint, toBlock: bigint): Promise<ParsedEvent[]> {
-    // Delegate to the new implementation with per-contract fromBlock
-    const requests: ContractFetchRequest[] = contracts.map((c) => ({
-      contract: c,
-      fromBlock,
-    }))
-    return this.fetchEventsForContracts(requests, toBlock)
-  }
-
-  /**
    * Fetch events from multiple contracts, each with its own fromBlock.
    * This allows dynamically-registered collection contracts to start from
    * their deployment block while static contracts (core, bids) use the

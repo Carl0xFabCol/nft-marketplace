@@ -1,8 +1,12 @@
 import pino from "pino"
+import { redactSecrets } from "./redact"
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // STRUCTURED LOGGER
 // ═══════════════════════════════════════════════════════════════════════════════
+
+/** Redacts every serialized line, so no call site can leak an RPC key. */
+export const loggerHooks: pino.LoggerOptions["hooks"] = { streamWrite: redactSecrets }
 
 /**
  * Centralized logger using pino for structured logging.
@@ -11,6 +15,7 @@ import pino from "pino"
  */
 export const logger = pino({
   level: process.env.LOG_LEVEL || "info",
+  hooks: loggerHooks,
   transport:
     process.env.NODE_ENV !== "production"
       ? {

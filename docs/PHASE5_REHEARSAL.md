@@ -66,7 +66,7 @@ The project rule against `forge --broadcast` has one explicit exception, for thi
   - The web suite runs with `envDir` = `apps/web/rehearsal/no-env` (an empty directory).
   - Every child process gets an **allowlisted** environment (`src/proc.ts`), so nothing leaks in from the parent shell.
 - **Local only.** Every URL in env or argv must be `127.0.0.1`/`localhost`/`::1`. `assertRehearsalLaunch` checks this and throws otherwise. `ARCHIVE_RPC_URL`, `FALLBACK_RPC_URL` and `IPFS_GATEWAY` are forced empty. Collections use a loopback base URI served by a local metadata server (`src/metadata.ts`), so the indexer's metadata fetcher never leaves the machine.
-- **Database.** A local Supabase stack, project `sec01-local`, in `<scratch>-supabase` (outside the repo). It is built from the committed `supabase/migrations`, applied in order as `postgres`: the sanitized schema-only baseline (`00000000000000_baseline.sql`), then all 17 migrations (090000–091600). These are the same files `supabase db reset` applies. It must be `FINGERPRINT-SAME` as `catalog_fingerprint.after_phase3b.txt` before anything else runs. The keys come from `supabase status -o env` in process memory and are never written to disk. No dump is written or committed.
+- **Database.** A local Supabase stack, project `sec01-local`, in `<scratch>-supabase` (outside the repo). It is built from the committed `supabase/migrations`, applied in order as `postgres`: the sanitized schema-only baseline (`00000000000000_baseline.sql`), then every incremental migration. These are the same files `supabase db reset` applies. It must be `FINGERPRINT-SAME` as `catalog_fingerprint.after_phase3b.txt` before anything else runs. The keys come from `supabase status -o env` in process memory and are never written to disk. No dump is written or committed.
 - **31337 never enters production config.** No file under `packages/*/src`, `apps/*/src`, `apps/web/lib` or `foundry/script` mentions 31337 or an `anvil` network entry. Instead, `scripts/rehearsal/src/launch.ts <generate-addresses|prepare-deployment|indexer>`:
   1. refuses unless `REHEARSAL=1`, `CHAIN_ID=31337`, all URLs are loopback and `REHEARSAL_ADDRESSES_FILE` is set;
   2. **in process memory only**, pushes 31337 to `SUPPORTED_CHAIN_IDS`, sets `NETWORK_CHAIN_IDS.anvil`, `VIEM_CHAINS_BY_ID[31337]` and `CONTRACT_ADDRESSES[31337]`. That last one is imported from the **generator's own output file** in scratch, so the indexer consumes exactly what the generator wrote;
@@ -212,12 +212,12 @@ No contract-source, DB or web defect was found. Every unexpected revert seen was
 
 - **Phase 6 requirements (from this rehearsal):**
   - **F-1:** register collections with `--gas-estimate-multiplier 200` (or a wallet that uses `eth_estimateGas`).
-  - **`.sol` line endings vs rule 10.** `.sol` files are not LF-pinned (`core.autocrlf=true`). The CBOR metadata in the bytecode therefore differs between a Windows and a Linux checkout, and rule 10 will reject a record deployed from one OS when `generate-addresses` runs on the other. Deploy and generate from the same checkout, or pin `*.sol text eol=lf` in `.gitattributes` first. That change is not made here (it alters artifact hashes; needs approval).
+  - **`.sol` line endings vs rule 10.** Resolved: `.gitattributes` pins `*.sol text eol=lf`, so the bytecode metadata is the same on every OS.
   - **Elysium `block.number` / `deployBlock`.** On Anvil, `deployBlock` = simulated head + 1 = the first deployment tx block, proven against `eth_getCode` history. On Arbitrum Orbit, Solidity `block.number` (used by forge's simulation) is not the L2 block number. On Elysium, check `deployBlock` against the first deployment tx receipt and `eth_getCode(core, deployBlock − 1) == 0x` before `prepare-deployment`.
 - **Not verified here:**
-  - a public testnet with real wallets (plan item ➕);
+  - a public testnet with real wallets;
   - the deployment record has no commit SHA (needs `ffi`);
   - `CreateHypurr` was not run (its `ipfs://` base URI would reach public gateways);
   - automatic reorg rollback does not exist (detection, halt and operator rewind were rehearsed).
 - **Phase 7 seed:** `reconcile-cli.ts` (read-only; refuses remote URLs without `--allow-remote`).
-- **CI proposal (not added).** A `rehearsal` job on `ubuntu-latest`: Foundry 1.5.1 + Docker (`supabase start`) + `pnpm --filter @marketplace/rehearsal anvil-e2e -- --scratch $RUNNER_TEMP/rehearsal`, ~8–10 min, no secrets. The former blocker (a gitignored baseline) is gone: since Phase B2 the sanitized baseline is committed in `supabase/migrations`, so the job needs no local files. Planned in FINAL_PLAN F3.
+- **CI proposal (not added).** A `rehearsal` job on `ubuntu-latest`: Foundry 1.5.1 + Docker (`supabase start`) + `pnpm --filter @marketplace/rehearsal anvil-e2e -- --scratch $RUNNER_TEMP/rehearsal`, ~8–10 min, no secrets. It needs no local files: the sanitized baseline is committed in `supabase/migrations`.

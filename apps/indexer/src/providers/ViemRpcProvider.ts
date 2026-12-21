@@ -2,6 +2,7 @@ import { createPublicClient, http, type Chain, type PublicClient } from "viem"
 import type { IRpcProvider } from "./IRpcProvider"
 import type { GetContractEventsParams, RawContractEvent, ReadContractParams, RpcProviderType } from "../types/indexer.types"
 import { logger } from "../utils/logger"
+import { redactSecrets } from "../utils/redact"
 import { getViemChain } from "./chains"
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -35,7 +36,7 @@ export class ViemRpcProvider implements IRpcProvider {
       }),
     })
 
-    logger.debug({ name: this.name, url: config.url, type: this.type }, "🔌 RPC Provider initialized")
+    logger.debug({ name: this.name, url: redactSecrets(config.url), type: this.type }, "🔌 RPC Provider initialized")
   }
 
   async getBlockNumber(): Promise<bigint> {

@@ -7,10 +7,6 @@ settings:
 importers:
 
   .:
-    dependencies:
-      ws:
-        specifier: ^8.21.0
-        version: 8.22.0(bufferutil@4.1.0)(utf-8-validate@6.0.6)
     devDependencies:
       turbo:
         specifier: ^2.0.0
@@ -137,9 +133,6 @@ importers:
       react-dom:
         specifier: ^19.2.3
         version: 19.3.0(react@19.3.0)
-      supabase:
-        specifier: ^2.72.8
-        version: 2.119.0
       tailwindcss:
         specifier: ^4
         version: 4.3.3
@@ -169,9 +162,6 @@ importers:
 
   packages/database:
     dependencies:
-      '@marketplace/shared':
-        specifier: workspace:*
-        version: link:../shared
       '@supabase/supabase-js':
         specifier: '>=2'
         version: 2.117.2

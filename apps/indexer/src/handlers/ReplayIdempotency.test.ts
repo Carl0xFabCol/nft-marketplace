@@ -1,4 +1,4 @@
-// Test #11 (INTEGRATION_AUDIT §10): process the same block range twice and
+// Replay idempotency: process the same block range twice and
 // assert identical row counts, collections.total_volume and total_sales.
 //
 // Proven here at handler level (real registry, handlers and repositories over

@@ -1,4 +1,4 @@
-// Test #12 (INTEGRATION_AUDIT §10, IDX-4): wei survives handler -> repository
+// IDX-4: wei survives handler -> repository
 // -> PostgREST payload unchanged. 1234567890123456789 > 2^53, so any Number()
 // on the path would round it to 1234567890123456800.
 import { describe, expect, it, vi } from "vitest"

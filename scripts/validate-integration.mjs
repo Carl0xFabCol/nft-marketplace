@@ -1,15 +1,14 @@
 #!/usr/bin/env node
 // pnpm validate:integration [--chain-id <id>] [--live]
 //
-// Runs the integration checks of INTEGRATION_AUDIT §8 step 6:
+// Runs the integration checks:
 //   apps/indexer      (a) events exist in generated ABI, (b) handler/config 1:1,
 //                     (c) CHAIN_ID required + supported, (f) default chain ids agree,
 //                     (d) RPC eth_chainId == CHAIN_ID  [--live only; off in CI]
-//   packages/contracts  test #8 frontend call-shape against the generated ABI
+//   packages/contracts  frontend call-shape against the generated ABI
 //
 // Never reads .env files. --live needs CHAIN_ID and FAST_RPC_URL exported in
-// the shell. Some checks are KNOWN-FAILING in Phase 0; see
-// docs/PRODUCTION_PLAN.md ("Known-failing tests").
+// the shell.
 import { spawnSync } from "node:child_process"
 
 const args = process.argv.slice(2)
@@ -34,7 +33,7 @@ if (!env.VALIDATE_LIVE) delete env.VALIDATE_LIVE
 
 const suites = [
   { name: "indexer config/handlers/chain id", filter: "@marketplace/indexer" },
-  { name: "frontend call-shape (test #8)", filter: "@marketplace/contracts" },
+  { name: "frontend call-shape", filter: "@marketplace/contracts" },
 ]
 
 let failed = 0

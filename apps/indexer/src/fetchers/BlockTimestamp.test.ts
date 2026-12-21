@@ -1,4 +1,4 @@
-// Test #13 (INTEGRATION_AUDIT §10, IDX-9): a log without blockTimestamp must
+// IDX-9: a log without blockTimestamp must
 // never be indexed with timestamp 0 (1970-01-01). The fetcher falls back to the
 // block's timestamp from the RPC (cached per block) and fails loudly if that
 // is unavailable too.

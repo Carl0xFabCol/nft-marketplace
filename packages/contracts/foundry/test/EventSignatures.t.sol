@@ -12,7 +12,7 @@ import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 
 /**
  * @title EventSignaturesTest
- * @notice Test #3 (INTEGRATION_AUDIT §10): pins topic0 of every event the
+ * @notice Pins topic0 of every event the
  *         off-chain stack can consume against committed constants.
  * @dev The indexer subscribes by topic0. Renaming an event, or changing its
  *      parameter types, silently turns a listener into dead code. Here it is

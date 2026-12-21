@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// Test #8 (INTEGRATION_AUDIT §10): frontend call-shape.
+// Frontend call-shape.
 //
 // For every contract call in apps/web, encode the call with the GENERATED ABI
 // (src/abis/*.generated.ts, built from the current Solidity) using exactly the

@@ -1,4 +1,4 @@
-import type { ContractConfig, ContractFetchRequest, ParsedEvent } from "../types/indexer.types"
+import type { ContractFetchRequest, ParsedEvent } from "../types/indexer.types"
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // EVENT FETCHER INTERFACE
@@ -9,15 +9,6 @@ import type { ContractConfig, ContractFetchRequest, ParsedEvent } from "../types
  * Implements batching, parallelization, and block range chunking.
  */
 export interface IEventFetcher {
-  /**
-   * Fetch all events from multiple contracts within a block range.
-   * @param contracts - Array of contract configurations to index
-   * @param fromBlock - Starting block (inclusive)
-   * @param toBlock - Ending block (inclusive)
-   * @returns Array of parsed events, sorted by block number and log index
-   */
-  fetchEventsInRange(contracts: ContractConfig[], fromBlock: bigint, toBlock: bigint): Promise<ParsedEvent[]>
-
   /**
    * Fetch events from multiple contracts, each with its own fromBlock.
    * Allows dynamically-registered collection contracts to start from

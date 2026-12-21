@@ -1,9 +1,9 @@
 // lib/chains.ts
 // Single source for the chains the app supports and their explorer base URLs.
-// The app is Sepolia-only (FINAL_PLAN B1). Elysium stays defined below, but out
+// The app is Sepolia-only. Elysium stays defined below, but out
 // of SUPPORTED_CHAINS, as the documented multi-chain path: re-adding it means
 // adding it to SUPPORTED_CHAINS, a transport in app/providers.tsx, and its
-// addresses in @marketplace/contracts (see FINAL_PLAN Phase G).
+// addresses in @marketplace/contracts.
 import { defineChain } from "viem"
 import { sepolia } from "wagmi/chains"
 
@@ -61,9 +61,6 @@ export const EXPLORER_URLS: Record<number, string> = {
 }
 
 const explorerBaseUrl = (chainId: number = CHAIN_ID) => EXPLORER_URLS[chainId] ?? EXPLORER_URLS[CHAIN_ID]
-
-/** Backward-compatible constant (defaults to the current default chain's explorer). */
-export const EXPLORER_URL = EXPLORER_URLS[CHAIN_ID]
 
 export const explorerTxUrl = (hash: string, chainId?: number) => `${explorerBaseUrl(chainId)}/tx/${hash}`
 export const explorerAddressUrl = (address: string, chainId?: number) => `${explorerBaseUrl(chainId)}/address/${address}`
