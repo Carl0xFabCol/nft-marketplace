@@ -22,7 +22,7 @@ So the first deliverable was an integration audit that read the code from every 
 | 3 | Indexer correctness (cursor, idempotency, exact wei, reorg detection) |
 | 4 | Frontend on generated ABIs and addresses, exact quotes |
 | 5 | End-to-end rehearsal on a throwaway Anvil chain |
-| 6–7 | Deployment, operations, reconciliation (not done; testnet only) |
+| 6–7 | Deployment (done on Sepolia), operations, scheduled reconciliation (open) |
 
 Rules that held throughout:
 - one phase at a time;
@@ -40,7 +40,7 @@ Hand-pasted ABIs and address constants were the largest source of drift.
 - **Addresses.** `generate-addresses.ts` accepts only a deployment record that `VerifyDeployment` has promoted to `verified` by reading real on-chain state. It enforces ten rejection rules, including "the deployed creation-code hash equals the repository's build". There is a negative test suite against a mocked RPC.
 - **Integration checks.** `pnpm validate:integration` checks contract events against the indexer config and handlers, `CHAIN_ID` handling, and frontend call shapes against the ABI (a guard ensures every `functionName:` in the web app is covered). It is a blocking CI job.
 
-**Lesson:** line endings are part of your bytecode. Solidity metadata hashes the source, so a CRLF checkout produces a different creation-code hash than an LF one. Generate and verify from the same checkout, or pin `*.sol` to LF.
+**Lesson:** line endings are part of your bytecode. Solidity metadata hashes the source, so a CRLF checkout produces a different creation-code hash than an LF one. This repository pins `*.sol` to LF in `.gitattributes`.
 
 ## 3. Chain-scoped identity everywhere
 
@@ -101,6 +101,6 @@ Isolation is enforced in code, not by convention:
 ## 7. What is deliberately not done
 
 - No third-party audit of the contracts.
-- No mainnet deployment. Phases 6–7 (deployment runbook execution, monitoring, scheduled reconciliation) are not done.
+- No mainnet deployment. The contracts are live and verified on Sepolia only, and the DB-vs-chain reconciliation is not scheduled yet.
 - No automatic reorg rollback (detection and halt only).
-- The rehearsal needs a local schema baseline that is not committed, so it is not yet a CI job.
+- The rehearsal is not a CI job yet. Its schema now builds from the committed `supabase/migrations`.
