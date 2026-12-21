@@ -1,6 +1,7 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { Brand } from "@/components/Brand"
+import { Facade } from "@/components/Facade"
 import { PatronsHero } from "@/components/PatronsHero"
 import { CollectionTiles } from "@/components/features/collections/CollectionTiles"
 import { CollectionService } from "@/services/collections.service"
@@ -32,7 +33,7 @@ async function Highlights() {
   const supabase = await getServerSupabase()
   const top = await CollectionService.getTopCollectionsByVolume(supabase, DATA_CHAIN_ID, 4).catch(() => null)
   if (!top?.length) return (
-    <p className="empty">
+    <p className="frame empty">
       {top ? "No collections have traded yet." : "Collection highlights are unavailable."}{" "}
       <Link href="/launchpad">Open the launchpad</Link>
     </p>
@@ -43,28 +44,32 @@ async function Highlights() {
 export default function Home() {
   return (
     <>
-      <PatronsHero />
-      <section id="guide" className="frame guide">
-        <h2>How it works</h2>
-        <ul className="steps">
-          {steps.map(({ title, text, href, action }) => (
-            <li key={title}>
-              <h3>{title}</h3>
-              <p>{text}</p>
-              <Link href={href}>{action}</Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <section id="featured" className="frame highlights">
-        <div className="section-title">
-          <h2>Featured collections</h2>
-          <Link href="/collections">View all collections</Link>
-        </div>
-        <Suspense fallback={<div className="card h-48 motion-safe:animate-pulse" aria-label="Loading collections" />}>
-          <Highlights />
-        </Suspense>
-      </section>
+      <Facade>
+        <PatronsHero />
+        <section id="guide" className="guide">
+          <h2>How it works</h2>
+          <ul className="steps">
+            {steps.map(({ title, text, href, action }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+                <Link href={href}>{action}</Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section id="featured" className="highlights">
+          <div className="section-title">
+            <div className="frame">
+              <h2>Featured collections</h2>
+              <Link href="/collections">View all collections</Link>
+            </div>
+          </div>
+          <Suspense fallback={<div className="tiles" role="status" aria-label="Loading collections" />}>
+            <Highlights />
+          </Suspense>
+        </section>
+      </Facade>
       <footer className="frame home-footer">
         <Brand />
         <nav aria-label="Footer">
