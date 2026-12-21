@@ -262,7 +262,7 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
 
   return (
     <div className="grow flex flex-col min-h-0">
-      <div className="flex gap-4 items-center flex-wrap">
+      <div className="flex gap-4 items-center flex-wrap mb-4">
         {isOwner && (
           <div className="py-2 flex gap-2 flex-wrap">
             <button

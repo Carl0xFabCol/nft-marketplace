@@ -189,8 +189,6 @@ export function MintForm({ contractAddress, name }: props) {
           disabled={status === "loading" || !!error || mintEnded || soldOut}
           className="px-2 py-1 
    font-semibold
-  hover:scale-105 transition
-  shadow-lg shadow-[#6366f1]/30
   w-full rounded  "
         >
           {getBtnMsg()}

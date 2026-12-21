@@ -89,15 +89,6 @@
 .highlights { padding-bottom: clamp(64px,8vw,136px) }
 .section-title { justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: clamp(24px,2.6vw,44px) }
 .section-title a { font-weight: 600; font-size: 15px; white-space: nowrap }
-/* Collections stand in niches of their own: an arch over a stone ledge. */
-.highlights .tiles { grid-template-columns: repeat(auto-fill,minmax(min(100%,250px),1fr)); gap: clamp(24px,3vw,56px) }
-.highlights .tile { background: none; border: 0; border-radius: 0; overflow: visible }
-.highlights .tile-art { height: auto; aspect-ratio: 5 / 6; border-radius: 999px 999px 0 0 }
-.highlights .tile-art > span { display: none }
-.highlights .tile-body { padding: 18px 0 0; border-top: 6px solid #5d7d6e; flex-direction: column; align-items: stretch }
-.highlights .tile h3 { font: 400 22px/1.2 var(--serif); letter-spacing: 0 }
-.highlights .tile:hover h3 { color: var(--accent) }
-.highlights .tile dl { justify-content: space-between }
 
 .home-footer { padding-block: 36px; justify-content: space-between; gap: 24px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px }
 .home-footer nav { gap: 30px }

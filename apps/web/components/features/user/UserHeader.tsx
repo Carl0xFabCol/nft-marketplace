@@ -36,8 +36,8 @@ export default function UserHeader({ userAddress, selectedCollection, collection
     <div>
       <div className="w-full flex  flex-col  gap-4">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="h-14 w-14 sm:h-20 sm:w-20 shrink-0 overflow-hidden rounded-full border border-(--text)/20 bg-(--bg)">
+          <div className="flex min-w-0 items-center gap-5">
+            <div className="niche h-20 w-16 sm:h-29 sm:w-24 shrink-0 overflow-hidden bg-(--bg-secondary)">
               {profile?.avatar_url ? (
                 <IpfsImage src={profile.avatar_url} alt={profile.username ?? "Profile picture"} className="h-full w-full object-cover" />
               ) : (
@@ -48,7 +48,7 @@ export default function UserHeader({ userAddress, selectedCollection, collection
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="max-w-full truncate text-xl font-bold">{profile?.username || `${String(userAddress)?.slice(0, 7)}...${String(userAddress)?.slice(-7)}`}</h2>
+                <h1 className={`max-w-full truncate ${profile?.username ? "text-2xl sm:text-4xl" : "address text-xl sm:text-3xl"}`}>{profile?.username || `${String(userAddress)?.slice(0, 7)}...${String(userAddress)?.slice(-7)}`}</h1>
                 <button aria-label="Copy wallet address" onClick={() => copyToClipboard(userAddress)} className="bg-transparent! text-(--text)! hover:opacity-75!">
                   <FiCopy className="text-sm" />
                 </button>

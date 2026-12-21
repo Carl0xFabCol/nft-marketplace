@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import Image from "next/image"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { CollectionService } from "@/services/collections.service"
 import { getServerSupabase } from "@/lib/supabase/server"
@@ -6,19 +7,18 @@ import { RegisterCollection } from "@/components/RegisterCollection"
 import { LaunchCollection } from "@/components/launchpad/LaunchCollection"
 import { CollectionCard } from "@/components/launchpad/CollectionCard"
 import { CollectionsSkeleton } from "@/components/launchpad/CollectionsSkeleton"
-import { LaunchRocket } from "@/components/launchpad/LaunchRocket"
 
 export default function MintPage() {
   return (
     <div className="frame workspace">
       {/* Header */}
       <header className="launch-banner">
-        <LaunchRocket />
-        <div>
-          <h1 className="text-4xl font-bold mb-2">Launchpad</h1>
-          <p className="text-white/85 max-w-sm">Mint an NFT or deploy your own collection.</p>
+        <div className="launch-art"><Image src="/patrons.webp" alt="" fill preload unoptimized /></div>
+        <div className="relative">
+          <h1 className="mb-2">Launchpad</h1>
+          <p className="max-w-sm">Mint an NFT or deploy your own collection.</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3 self-start">
+        <div className="relative flex flex-wrap items-center gap-3 self-start">
           <LaunchCollection />
           <RegisterCollection />
         </div>

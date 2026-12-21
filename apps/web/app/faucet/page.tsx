@@ -14,9 +14,8 @@ export default function FaucetPage() {
   return (
     <div className="frame workspace faucet">
       <header className="mb-8">
-        <span className="eyebrow">{chainLabel(DATA_CHAIN_ID)} testnet</span>
-        <h1 className="text-4xl font-bold mb-2">Faucet</h1>
-        <p className="text-(--muted) max-w-xl">Claim test funds to mint, list, bid and buy on {chainLabel(DATA_CHAIN_ID)}.</p>
+        <h1 className="mb-2">Faucet</h1>
+        <p className="text-(--muted) max-w-xl">Claim test funds to mint, list, bid and buy on the {chainLabel(DATA_CHAIN_ID)} testnet.</p>
       </header>
 
       {state.status === "live" ? (

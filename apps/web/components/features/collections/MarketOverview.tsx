@@ -1,6 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
-import { Activity, Layers, ShoppingBag, Tag, Images } from "lucide-react"
+import { Activity } from "lucide-react"
 import { ZERO_ADDRESS } from "@marketplace/shared"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
@@ -19,10 +19,10 @@ export async function MarketOverview({ collections }: { collections: Collection[
       .eq("chain_id", DATA_CHAIN_ID).eq("event", "SALE").order("created_at", { ascending: false }).limit(10),
   ])
   const metrics = [
-    { label: "Collections", value: total.count, Icon: Layers },
-    { label: "NFTs", value: supply.count, Icon: Images },
-    { label: "Listings", value: listings.count, Icon: Tag },
-    { label: "Sales", value: sales.count, Icon: ShoppingBag },
+    { label: "Collections", value: total.count },
+    { label: "NFTs", value: supply.count },
+    { label: "Listings", value: listings.count },
+    { label: "Sales", value: sales.count },
   ]
   return (
     <>
@@ -49,17 +49,10 @@ export async function MarketOverview({ collections }: { collections: Collection[
           <h1>Explore</h1>
           <p>NFTs on the {chainLabel(DATA_CHAIN_ID)} testnet</p>
         </div>
-        <div className="floaters">
-          {collections.filter(c => c.image_url).slice(0, 3).map(c => (
-            <Link key={c.contract_address} href={"/collection/" + c.contract_address} title={c.name || c.symbol || c.contract_address}>
-              <Image src={c.image_url!} alt={c.name || c.symbol || "View collection"} fill unoptimized />
-            </Link>
-          ))}
-        </div>
         <dl>
-          {metrics.map(({ label, value, Icon }) => (
+          {metrics.map(({ label, value }) => (
             <div key={label}>
-              <dt><Icon size={15} />{label}</dt>
+              <dt>{label}</dt>
               <dd>{value?.toLocaleString("en-US") ?? "—"}</dd>
             </div>
           ))}

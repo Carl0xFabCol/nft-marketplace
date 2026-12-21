@@ -28,11 +28,9 @@ export interface ModalProps {
   backdropClassName?: string
   /** Extra classes appended to the header row. */
   headerClassName?: string
-  /** Replaces the default title classes (`font-bold text-2xl`) when provided. */
-  titleClassName?: string
 }
 
-export function Modal({ id, onClose, title, icon, children, panelClassName, backdropClassName, headerClassName, titleClassName }: ModalProps) {
+export function Modal({ id, onClose, title, icon, children, panelClassName, backdropClassName, headerClassName }: ModalProps) {
   const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const trigger = document.activeElement
@@ -90,7 +88,7 @@ export function Modal({ id, onClose, title, icon, children, panelClassName, back
           <div className={`flex justify-between items-center p-4 ${headerClassName ?? ""}`}>
             <div className="flex items-center gap-3">
               {icon}
-              <span className={titleClassName ?? "font-bold text-2xl"}>{title}</span>
+              <span className="dialog-title text-2xl">{title}</span>
             </div>
             <button aria-label="Close dialog" onClick={onClose} className="bg-transparent! text-(--text)! hover:opacity-75">
               <FaTimes className="opacity-75" />

@@ -64,7 +64,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 id="woc"
                 onClose={() => setWalletModal(false)}
                 title="Connect wallet"
-                titleClassName="text-xl font-bold"
                 headerClassName="!pb-2"
                 backdropClassName="absolute w-full bg-[#0000006b] bottom-0 left-0 h-full flex items-center justify-center z-200"
                 panelClassName="w-[400px] gap-2"

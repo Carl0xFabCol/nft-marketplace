@@ -32,10 +32,10 @@ export default function ColInfo({ col, colAddress, chainId }: { col: ColRow | nu
 
   return (
     <header className="flex flex-wrap gap-6 items-center justify-between mb-6">
-      <div className="flex gap-4 items-center min-w-0">
-        {col?.image_url && <Image width={76} height={76} unoptimized src={col.image_url} alt="" className="rounded-2xl size-16 sm:size-20 object-cover" />}
+      <div className="flex gap-5 items-center min-w-0">
+        {col?.image_url && <Image width={96} height={116} unoptimized src={col.image_url} alt="" className="niche shrink-0 w-18 h-22 sm:w-24 sm:h-29 object-cover" />}
         <div className="min-w-0">
-          <h1 className="font-bold text-3xl sm:text-4xl truncate">{col?.name || "Collection"}</h1>
+          <h1 className="truncate">{col?.name || "Collection"}</h1>
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-(--muted) mt-2">
             <button onClick={copyAddress} aria-label="Copy contract address" className="flex items-center gap-2 bg-transparent! text-(--muted)!">
               {colAddress.slice(0, 6)}…{colAddress.slice(-5)} <FiCopy />

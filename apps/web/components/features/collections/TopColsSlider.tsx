@@ -24,7 +24,6 @@ export function TopCollectionsSlider({ collections }: { collections: Collection[
         <Image key={art} alt="" src={art} fill unoptimized loading="eager" className="object-cover" onError={() => setBroken(art)} />
       )}
       <div className="spot-copy" aria-live="polite">
-        <span className="eyebrow">{item ? "Featured collection" : "Marketplace"}</span>
         <h2>{item ? item.name || item.symbol || "Untitled" : "Discover collections"}
           {item?.is_verified && <BadgeCheck aria-label="Verified" className="inline ml-3 text-(--accent)" />}
         </h2>

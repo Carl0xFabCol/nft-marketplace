@@ -20,21 +20,9 @@ export default function NFTDetail({ nft, chainId }: NFTDetailProps) {
   const { address } = useConnection()
 
   return (
-    <div
-      className={`
-        p-4 sm:p-7 border border-white/10
-        rounded-2xl card
-      flex flex-col lg:flex-row gap-6 w-full
-     
-    `}
-    >
+    <div className="flex flex-col lg:flex-row gap-8 lg:gap-14 w-full">
       {/* NFT image */}
-      <div
-        className={`
-        min-w-0 lg:w-1/2
-        rounded-2xl overflow-hidden border border-(--text)/20 aspect-square h-min
-      `}
-      >
+      <div className="token-art min-w-0 lg:w-1/2 h-min">
         <IpfsImage
           src={nft.image_url || nft.token_uri || undefined}
           alt={nft.name ?? "NFT"}
@@ -51,7 +39,7 @@ export default function NFTDetail({ nft, chainId }: NFTDetailProps) {
       >
         {/* Header */}
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-bold">{nft.metadata?.name || nft.name || `NFT #${nft.token_id}`}</h1>
+          <h1 className="break-words">{nft.metadata?.name || nft.name || `NFT #${nft.token_id}`}</h1>
         </div>
 
         {/* Owner */}
@@ -100,13 +88,13 @@ export default function NFTDetail({ nft, chainId }: NFTDetailProps) {
               <p className="opacity-75">{nft.description}</p>
               <div className="grid grid-cols-2 gap-2 text-sm">
                 <div>
-                  <span className="opacity-75">Contract:</span>
+                  <span className="opacity-75">Contract:</span>{" "}
                   <a href={explorerAddressUrl(nft.collection_address, chainId)} target="_blank" className="font-mono hover:text-(--accent)">
                     {nft.collection_address.slice(0, 6)}...{nft.collection_address.slice(-4)}
                   </a>
                 </div>
                 <div>
-                  <span className="opacity-75">Token ID:</span>
+                  <span className="opacity-75">Token ID:</span>{" "}
                   <span className="font-bold">{nft.token_id}</span>
                 </div>
               </div>

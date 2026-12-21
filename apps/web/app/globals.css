@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Cut stone, not pills: the rounded-* utilities share these small radii. */
+@theme {
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+}
+
 :root {
   color-scheme: dark;
   --bg: #041312;
@@ -9,6 +16,8 @@
   --muted: #9db5b2;
   --accent: #91e6cf;
   --line: #bcffef21;
+  --stone: #5d7d6e;
+  --ledge: 6px solid var(--stone);
   --mono: "Cascadia Mono", Consolas, monospace;
   --serif: var(--font-display), Georgia, serif;
 }
@@ -32,14 +41,13 @@ button { background-color: var(--accent); color: var(--bg); cursor: pointer }
 button:disabled { opacity: .55; cursor: not-allowed }
 button:enabled:hover { filter: brightness(1.12) }
 :is(button,a,input,select,textarea):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
-h1,h2,h3 { letter-spacing: -.015em }
+h1,h2,h3 { letter-spacing: -.01em }
+h1,h2,.dialog-title { font-family: var(--serif); font-weight: 400 }
+/* The zero in Marcellus reads as a capital O. */
+h1.address { font-family: inherit; font-weight: 500 }
 .frame { width: min(94%, 1590px); margin-inline: auto }
 .home-scroll,.app-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden }
 .home-scroll { scroll-behavior: smooth }
-.app-scroll {
-  background: radial-gradient(ellipse at 18% 0%, #116a5a38, transparent 46%),
-    radial-gradient(ellipse at 84% 14%, #41407a29, transparent 39%), var(--bg);
-}
 .workspace { padding-block: clamp(20px,2.2vw,40px) 56px }
 .workspace > header h1 { font-size: clamp(36px,4vw,60px); font-family: var(--serif); font-weight: 400; line-height: 1.1 }
 .mast,.status-bar { background: #041312; flex: none }
@@ -70,16 +78,13 @@ h1,h2,h3 { letter-spacing: -.015em }
 .wallet button,.action { padding: 0 18px; min-height: 40px; border-radius: 10px; font-weight: 600 }
 .action { background: var(--accent); color: var(--bg); width: fit-content; gap: 14px; min-height: 46px; font-size: 14px }
 .action:hover,.wallet button:hover { background-color: #bdffef }
-.status-bar { justify-content: space-between; border-top: 1px solid var(--line); padding-inline: 3%; color: var(--muted); font: 11px/1.5 var(--mono); text-transform: uppercase }
+.status-bar { justify-content: space-between; border-top: 1px solid var(--line); padding-inline: 3%; color: var(--muted); font-size: 12px }
 .status-bar > div { padding-inline: 0 }
 
-.eyebrow { font: 500 11px/1.3 var(--mono); display: flex; align-items: center; gap: 11px; text-transform: uppercase; letter-spacing: .15em; color: var(--accent) }
-.eyebrow::before,.network::before { content: ""; width: 7px; height: 7px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 13px #66ffdaaa }
-.particles { position: absolute; inset: 0; height: 100%; width: 100%; pointer-events: none }
-.action,.wallet button { transition: background .2s, box-shadow .2s, color .2s }
-.action:hover { box-shadow: 0 0 25px #82ffdf26 }
+.network::before { content: ""; width: 7px; height: 7px; background: var(--accent); border-radius: 50% }
+.action,.wallet button { transition: background .2s, color .2s }
 .action.secondary { color: var(--text); background: #d9fffa0a; border: 1px solid #d9fffa40; backdrop-filter: blur(12px) }
-.action.secondary:hover,.launch-link:hover .action { background: #96fce420; border-color: #96fce490 }
+.action.secondary:hover { background: #96fce420; border-color: #96fce490 }
 .ranking-head,.directory-head { gap: 24px; margin: 36px 0 20px }
 .directory-head { justify-content: space-between; margin-top: 12px }
 .directory-head form { margin-left: auto }
@@ -90,21 +95,20 @@ h1,h2,h3 { letter-spacing: -.015em }
 .period { padding: 4px; background: var(--bg-secondary); border: 1px solid var(--line); border-radius: 11px }
 .period button,.empty button { background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 7px }
 .period button[aria-pressed=true] { background: #96fce41a; color: var(--accent) }
-.empty { padding: 44px 12px; text-align: center; border: 1px dashed #ffffff30; border-radius: 16px; color: var(--muted) }
+.empty { padding: 44px 12px; text-align: center; border-block: 1px solid var(--line); color: var(--muted) }
 .empty button { color: var(--accent) }
-.market-table { border: 1px solid var(--line); border-radius: 16px; background: #071a19d9; overflow: hidden }
-.market-row { display: grid; grid-template-columns: 30px minmax(0,2.1fr) repeat(5,minmax(0,1fr)) 18px; gap: 14px; align-items: center; text-align: right; padding: 15px 24px; font-size: 15px; font-weight: 600; overflow-wrap: anywhere }
+/* Rows hang from a ledge under the column names. */
+.market-row { display: grid; grid-template-columns: 30px minmax(0,2.1fr) repeat(5,minmax(0,1fr)) 18px; gap: 14px; align-items: center; text-align: right; padding: 14px 8px; font-size: 15px; font-weight: 600; overflow-wrap: anywhere }
 .market-row > :nth-child(-n+2) { text-align: left }
 .market-row > :first-child,.market-row > svg,.unit,.collection-id small { color: var(--muted); font-weight: 400; font-size: 12px }
-.market-row + .market-row { border-top: 1px solid var(--line) }
+.market-row:not(.labels) + .market-row { border-top: 1px solid var(--line) }
 a.market-row:hover { background: #ffffff08; color: var(--accent) }
-.labels { font: 11px var(--mono); text-transform: uppercase; letter-spacing: .06em; background: #ffffff06; color: var(--muted) }
+.labels { font-size: 13px; font-weight: 500; color: var(--muted); border-bottom: 3px solid var(--stone); padding-block: 10px }
 .collection-id { gap: 12px; font-size: 16px }
 .collection-id small { display: block }
-.avatar { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; overflow: hidden; background: #183d36; color: var(--accent) }
+.avatar { position: relative; display: grid; place-items: center; width: 44px; height: 52px; flex: none; border-radius: 99px 99px 0 0; overflow: hidden; background: #183d36; color: var(--accent) }
 .avatar img { object-fit: cover }
-.faucet { max-width: 740px; padding-top: 8vh }
-.faucet h1 { margin-top: 22px }
+.faucet { max-width: 860px; padding-top: 8vh }
 .token { max-width: 1300px }
 .tabs { overflow-x: auto; white-space: nowrap; scrollbar-width: none }
 .tabs button { flex-shrink: 0; min-height: 46px; font-weight: 600; font-size: 14px }
@@ -132,7 +136,7 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
   .navigation nav a { padding: 10px; border: 0 }
   .navigation a[aria-current] { color: var(--accent) }
   .quick-search { display: flex; width: 100% }
-  .market-row { grid-template-columns: 22px minmax(0,2fr) repeat(3,minmax(0,1fr)); padding: 13px }
+  .market-row { grid-template-columns: 22px minmax(0,2fr) repeat(3,minmax(0,1fr)); padding: 13px 4px }
   .market-row > :nth-child(n+6) { display: none }
 }
 @media (max-width: 680px) {
@@ -147,11 +151,11 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
   .directory-head form { order: 3; max-width: none }
   .period { order: 3; width: 100% }
   .period button { flex: 1 }
-  .market-row { grid-template-columns: minmax(0,1.8fr) repeat(2,minmax(0,1fr)); gap: 6px; padding: 13px 10px; font-size: 13px }
+  .market-row { grid-template-columns: minmax(0,1.8fr) repeat(2,minmax(0,1fr)); gap: 6px; padding: 13px 0; font-size: 13px }
   .market-row > :first-child,.market-row > :nth-child(5) { display: none }
   .collection-id { gap: 6px; font-size: 13px }
-  .avatar { width: 33px; height: 33px; border-radius: 8px }
-  .labels { font-size: 10px; letter-spacing: 0 }
+  .avatar { width: 33px; height: 39px }
+  .labels { font-size: 11px }
   .unit { display: block; font-size: 10px }
   .collection-view .grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
   .tools-row > div { width: 100%; gap: 10px }

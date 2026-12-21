@@ -105,8 +105,8 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
       return "peer-hover:border-(--accent)!"
     } else {
       if (batchOps.isInBatch(nft, "buy")) return "border-(--accent)!"
-      if (batchOps.isInBatch(nft, "bid")) return "border-[orange]!"
-      return "border-white/10"
+      if (batchOps.isInBatch(nft, "bid")) return "border-[#c19137]!"
+      return ""
     }
   }
 
@@ -206,16 +206,14 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
       animate={{ filter: "blur(0px)", opacity: 1 }}
       transition={{ duration: 0.2, delay: Math.min(index ?? 0, 8) * 0.025 }}
       className={`
-                         relative border overflow-hidden
-                        bg-(--bg) rounded-2xl
-                         transition-all flex flex-col justify-between 
-                        ${hovered === `${token.chain_id}-${token.collection_address}-${token.token_id}` ? "border-(--accent)!" : "border-(--accent)/30"}
+                         nft relative transition-colors flex flex-col justify-between 
+                        ${hovered === `${token.chain_id}-${token.collection_address}-${token.token_id}` ? "border-(--stone)!" : ""}
                         ${getBorderClass(token)}
                       `}
     >
-      <div className="flex flex-col h-full overflow-hidden rounded">
+      <div className="flex flex-col h-full">
         <div
-          className="relative w-full aspect-square cursor-pointer overflow-hidden"
+          className="nft-art relative w-full aspect-square cursor-pointer overflow-hidden"
           onMouseEnter={() => setHovered(`${token.chain_id}-${token.collection_address}-${token.token_id}`)}
           onMouseLeave={() => setHovered(null)}
           onClick={(e) => handleNFTClick(token, e)}
@@ -235,12 +233,12 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
 
           <IpfsImage src={token.image_url} alt={token.metadata?.name || token.name || "NFT"} className="w-full h-full object-cover transition-transform duration-300 motion-safe:hover:scale-105" />
         </div>
-        <div className="transition-opacity flex flex-col w-full flex-1 card">
+        <div className="transition-opacity flex flex-col w-full flex-1">
           <div className="flex flex-col     w-full justify-between lg:text-sm text-xs">
-            <div className="flex flex-col gap-1 items-start p-3 break-all border-b border-(--text)/20">
+            <div className="flex flex-col gap-1 items-start px-2 pt-3 break-all">
               <Link href={`/collection/${token.collection_address}/${token.token_id}`} onClick={(e) => e.stopPropagation()} className="block max-w-full truncate font-semibold hover:text-(--accent)">
                 <span>
-                  {token.name || token.metadata?.name || "-"}
+                  {token.name || token.metadata?.name || `#${token.token_id}`}
                 </span>
               </Link>
               <div className="flex gap-2  text-xs lg:text-sm items-center ">
@@ -253,7 +251,7 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
               </div>
             </div>
 
-            <div className="flex flex-col p-3 text-xs relative break-all">
+            <div className="flex flex-col px-2 pt-1 pb-3 text-xs text-(--muted) relative break-all">
               <div className="flex flex-row gap-2" onMouseEnter={handleHoverBid} onMouseLeave={() => setBidHovered(false)}>
                 <span>Top bid:</span>
                 <span className="flex gap-2 items-center">

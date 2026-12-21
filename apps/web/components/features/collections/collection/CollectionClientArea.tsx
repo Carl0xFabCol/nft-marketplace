@@ -222,7 +222,7 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
 
   return (
     <div>
-      <div className="flex card rounded-2xl flex-col px-4 border border-white/10">
+      <div className="flex flex-col">
         {/* Tabs */}
         <div className="flex items-center border-b border-(--text)/20">
           {(["items", "bids"] as const).map((tab) => (
