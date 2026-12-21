@@ -127,10 +127,9 @@ const programs = {
     vec2 warp = vec2(fbm(q + vec2(0., time * .03)), fbm(q + vec2(5.2, 1.3 - time * .025)));
     float n = fbm(q * 1.15 + 2.3 * warp);
     float cover = smoothstep(.12, .8, s.r + (n - .48) * .6 * (1.25 - s.r));
-    // Folds show more in the heavy smoke, and the façade stays faintly visible behind it.
+    // Folds show more in the heavy smoke.
     float weight = s.a + (n - .48) * .7;
     float second = smoothstep(.3, .7, weight), third = smoothstep(1.3, 1.7, weight);
-    cover *= 1. - .13 * second;
     // The first green is --smoke in landing.css.
     vec3 tint = mix(mix(vec3(.071, .286, .235), vec3(.034, .158, .132), second), vec3(.018, .086, .074), third);
     tint *= 1. + (.22 + 1.1 * second) * (n - .48);
@@ -296,7 +295,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, section
     const speed = Math.hypot(pushX, pushY)
     const limit = Math.min(1, 2.5 / (speed || 1)) * .3
     const values = {
-      dt, time: clock, from, to, radius: Math.min(.12, size.x * .15),
+      dt, time: clock, from, to, radius: Math.min(.07, size.x * .1),
       push: { x: pushX * limit, y: pushY * limit },
       // A resting pointer still holds the smoke open, just more gently.
       power: now ? Math.min(1, .3 + speed * 1.4) : 0,
