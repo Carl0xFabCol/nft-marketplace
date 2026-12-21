@@ -8,6 +8,7 @@
       "packages/contracts/src/**",
       "packages/shared/**",
       "packages/database/src/**",
+      "packages/seaport/**",
       "packages/config/**",
       "pnpm-lock.yaml",
       "railway.json"

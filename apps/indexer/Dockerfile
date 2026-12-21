@@ -2,8 +2,8 @@
 #   docker build -f apps/indexer/Dockerfile -t marketplace-indexer .
 #   docker run --env-file apps/indexer/.env marketplace-indexer
 #
-# The workspace packages (@marketplace/contracts, shared, database) ship
-# TypeScript sources with no build step, and the indexer has no emit step
+# The workspace packages (@marketplace/contracts, shared, database, seaport)
+# ship TypeScript sources with no build step, and the indexer has no emit step
 # (see apps/indexer/tsconfig.json), so the image runs the indexer with tsx,
 # exactly as `pnpm dev:indexer` does. No .env is copied into the image
 # (see .dockerignore); pass configuration at runtime.
@@ -21,6 +21,7 @@ COPY packages/config/package.json packages/config/
 COPY packages/contracts/package.json packages/contracts/
 COPY packages/shared/package.json packages/shared/
 COPY packages/database/package.json packages/database/
+COPY packages/seaport/package.json packages/seaport/
 COPY apps/indexer/package.json apps/indexer/
 COPY apps/web/package.json apps/web/
 COPY scripts/rehearsal/package.json scripts/rehearsal/
@@ -39,6 +40,7 @@ COPY --chown=app:app packages/contracts/tsconfig.json packages/contracts/
 COPY --chown=app:app packages/shared packages/shared
 COPY --chown=app:app packages/database/src packages/database/src
 COPY --chown=app:app packages/database/tsconfig.json packages/database/
+COPY --chown=app:app packages/seaport packages/seaport
 COPY --chown=app:app apps/indexer apps/indexer
 
 USER app

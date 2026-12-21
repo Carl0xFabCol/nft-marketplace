@@ -23,6 +23,7 @@ import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { encodeFunctionData, erc721Abi, parseAbi, type Abi } from "viem"
 import { HypercAbi } from "../abis/collection.generated"
+import { FaucetAbi } from "../abis/faucet.generated"
 import { MarketplaceAbi } from "../abis/full.generated"
 import { LaunchPadAbi } from "../abis/launchpad.generated"
 
@@ -33,6 +34,7 @@ const ABIS: Record<string, Abi> = {
   MarketplaceABI: MarketplaceAbi as Abi,
   LaunchPadABI: LaunchPadAbi as Abi,
   MiColeccionABI: HypercAbi as Abi,
+  FaucetABI: FaucetAbi as Abi,
   erc721Abi: erc721Abi as Abi, // viem's canonical ERC-721 (not hand-pasted)
   // Standard IERC2981 + IERC165, as lib/bidAcceptance.ts declares it (raw eth_call).
   erc2981Abi: parseAbi([
@@ -115,6 +117,10 @@ const CALL_SITES: readonly CallSite[] = [
   { file: "lib/bidAcceptance.ts", abi: "MarketplaceABI", functionName: "collectionBids", args: [COLLECTION, OTHER] },
   { file: "lib/bidAcceptance.ts", abi: "erc2981Abi", functionName: "supportsInterface", args: ["0x2a55205a"] },
   { file: "lib/bidAcceptance.ts", abi: "erc2981Abi", functionName: "royaltyInfo", args: [1n, 10n ** 18n] },
+  // components/faucet/FaucetPanel.tsx
+  { file: "components/faucet/FaucetPanel.tsx", abi: "FaucetABI", functionName: "nextClaimAt", args: [OTHER] },
+  { file: "components/faucet/FaucetPanel.tsx", abi: "FaucetABI", functionName: "totalClaimed", args: [OTHER] },
+  { file: "components/faucet/FaucetPanel.tsx", abi: "FaucetABI", functionName: "claim", args: [] },
   // components/features/collections/collection/CollectionClientArea.tsx
   { file: "components/features/collections/collection/CollectionClientArea.tsx", abi: "erc721Abi", functionName: "name", args: [] },
 ]
