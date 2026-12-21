@@ -23,7 +23,6 @@
     "@supabase/supabase-js": ">=2"
   },
   "dependencies": {
-    "@marketplace/shared": "workspace:*",
     "ws": "^8.21.0"
   }
 }
