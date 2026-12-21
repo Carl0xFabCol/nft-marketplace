@@ -1,22 +1,8 @@
 .home-scroll {
   --mast-height: clamp(74px, 5.85vw, 94px);
-  scroll-padding-top: var(--mast-height);
 }
-.home-mast {
-  position: sticky;
-  top: 0;
-  background: linear-gradient(to bottom, rgb(from var(--bg) r g b / 88%), rgb(from var(--bg) r g b / 58%) 52%, transparent);
-  border-bottom: 0;
-}
-.home-mast::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  backdrop-filter: blur(7px);
-  mask-image: linear-gradient(black 46%, transparent 92%);
-}
+/* No background: the bar lies on the façade and scrolls away with it. */
+.home-mast { background: none; border-bottom: 0 }
 .home-mast .frame,.home-scroll .frame { width: min(89%, 1530px) }
 .home-mast .mast-inner { height: var(--mast-height); text-shadow: 0 1px 5px #021110 }
 .home-mast .action { text-shadow: none }
@@ -92,23 +78,13 @@
 
 .guide { padding-block: clamp(64px,8vw,136px) }
 .guide h2,.section-title h2 { font: 400 clamp(32px,3.2vw,56px)/1.1 var(--serif); letter-spacing: -.01em }
-.patrons { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(28px,5vw,96px); margin-top: clamp(32px,4vw,64px) }
-.patrons li { display: flex; flex-direction: column; align-items: flex-start }
-/* One statue each, cut from the hero image. Positions assume it is 2535px wide. */
-.patron-statue {
-  --k: .8;
-  width: calc(154px * var(--k));
-  height: calc(300px * var(--k));
-  margin-bottom: 24px;
-  border-radius: 99px 99px 0 0;
-  background: url("/patrons.webp") calc(var(--x) * var(--k) * -1px) calc(294px * var(--k) * -1) / calc(2535px * var(--k)) auto no-repeat;
-}
-.patrons h3 { font: 400 clamp(23px,1.9vw,32px)/1.15 var(--serif); letter-spacing: -.005em }
-.patrons p { margin-top: 12px; max-width: 34em; line-height: 1.6; color: var(--text-secondary) }
-.patrons .legend { color: var(--muted) }
-.patrons a,.section-title a,.empty a { color: var(--accent); text-decoration: underline; text-decoration-color: #91e6cf66; text-underline-offset: 5px }
-.patrons a { margin-top: 18px; font-weight: 600 }
-.patrons a:hover,.section-title a:hover,.empty a:hover { text-decoration-color: currentColor }
+.steps { display: grid; grid-template-columns: repeat(3,1fr); gap: clamp(28px,5vw,96px); margin-top: clamp(32px,4vw,64px) }
+.steps li { display: flex; flex-direction: column; align-items: flex-start }
+.steps h3 { font: 400 clamp(23px,1.9vw,32px)/1.15 var(--serif); letter-spacing: -.005em }
+.steps p { margin-top: 12px; max-width: 34em; line-height: 1.6; color: var(--text-secondary) }
+.steps a,.section-title a,.empty a { color: var(--accent); text-decoration: underline; text-decoration-color: #91e6cf66; text-underline-offset: 5px }
+.steps a { margin-top: 18px; font-weight: 600 }
+.steps a:hover,.section-title a:hover,.empty a:hover { text-decoration-color: currentColor }
 
 .highlights { padding-bottom: clamp(64px,8vw,136px) }
 .section-title { justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: clamp(24px,2.6vw,44px) }
@@ -144,6 +120,6 @@
   .patrons-hero h1 { font-size: clamp(36px,11vw,60px) }
   .hero-buttons { flex-wrap: wrap }
   .hero-buttons .action { padding-inline: 17px; font-size: 14px; min-height: 46px }
-  .patrons { grid-template-columns: 1fr; gap: 44px }
+  .steps { grid-template-columns: 1fr; gap: 44px }
   .home-footer { flex-direction: column; align-items: flex-start }
 }

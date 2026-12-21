@@ -1,4 +1,4 @@
-import { Suspense, type CSSProperties } from "react"
+import { Suspense } from "react"
 import Link from "next/link"
 import { Brand } from "@/components/Brand"
 import { PatronsHero } from "@/components/PatronsHero"
@@ -10,24 +10,20 @@ import { NativeSymbol } from "@/components/ui/NativeSymbol"
 
 const chain = chainLabel(DATA_CHAIN_ID)
 
-// `x` is where each niche starts in patrons.webp, on a 2535px wide scale.
-const patrons = [
+const steps = [
   {
-    name: "San Martín Caballero", x: 791,
-    legend: "A soldier who cut his cloak in two and gave half to a beggar.",
-    text: <>Start with nothing. Get test <NativeSymbol /> from the faucet, then connect your wallet on {chain} and sign in.</>,
+    title: "Get test funds",
+    text: <>Get test <NativeSymbol /> from the faucet, then connect your wallet on {chain} and sign in.</>,
     href: "/faucet", action: "Go to the faucet",
   },
   {
-    name: "San Homobono", x: 1191,
-    legend: "A cloth merchant from Cremona, patron of business people.",
+    title: "Buy or bid",
     text: <>Buy an NFT at its asking price or place a bid. You can browse the marketplace without a wallet.</>,
     href: "/explore", action: "Explore NFTs",
   },
   {
-    name: "San Pancracio", x: 1590,
-    legend: "Shopkeepers keep his statue by the till for work and good luck.",
-    text: <>Launch your own collection. Choose a name and symbol, then set the supply, mint price and royalties.</>,
+    title: "Launch your own",
+    text: <>Choose a name and symbol for your collection, then set the supply, mint price and royalties.</>,
     href: "/launchpad", action: "Launch a collection",
   },
 ]
@@ -50,12 +46,10 @@ export default function Home() {
       <PatronsHero />
       <section id="guide" className="frame guide">
         <h2>How it works</h2>
-        <ul className="patrons">
-          {patrons.map(({ name, x, legend, text, href, action }) => (
-            <li key={name}>
-              <div className="patron-statue" style={{ "--x": x } as CSSProperties} aria-hidden="true" />
-              <h3>{name}</h3>
-              <p className="legend">{legend}</p>
+        <ul className="steps">
+          {steps.map(({ title, text, href, action }) => (
+            <li key={title}>
+              <h3>{title}</h3>
               <p>{text}</p>
               <Link href={href}>{action}</Link>
             </li>

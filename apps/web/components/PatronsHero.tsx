@@ -24,10 +24,10 @@ export function PatronsHero() {
   return (
     <section ref={hero} className="patrons-hero" data-smoke={smoke}>
       <Image src="/patrons.webp" fill preload unoptimized
-        alt="Three stone niches on a green wall, with statues of San Martín Caballero, San Homobono and San Pancracio" />
+        alt="Three stone niches on a green façade, with statues of San Martín Caballero, San Homobono and San Pancracio" />
       <canvas ref={canvas} aria-hidden="true" />
       <div className="frame patrons-copy">
-        <h1>A market with <br />patron saints</h1>
+        <h1>Every collection <br />finds its market</h1>
         <div>
           <p>Buy, sell and launch NFT collections on the {chainLabel(DATA_CHAIN_ID)} testnet.</p>
           <div className="hero-buttons">
