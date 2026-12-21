@@ -130,6 +130,30 @@ jobs:
       - name: Migrations, catalog fingerprint and pgTAP
         run: packages/database/scripts/ci-db-check.sh
 
+  indexer-image:
+    name: Indexer image (docker build + start)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Builds the image Railway deploys. The other jobs run in the full workspace,
+    # so they cannot see a package missing from apps/indexer/Dockerfile.
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: docker build
+        run: docker build -f apps/indexer/Dockerfile -t marketplace-indexer .
+
+      # Dummy config and no network: every module must load and main() must
+      # start. The indexer then exits because no RPC answers, so the log line,
+      # not the exit code, decides the result.
+      - name: Indexer starts
+        run: |
+          log=$(timeout 90 docker run --rm --network none             -e CHAIN_ID=11155111             -e FAST_RPC_URL=http://127.0.0.1:9             -e SUPABASE_URL=http://127.0.0.1:9             -e SUPABASE_SERVICE_ROLE_KEY=dummy             marketplace-indexer 2>&1) || true
+          echo "$log"
+          if ! grep -q "Starting Marketplace Indexer" <<<"$log"; then
+            echo "::error::The indexer image crashed before main() started (see the log above)."
+            exit 1
+          fi
+
   seaport-fork:
     name: Seaport fork tests (Elysium mainnet)
     runs-on: ubuntu-latest
