@@ -5,7 +5,8 @@ import { FaGavel } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useBidCollection } from "@/hooks/useBidActions"
 import { useTx } from "@/app/context/TxContext"
-import { useConnection, usePublicClient } from "wagmi"
+import { usePublicClient } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
 import { Address } from "viem"
 import ExpirationPicker from "@/components/ui/ExpirationPicker"
@@ -30,7 +31,7 @@ export function ColBidCard({ collectionAddress, chainId, floorPrice, onClose, on
   const [formError, setFormError] = useState<string | null>(null)
   const publicClient = usePublicClient({ chainId })
   const { bidCollection } = useBidCollection(chainId)
-  const { chainId: connectedChainId } = useConnection()
+  const { chainId: connectedChainId } = useWallet()
   const { addTx, removeTx, updateTx } = useTx()
 
   const priceWei = parseEtherInput(price)

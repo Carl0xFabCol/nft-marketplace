@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation"
 import { useRegisterCollection } from "../hooks/useCollectionActions"
 import { useIsMarketplaceAdmin } from "@/hooks/useMarketplaceReads"
 import { useTx } from "@/app/context/TxContext"
-import { useConnection } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { Modal } from "@/components/ui/Modal"
 import { waitForTxConfirmation } from "@/lib/tx"
 import { contractErrorMessage, isUserRejection } from "@/lib/contractErrors"
@@ -27,7 +27,7 @@ export function RegisterCollection() {
 
   const { addTx, removeTx, updateTx } = useTx()
   const { registerCollection, publicClient } = useRegisterCollection(DATA_CHAIN_ID)
-  const { address } = useConnection()
+  const { address } = useWallet()
   const isAdmin = useIsMarketplaceAdmin(DATA_CHAIN_ID)
 
   // External collections can only be registered by the marketplace owner/admin.

@@ -3,7 +3,6 @@ import "./landing.css"
 import "./market.css"
 import "./transition.css"
 import "./skeleton.css"
-import { ThemeProvider } from "next-themes"
 import { Suspense } from "react"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
@@ -45,19 +44,18 @@ export const metadata: Metadata = {
  */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${greek.variable} ${display.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${greek.variable} ${display.variable}`}>
       <body className="h-dvh">
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
-          <div className="h-dvh w-full flex flex-col relative overflow-hidden transition-colors duration-300">
-            {/* Here, so that a transaction stays on screen when its page is left. */}
-            <TxProvider>
-              <RouteTransition />
-              {/* Hydrates on its own. Without this, React retries the whole page nonstop
-                  until the code of the nested layout arrives. */}
-              <Suspense>{children}</Suspense>
-            </TxProvider>
-          </div>
-        </ThemeProvider>
+        <div className="h-dvh w-full flex flex-col relative overflow-hidden transition-colors duration-300">
+          {/* Here, so that a transaction stays on screen when its page is left. */}
+          <TxProvider>
+            <RouteTransition />
+            {/* Hydrates on its own. Without this, React retries the whole page nonstop
+                until the code of the nested layout arrives. No context above it may
+                change on load: React would show an empty page until that code arrives. */}
+            <Suspense>{children}</Suspense>
+          </TxProvider>
+        </div>
       </body>
     </html>
   )

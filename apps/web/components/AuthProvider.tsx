@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { useRouter } from "next/navigation"
 import { Session } from "@supabase/supabase-js"
 import { useConnection } from "wagmi"
@@ -23,19 +23,26 @@ export interface AuthNotice {
   message: string
 }
 
-interface AuthContextType {
+interface AuthState {
   /** The login of the connected wallet, or null when that wallet has not signed in. */
   session: Session | null
-  isLoading: boolean
   /** Epoch ms at which the current login expires (24h after the wallet signed), or null when signed out. */
   expiresAt: number | null
 }
 
-const AuthContext = createContext<AuthContextType>({
-  session: null,
-  isLoading: true,
-  expiresAt: null,
-})
+// A store, not a context: when a context changes before the code of the page has
+// arrived, React swaps the page on screen for its skeleton until it does.
+const SIGNED_OUT: AuthState = { session: null, expiresAt: null }
+let auth = SIGNED_OUT
+const listeners = new Set<() => void>()
+const subscribe = (listener: () => void) => {
+  listeners.add(listener)
+  return () => { listeners.delete(listener) }
+}
+
+export function useAuth() {
+  return useSyncExternalStore(subscribe, () => auth, () => SIGNED_OUT)
+}
 
 /** localStorage, or a no-op store when it is unavailable (SSR, blocked storage). */
 const NO_STORAGE: VaultStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} }
@@ -141,7 +148,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const session = activeSession && (!connectedWallet || connectedWallet === activeWallet) ? activeSession : null
   const expiresAt = session ? sessionExpiresAt(session.user.last_sign_in_at) : null
 
-  const value = useMemo(() => ({ session, isLoading, expiresAt }), [session, isLoading, expiresAt])
+  // Tell useAuth, once the login is known.
+  useEffect(() => {
+    if (isLoading) return
+    auth = { session, expiresAt }
+    listeners.forEach((listener) => listener())
+  }, [session, expiresAt, isLoading])
 
   // Sign the active session out exactly when its login lifetime runs out.
   const activeExpiresAt = activeSession ? sessionExpiresAt(activeSession.user.last_sign_in_at) : null
@@ -214,7 +226,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [notice])
 
   return (
-    <AuthContext.Provider value={value}>
+    <>
       {children}
       {notice && (
         <div
@@ -228,14 +240,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       )}
-    </AuthContext.Provider>
+    </>
   )
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider")
-  }
-  return context
 }

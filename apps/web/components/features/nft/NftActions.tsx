@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import dynamic from "next/dynamic"
-import { useAccount, useConnection } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { useRouter } from "next/navigation"
 import { FaShoppingCart, FaGavel, FaTag } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
@@ -27,8 +27,7 @@ interface NFTActionsProps {
 
 export function NFTActions({ nft, chainId }: NFTActionsProps) {
   const router = useRouter()
-  const { address: userAddress } = useAccount()
-  const { chainId: connectedChainId } = useConnection()
+  const { address: userAddress, chainId: connectedChainId } = useWallet()
   const [showBidModal, setShowBidModal] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
   const { removeFromBatch, clearBatch, addToBatch, bidBatch } = useBatchOperations()

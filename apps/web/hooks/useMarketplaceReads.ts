@@ -1,7 +1,8 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { useReadContract, useAccount, usePublicClient } from "wagmi"
+import { useReadContract, usePublicClient } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { MiColeccionABI, MarketplaceABI } from "@/lib/abi"
 import { useContractAddresses } from "@/hooks/useContractAddresses"
 
@@ -63,7 +64,7 @@ export function useMarketplaceFee(chainId: number) {
  */
 export function useIsMarketplaceAdmin(chainId: number) {
   const { MARKETPLACE_CONTRACT_ADDRESS } = useContractAddresses(chainId)
-  const { address } = useAccount()
+  const { address } = useWallet()
   const { data: owner } = useReadContract({
     address: MARKETPLACE_CONTRACT_ADDRESS,
     abi: MarketplaceABI,

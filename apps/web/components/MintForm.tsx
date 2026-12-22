@@ -5,7 +5,8 @@ import { useNftStats } from "@/hooks/useMarketplaceReads"
 import { useMint } from "@/hooks/useMintActions"
 import { explorerTxUrl, nativeCurrency } from "@/lib/chains"
 import { Presence } from "@/components/ui/Presence"
-import { useBalance, useAccount } from "wagmi"
+import { useBalance } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { formatEther } from "viem"
 import ConnectWallet from "./ConnectWallet"
@@ -83,7 +84,7 @@ export function MintForm({ contractAddress, name }: props) {
   const { mintPrice, maxSupply, totalSupply, mintEndsAt, isMintActive, refetchTotalSupply } = useNftStats(contractAddress as `0x${string}`, chainId)
   const { mint, publicClient } = useMint(chainId)
   const { addTx, updateTx, removeTx } = useTx()
-  const { address } = useAccount()
+  const { address } = useWallet()
   const nativeSymbol = nativeCurrency(chainId).symbol
 
   const price = mintPrice ?? BigInt(0)

@@ -5,7 +5,7 @@ import dynamic from "next/dynamic"
 import { FaGavel, FaSearch } from "react-icons/fa"
 import { HiOutlineCollection } from "react-icons/hi"
 import { IoIosArrowDown } from "react-icons/io"
-import { useAccount } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import type { Address } from "viem"
 import { cardBadge, NFTCard, NftCardSkeletons, useCardToggle } from "@/components/features/nft/NftCard"
 import { EmptyState } from "@/components/ui/EmptyState"
@@ -70,8 +70,7 @@ export default function CollectionClientArea({ colAddress, chainId, name, collec
     onDeactivate: handleDeactivateListing,
   })
 
-  // Use useAccount instead of useConnection (the correct wagmi v2 hook)
-  const { address } = useAccount()
+  const { address } = useWallet()
   // Each fetch takes a ticket; a response whose ticket is stale (the filter or
   // sort changed meanwhile) is dropped instead of overwriting newer data.
   const requestIdRef = useRef(0)

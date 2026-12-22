@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react"
 import { Presence } from "@/components/ui/Presence"
 import { Rocket } from "lucide-react"
-import { useAccount } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { formatEther, parseEther, decodeEventLog, type Hex } from "viem"
 import { useRouter } from "next/navigation"
 import { Modal } from "@/components/ui/Modal"
@@ -25,7 +25,7 @@ const inputClass =
 
 export function LaunchCollection() {
   const router = useRouter()
-  const { address } = useAccount()
+  const { address } = useWallet()
   const { LAUNCHPAD_CONTRACT_ADDRESS } = useContractAddresses(DATA_CHAIN_ID)
   const { launchFee, maxRoyaltyFee, paused } = useLaunchpadInfo(DATA_CHAIN_ID)
   const { createCollection, publicClient } = useCreateCollection(DATA_CHAIN_ID)

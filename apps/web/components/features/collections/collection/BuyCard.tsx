@@ -7,7 +7,8 @@ import { RiNftFill } from "react-icons/ri"
 import { useBuy, useBuyBatch } from "@/hooks/useBuyActions"
 import { useTx } from "@/app/context/TxContext"
 import { BatchNFT } from "@/types/user.types"
-import { useConnection, usePublicClient } from "wagmi"
+import { usePublicClient } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
 import { Modal } from "@/components/ui/Modal"
 import { IpfsImage } from "@/components/features/nft/IpfsImage"
@@ -29,7 +30,7 @@ export function BuyCard({ items, chainId, collectionName, onClose, onSuccess, on
   const { buy } = useBuy(chainId)
   const { buyBatch } = useBuyBatch(chainId)
   const publicClient = usePublicClient({ chainId })
-  const { chainId: connectedChainId } = useConnection()
+  const { chainId: connectedChainId } = useWallet()
   const { addTx, removeTx, updateTx } = useTx()
 
   const totalPrice = items.reduce((total, item) => {

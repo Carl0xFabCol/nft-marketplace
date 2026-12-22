@@ -1,8 +1,8 @@
 "use client"
 
-import { useState, useSyncExternalStore } from "react"
+import { useState } from "react"
 import dynamic from "next/dynamic"
-import { WagmiProvider, createConfig, http, useConnection } from "wagmi"
+import { WagmiProvider, createConfig, http } from "wagmi"
 import { sepolia } from "wagmi/chains"
 import { injected } from "wagmi/connectors"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -13,6 +13,7 @@ import ConnectWallet, { WalletDialogContext } from "@/components/ConnectWallet"
 import { NetworkStatus } from "@/components/NetworkStatus"
 import { IndexerStatus } from "@/components/IndexerStatus"
 import { SUPPORTED_CHAINS } from "@/lib/chains"
+import { useWallet } from "@/hooks/useWallet"
 
 const WalletDialog = dynamic(() => import("@/components/WalletDialog"), { ssr: false })
 
@@ -38,12 +39,9 @@ const createQueryClient = () => new QueryClient({ defaultOptions: { queries: { s
 let browserClient: QueryClient | undefined
 const getQueryClient = () => (typeof window === "undefined" ? createQueryClient() : (browserClient ??= createQueryClient()))
 
-const subscribe = () => () => {}
-
 function AppHeader() {
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false)
-  const { address } = useConnection()
-  return <Header account={mounted ? address : undefined} wallet={(close) => <ConnectWallet onOpen={close} textMsg="Connect wallet" />} />
+  const { address } = useWallet()
+  return <Header account={address} wallet={(close) => <ConnectWallet onOpen={close} textMsg="Connect wallet" />} />
 }
 
 /** Everything around the pages of the app: wallet, login, queries, header and footer. */

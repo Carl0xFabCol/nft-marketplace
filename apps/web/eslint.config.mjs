@@ -5,6 +5,15 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // AuthProvider paints nothing from it and needs the status of the connection.
+    ignores: ["hooks/useWallet.ts", "components/AuthProvider.tsx"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        paths: [{ name: "wagmi", importNames: ["useAccount", "useConnection"], message: "Use useWallet from @/hooks/useWallet, which matches the HTML while React hydrates." }],
+      }],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import type { Address } from "viem"
-import { useConnection, usePublicClient } from "wagmi"
+import { usePublicClient } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { useTx } from "@/app/context/TxContext"
 import { useAcceptCollectionBid, useAcceptTokenBid } from "@/hooks/useBidActions"
 import { useEnsureApproval } from "@/hooks/useEnsureApproval"
@@ -21,7 +22,7 @@ interface Props {
 
 /** The "Accept bid" button of a card, over its top bid, and the confirmation it opens. */
 export default function AcceptTopBid({ token, visible, onAccepted }: Props) {
-  const { address, chainId: connectedChainId } = useConnection()
+  const { address, chainId: connectedChainId } = useWallet()
   const publicClient = usePublicClient({ chainId: token.chain_id })
   const { quoteTokenBid, acceptTokenBid } = useAcceptTokenBid(token.chain_id)
   const { quoteCollectionBid, acceptCollectionBid } = useAcceptCollectionBid(token.chain_id)

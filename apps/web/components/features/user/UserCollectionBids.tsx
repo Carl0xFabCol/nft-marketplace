@@ -9,7 +9,8 @@ import { EmptyState } from "@/components/ui/EmptyState"
 import { useTx } from "@/app/context/TxContext"
 import { waitForTxConfirmation } from "@/lib/tx"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
-import { useConnection, usePublicClient } from "wagmi"
+import { usePublicClient } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { Address } from "viem"
 import { UseBatchOperationsReturn } from "@/hooks/useBatchOperations"
 import { useRealtimeTable } from "@/hooks/useRealtimeTable"
@@ -31,7 +32,7 @@ export default function UserCollectionBids({ collectionBids, collections, batchO
   const publicClient = usePublicClient({ chainId })
   const { cancelCollectionBidBatch, addToBatch, removeFromBatch, isInBatch } = batchOps
   const { cancelCollectionBid } = useCancelCollectionBid(chainId)
-  const { chainId: connectedChainId } = useConnection()
+  const { chainId: connectedChainId } = useWallet()
   const { addTx, removeTx, updateTx } = useTx()
 
   // Sync when the server re-delivers a fresh list (e.g. router.refresh()).
