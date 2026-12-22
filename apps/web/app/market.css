@@ -50,42 +50,50 @@
 .slide-controls { position: absolute; right: 18px; bottom: 20px; gap: 7px }
 .slide-controls span { background: #00100ec9; padding: 7px 12px; border-radius: 20px; font-size: 12px }
 .slide-controls button { width: 34px; height: 34px; background: #00100ec9 }
-/* The same façade as the landing page. The copy sits on its shaded side. */
-.launch-link,.launch-banner { background: #1c3a30 }
-.launch-link::before,.launch-art::after {
+.launch-link { background: #1c3a30 }
+.launch-link::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgb(from var(--bg) r g b / 90%) 10%, transparent 72%);
+  z-index: -1;
+  background: linear-gradient(rgb(from var(--bg) r g b / 85%), transparent 55%, rgb(from var(--bg) r g b / 60%));
 }
-.launch-link::before { z-index: -1 }
-/* Zoomed in until San Homobono's niche fills the right side. */
-.launch-link img {
-  position: absolute;
-  z-index: -2;
-  height: 178%;
-  width: auto;
-  max-width: none;
-  left: 73%;
-  top: -24%;
-  transform: translateX(-50%);
-}
+.launch-link img { z-index: -2; object-fit: cover; object-position: 50% 62% }
 .launch-link h2 { margin: 0 0 auto; font-size: clamp(26px,2.6vw,46px) }
 .launch-link .action { margin-top: 20px }
-/* The launch dialogs render inside the banner, so it must not isolate or clip. */
-.launch-banner {
+/* The launch dialogs render inside a banner, so it must not isolate or clip. */
+.wall-banner {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  gap: 22px;
-  min-height: clamp(300px,27vw,460px);
+  min-height: clamp(220px,18vw,300px);
   padding: clamp(24px,3vw,48px);
-  margin-bottom: clamp(36px,4vw,64px);
+  margin-bottom: clamp(28px,3vw,48px);
   border-bottom: var(--ledge);
 }
-.launch-art { position: absolute; inset: 0 }
-.launch-art img { object-fit: cover; object-position: 50% 42% }
+.launch-banner { gap: 22px; min-height: clamp(300px,27vw,460px); margin-bottom: clamp(36px,4vw,64px) }
+.wall-banner.directory-head { flex-flow: row wrap; align-content: flex-end; justify-content: start; gap: 18px 24px; margin-top: 0 }
+.wall-banner > :not(.wall-art) { position: relative }
+.wall-banner.directory-head h1 { width: 100% }
+.wall-banner.directory-head form { margin-left: 0 }
+.wall-banner.directory-head input { background: rgb(from var(--bg) r g b / 82%) }
+/* Each page has its own relief: it comes out of the dark on the right, and the copy
+   sits on the left. --zoom is its height against the banner's. */
+.wall-art { position: absolute; inset: 0; overflow: hidden }
+.wall-art img {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: auto;
+  max-width: none;
+  height: var(--zoom, 150%);
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+.faucet .wall-art { --zoom: 116% }
+/* The panels below bring their own ledges. */
+.faucet .wall-banner { border: 0; margin-bottom: 0 }
 .mint-heading,.collection-view header h1,.token h1 { font: 400 clamp(32px,3vw,48px)/1.12 var(--serif); letter-spacing: -.01em }
 .mint-heading { margin-bottom: 20px }
 .mint-form > button { border-radius: 8px; min-height: 40px; font-size: 14px; font-weight: 600 }
@@ -99,7 +107,7 @@
 /* Collections stand in niches: an arch over a stone ledge. */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,250px),1fr)); gap: clamp(24px,3vw,56px) }
 .tile { display: block; min-width: 0 }
-.tile-art { position: relative; overflow: hidden; aspect-ratio: 5 / 6; border-radius: 999px 999px 0 0; background: #12493c }
+.tile-art { position: relative; overflow: hidden; aspect-ratio: 5 / 6; border-radius: 999px 999px 0 0; background: #12493c url(/art/collection-placeholder.webp) center / cover }
 .tile-art img { object-fit: cover; transition: transform .6s }
 .tile:hover h3 { color: var(--accent) }
 .tile:hover img { transform: scale(1.045) }
@@ -138,9 +146,9 @@
   .slide-controls { inset: 12px 12px auto auto }
   .launch-link { min-height: 250px; padding: 18px }
   .launch-link h2 { font-size: 30px }
-  .launch-banner { min-height: 430px; padding: 20px 18px }
-  .launch-art::after { background: linear-gradient(transparent 30%, rgb(from var(--bg) r g b / 92%) 78%) }
-  .launch-art img { object-position: 50% 0 }
+  .wall-banner { min-height: 330px; padding: 20px 18px }
+  .launch-banner { min-height: 430px }
+  .wall-art { bottom: 40%; mask-image: linear-gradient(#000 55%, transparent) }
 }
 .slide-controls button {
   width: 39px; height: 39px; border: 1px solid #c4fff345; color: white; border-radius: 50%; display: grid;
@@ -153,3 +161,9 @@
 .nft { border: 1px solid transparent; border-radius: 6px; overflow: hidden }
 .nft-art { border-bottom: 4px solid var(--stone); background: var(--bg-secondary) }
 .token-art { border-bottom: 10px solid var(--stone) }
+
+/* Nothing to show: a carved medallion over the message. */
+.empty-state { display: grid; justify-items: center; gap: 16px; padding: 36px 12px; text-align: center; color: var(--muted) }
+.empty-state img { border-radius: 50% }
+.notice { padding-block: clamp(32px,6vh,72px) 48px; text-align: center }
+.notice img { width: min(100%,560px); height: auto; margin: 0 auto 32px; border-bottom: var(--ledge) }

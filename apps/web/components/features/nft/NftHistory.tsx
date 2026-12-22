@@ -1,5 +1,6 @@
 import { FaExternalLinkAlt } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { MdCancel, MdGavel, MdLocalOffer, MdShoppingCart, MdSwapHoriz } from "react-icons/md"
 import { Address } from "viem"
 import { formatDistanceToNow } from "date-fns"
@@ -46,10 +47,7 @@ export function NFTHistory({ nft, chainId }: NFTHistoryProps) {
 
   if (history.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 opacity-50">
-        <MdSwapHoriz className="text-4xl mb-2" />
-        <p>No activity yet</p>
-      </div>
+      <EmptyState art="history">No activity yet</EmptyState>
     )
   }
 

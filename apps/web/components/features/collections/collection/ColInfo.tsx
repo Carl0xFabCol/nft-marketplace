@@ -34,7 +34,7 @@ export default function ColInfo({ col, colAddress, chainId }: { col: ColRow | nu
   return (
     <header className="flex flex-wrap gap-6 items-center justify-between mb-6">
       <div className="flex gap-5 items-center min-w-0">
-        {col?.image_url && <Image width={96} height={116} unoptimized src={col.image_url} alt="" className="niche shrink-0 w-18 h-22 sm:w-24 sm:h-29 object-cover" />}
+        <Image width={96} height={116} unoptimized src={col?.image_url || "/art/collection-placeholder.webp"} alt="" className="niche shrink-0 w-18 h-22 sm:w-24 sm:h-29 object-cover" />
         <div className="min-w-0">
           <h1 className="truncate">{col?.name || "Collection"}</h1>
           <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-(--muted) mt-2">

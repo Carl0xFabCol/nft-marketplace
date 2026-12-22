@@ -1,5 +1,6 @@
+import Image from "next/image"
 import { useMemo } from "react"
-import { FaExternalLinkAlt, FaGavel, FaHistory, FaTimes, FaUser } from "react-icons/fa"
+import { FaExternalLinkAlt, FaGavel, FaHistory, FaTimes } from "react-icons/fa"
 import { FiCopy, FiEdit3 } from "react-icons/fi"
 import { HiOutlineCollection } from "react-icons/hi"
 import { IoIosArrowBack } from "react-icons/io"
@@ -44,9 +45,7 @@ export default function UserHeader({ userAddress, selectedCollection, collection
               {profile?.avatar_url ? (
                 <IpfsImage src={profile.avatar_url} alt={profile.username ?? "Profile picture"} className="h-full w-full object-cover" />
               ) : !loading && (
-                <div className="flex h-full w-full items-center justify-center">
-                  <FaUser className="text-2xl opacity-40" />
-                </div>
+                <Image src="/art/profile-placeholder.webp" alt="" width={480} height={480} unoptimized className="h-full w-full object-cover" />
               )}
             </div>
             <div className="min-w-0">

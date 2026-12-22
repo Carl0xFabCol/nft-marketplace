@@ -3,7 +3,8 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Address } from "viem"
-import { FaCheck, FaUser } from "react-icons/fa"
+import Image from "next/image"
+import { FaCheck } from "react-icons/fa"
 import { FiEdit3 } from "react-icons/fi"
 import { Modal } from "@/components/ui/Modal"
 import { IpfsImage } from "@/components/features/nft/IpfsImage"
@@ -71,9 +72,7 @@ export function UserProfileEditor({ userAddress, profile, avatarOptions, onClose
             {avatarUrl ? (
               <IpfsImage src={avatarUrl} alt="Profile picture" className="h-full w-full object-cover" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center">
-                <FaUser className="text-2xl opacity-40" />
-              </div>
+              <Image src="/art/profile-placeholder.webp" alt="" width={480} height={480} unoptimized className="h-full w-full object-cover" />
             )}
           </div>
           <p className="text-sm opacity-70">Choose one of your NFTs as your profile picture, or leave it empty to use the default avatar.</p>
@@ -120,9 +119,7 @@ export function UserProfileEditor({ userAddress, profile, avatarOptions, onClose
                 (avatarUrl === null ? "border-(--accent)!" : "border-transparent! hover:border-(--text)/30!")
               }
             >
-              <span className="flex h-full w-full items-center justify-center">
-                <FaUser className="text-lg opacity-40" />
-              </span>
+              <Image src="/art/profile-placeholder.webp" alt="" width={480} height={480} unoptimized className="h-full w-full object-cover" />
               {avatarUrl === null && <FaCheck className="absolute right-1 top-1 text-xs text-(--accent)" />}
             </button>
 

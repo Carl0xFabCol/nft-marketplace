@@ -9,6 +9,7 @@ import { useAccount } from "wagmi"
 import { erc721Abi, Address } from "viem"
 import { useReadContract } from "wagmi"
 import { NFTCard, NftCardSkeletons } from "@/components/features/nft/NftCard"
+import { EmptyState } from "@/components/ui/EmptyState"
 import CollectionBids from "./CollectionBids"
 import { BuyCard } from "./BuyCard"
 import { BidCard } from "./BidCard"
@@ -305,7 +306,7 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
         {/* Content */}
         {collectionCard === "items" && (
           <div>
-            {!isLoading && !sortedNFTs.length && <p className="empty mb-4">No items match these filters.</p>}
+            {!isLoading && !sortedNFTs.length && <EmptyState art="search">No items match these filters</EmptyState>}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,165px),1fr))] gap-4 pb-4">
               <AnimatePresence>
                 {sortedNFTs.map((nft) => (

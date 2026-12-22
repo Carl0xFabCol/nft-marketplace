@@ -4,6 +4,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { BadgeCheck, ChevronRight } from "lucide-react"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { Bone, COLLECTION_PLACEHOLDERS } from "@/components/ui/Skeleton"
 import type { Collection } from "@/types/user.types"
 import type { CollectionWith24hStats } from "@/services/collections.service"
@@ -58,7 +59,7 @@ export function CollectionsColSkeleton({ mode = "directory" }: { mode?: Mode }) 
 export default function CollectionsCol({ collections, mode = "directory", offset = 0 }: Props) {
   const daily = mode === "daily"
   const directory = mode === "directory"
-  if (!collections.length) return <p className="empty">{daily ? "No sales in the last 24 hours." : "No collections found."}</p>
+  if (!collections.length) return <EmptyState art={directory ? "search" : "collections"}>{daily ? "No sales in the last 24 hours" : "No collections found"}</EmptyState>
 
   return (
     <div className="market-table">

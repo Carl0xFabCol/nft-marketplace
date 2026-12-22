@@ -16,18 +16,14 @@ export function CollectionCard({ collection }: Props) {
     <article className="group flex flex-col">
       {/* Image */}
       <div className="relative aspect-square w-full overflow-hidden border-b-6 border-(--stone) bg-(--accent)/10">
-        {image_url ? (
-          <Image
-            src={image_url}
-            alt={name ?? "Collection"}
-            fill
-            unoptimized
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center text-(--muted) text-sm">No image found</div>
-        )}
+        <Image
+          src={image_url || "/art/collection-placeholder.webp"}
+          alt={name ?? "Collection"}
+          fill
+          unoptimized
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
+        />
         {is_verified && (
           <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/70 backdrop-blur px-2 py-1 text-xs">
             <BadgeCheck className="w-3.5 h-3.5 text-(--accent)" />

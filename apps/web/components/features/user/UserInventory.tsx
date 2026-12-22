@@ -1,7 +1,7 @@
 "use client"
 
 import { AnimatePresence } from "framer-motion"
-import { FaInbox } from "react-icons/fa"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { useMemo, useState, useEffect, useCallback, useRef, useSyncExternalStore } from "react"
 import { Address } from "viem"
 import { NFTCard, NftCardSkeletons } from "../nft/NftCard"
@@ -325,10 +325,7 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
       </div>
 
       {sortedNFTs.length === 0 && !isLoading && (
-        <div className="flex flex-col items-center justify-center gap-2 p-8">
-          <FaInbox className="text-4xl opacity-50" />
-          <p className="text-lg opacity-75">No items found</p>
-        </div>
+        <EmptyState art={searchQuery ? "search" : "inventory"}>{searchQuery ? "No token ID matches your search" : "No NFTs here yet"}</EmptyState>
       )}
 
       <div className="grow min-h-0 overflow-y-auto">

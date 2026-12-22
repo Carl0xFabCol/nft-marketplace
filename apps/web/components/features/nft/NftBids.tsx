@@ -5,8 +5,8 @@ import { useTx } from "@/app/context/TxContext"
 import { useAcceptTokenBid } from "@/hooks/useBidActions"
 import { useEnsureApproval } from "@/hooks/useEnsureApproval"
 import Link from "next/link"
-import { FaGavel } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { useAccount, useConnection, usePublicClient } from "wagmi"
 import { Address } from "viem"
 import { UserTokenBid } from "@/types/user.types"
@@ -171,13 +171,5 @@ export default function NFTBids({ bids, chainId, owner = false, collectionAddres
       </div>
     )
 
-  return (
-    <div className="flex w-full py-12 opacity-50 justify-center items-center flex-col">
-      <div className="flex flex-col justify-center items-center gap-2">
-        <FaGavel className="text-3xl" />
-
-        <span>No bids found</span>
-      </div>
-    </div>
-  )
+  return <EmptyState art="token-bids">No bids yet</EmptyState>
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Image from "next/image"
 import { DATA_CHAIN_ID, chainLabel } from "@/lib/chainGuard"
 import { faucetState } from "@/lib/faucet"
 import { FaucetPanel } from "@/components/faucet/FaucetPanel"
@@ -13,9 +14,10 @@ export default function FaucetPage() {
 
   return (
     <div className="frame workspace faucet">
-      <header className="mb-8">
-        <h1 className="mb-2">Faucet</h1>
-        <p className="text-(--muted) max-w-xl">Claim test funds to mint, list, bid and buy on the {chainLabel(DATA_CHAIN_ID)} testnet.</p>
+      <header className="wall-banner">
+        <div className="wall-art"><Image src="/art/faucet.webp" alt="" width={1536} height={1024} preload unoptimized /></div>
+        <h1 className="relative mb-2">Faucet</h1>
+        <p className="relative max-w-sm">Claim test funds to mint, list, bid and buy on the {chainLabel(DATA_CHAIN_ID)} testnet.</p>
       </header>
 
       {state.status === "live" ? (

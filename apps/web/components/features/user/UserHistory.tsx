@@ -4,8 +4,9 @@
 "use client"
 
 import { useState } from "react"
-import { FaExternalLinkAlt, FaInbox } from "react-icons/fa"
+import { FaExternalLinkAlt } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { useAccount } from "wagmi"
 import { RiNftFill } from "react-icons/ri"
 import Link from "next/link"
@@ -104,10 +105,7 @@ export default function UserHistory({ activity: initialActivity, userAddress, ch
 
   if (!actions.length) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 p-4">
-        <FaInbox className="text-3xl" />
-        <p>No actions found</p>
-      </div>
+      <EmptyState art="history">No activity yet</EmptyState>
     )
   }
 

@@ -4,8 +4,8 @@ import { useCancelCollectionBid } from "@/hooks/useBidActions"
 import { Collection, UserCollectionBid } from "@/types/user.types"
 import Link from "next/link"
 import { useMemo, useState } from "react"
-import { FaInbox } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { useTx } from "@/app/context/TxContext"
 import { waitForTxConfirmation } from "@/lib/tx"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
@@ -180,10 +180,7 @@ export default function UserCollectionBids({ collectionBids, collections, batchO
             )
           })}
           {!bids.length && (
-            <div className=" flex flex-col items-center justify-center gap-2 p-4">
-              <FaInbox className="text-3xl" />
-              <p>No collection bids found </p>
-            </div>
+            <EmptyState art="collection-bids">No collection bids yet</EmptyState>
           )}
         </div>
       </div>

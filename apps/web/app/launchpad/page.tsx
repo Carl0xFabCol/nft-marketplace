@@ -3,6 +3,7 @@ import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { CollectionService } from "@/services/collections.service"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { CollectionCard } from "@/components/launchpad/CollectionCard"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { CollectionsSkeleton, LaunchpadLayout, MintGrid } from "@/components/launchpad/LaunchpadLayout"
 
 export default function MintPage() {
@@ -25,7 +26,7 @@ async function CollectionsGrid() {
     sortDir: "desc",
   })
 
-  if (!collections.length) return <p className="empty">No collections available to mint yet.</p>
+  if (!collections.length) return <EmptyState art="collections">No collections available to mint yet</EmptyState>
 
   return (
     <MintGrid>
