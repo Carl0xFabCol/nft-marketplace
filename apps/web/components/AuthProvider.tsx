@@ -172,11 +172,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!entry) {
       // This wallet never signed in here (or its login expired): ask it to,
       // without touching the other wallets' logins.
-      if (promptedRef.current !== connectedWallet) {
+      if (promptedRef.current === connectedWallet) return
+      const timer = setTimeout(() => {
         promptedRef.current = connectedWallet
         if (activeWallet) setNotice({ kind: "needs-login", message: `${short(connectedWallet)} is not signed in yet. Your other wallet stays signed in.` })
-      }
-      return
+      }, 0)
+      return () => clearTimeout(timer)
     }
 
     restoringRef.current = connectedWallet
