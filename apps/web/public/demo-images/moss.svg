@@ -9,5 +9,5 @@
   <circle cx="256" cy="228" r="150" fill="url(#g)" opacity="0.9"/>
   <rect x="146" y="118" width="220" height="220" rx="36" fill="none" stroke="#eefbe9" stroke-width="10" opacity="0.55" transform="rotate(45 256 228)"/>
   <circle cx="256" cy="228" r="46" fill="#0f1f12"/>
-  <text x="256" y="452" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30" letter-spacing="6" fill="#eefbe9">HMDEMO · MOSS</text>
+  <text x="256" y="452" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="30" letter-spacing="6" fill="#eefbe9">HMDEMO Â· MOSS</text>
 </svg>
