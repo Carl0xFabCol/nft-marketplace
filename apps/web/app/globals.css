@@ -61,9 +61,24 @@ h1.address { font-family: inherit; font-weight: 500 }
 .brand svg { color: var(--accent); flex: none }
 .navigation { flex: 1; gap: 22px; justify-content: space-between; height: 100% }
 .navigation nav { height: 100%; gap: clamp(16px,2vw,36px); margin-left: 1.3vw }
-.navigation nav a { height: 100%; display: grid; align-items: center; color: var(--muted); border-bottom: 2px solid transparent }
-.navigation a:hover,.navigation a[aria-current] { color: white }
-.navigation a[aria-current] { border-color: var(--accent) }
+.navigation nav a { height: 100%; display: grid; align-items: center; color: var(--muted) }
+.navigation a:hover { color: white }
+.navigation a[aria-current] { color: var(--accent) }
+/* Main menu: the letters are windows onto one accent bar that slides behind them.
+   useNavBar.ts sets where the bar and each word are, measured from the nav. */
+@property --bar-x { syntax: "<length>"; inherits: true; initial-value: 0px }
+@property --bar-width { syntax: "<length>"; inherits: true; initial-value: 0px }
+@media (min-width: 961px) {
+  .mast:not(.home-mast) nav { position: relative; transition: --bar-x .55s cubic-bezier(.45,0,.15,1), --bar-width .55s cubic-bezier(.45,0,.15,1) }
+  .mast:not(.home-mast) nav a { transition: scale .55s cubic-bezier(.45,0,.15,1), background-color .2s }
+  .mast:not(.home-mast) nav a[aria-current] { scale: 1.14 }
+  .mast:not(.home-mast) nav[data-bar] a {
+    color: transparent;
+    background: var(--muted) linear-gradient(var(--accent) 0 0) calc(var(--bar-x) - var(--word-x, 0px)) 0 / var(--bar-width) 100% no-repeat;
+    background-clip: text;
+  }
+  .mast:not(.home-mast) nav[data-bar] a:hover { background-color: white }
+}
 .quick-search { background: #ffffff08; border: 1px solid var(--line); padding-inline: 14px; gap: 10px; height: 40px; border-radius: 10px; color: var(--muted); width: min(21vw,360px) }
 .quick-search input { background: transparent; color: white; width: 100%; outline: none; font-weight: 400 }
 .quick-search:focus-within { border-color: var(--accent) }
@@ -134,7 +149,6 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
   .navigation { display: none; position: absolute; inset: 100% 0 auto; padding: 20px 4%; height: auto; background: #081f1d; box-shadow: 0 25px 35px #0008 }
   .navigation[data-open=true],.navigation nav { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0 }
   .navigation nav a { padding: 10px; border: 0 }
-  .navigation a[aria-current] { color: var(--accent) }
   .quick-search { display: flex; width: 100% }
   .market-row { grid-template-columns: 22px minmax(0,2fr) repeat(3,minmax(0,1fr)); padding: 13px 4px }
   .market-row > :nth-child(n+6) { display: none }

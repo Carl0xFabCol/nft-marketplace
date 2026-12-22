@@ -8,6 +8,7 @@ import { useConnection } from "wagmi"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { Brand } from "./Brand"
 import ConnectWallet from "./ConnectWallet"
+import { useNavBar } from "./useNavBar"
 
 const subscribe = () => () => {}
 
@@ -57,6 +58,8 @@ export default function Header({ landing }: { landing: boolean }) {
     ...(mounted && address ? [["/user/" + address.toLowerCase(), "Portfolio"]] : []),
     ["/faucet", "Faucet"],
   ]
+  const current = links.find(([href]) => pathname === href || (href === "/collections" && pathname.startsWith("/collection/")))?.[0]
+  const nav = useNavBar(current)
   const close = () => setOpen(false)
 
   return (
@@ -64,10 +67,9 @@ export default function Header({ landing }: { landing: boolean }) {
       <div className="frame mast-inner">
         <Brand onClick={close} />
         <div id="navigation" className="navigation" data-open={open}>
-          <nav aria-label="Main">
+          <nav ref={nav} aria-label="Main">
             {links.map(([href, label]) => (
-              <Link key={href} href={href} onClick={close}
-                aria-current={pathname === href || (href === "/collections" && pathname.startsWith("/collection/")) ? "page" : undefined}>
+              <Link key={href} href={href} onClick={close} aria-current={href === current ? "page" : undefined}>
                 {label}
               </Link>
             ))}
