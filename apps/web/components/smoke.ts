@@ -119,6 +119,11 @@ type Point = { x: number; y: number }
 type Target = { texture: WebGLTexture; buffer: WebGLFramebuffer; width: number; height: number }
 type Program = { id: WebGLProgram; uniforms: Map<string, WebGLUniformLocation> }
 
+// Leaving the landing: the smoke holds while the façade fades behind it, then thins
+// out. Keep in step with [data-leaving] in transition.css and LEAVE_MS.
+const HOLD_MS = 450
+const THIN_MS = 650
+
 /**
  * Starts the smoke. Returns a cleanup function, or null when the browser cannot
  * run it. onLost reports a later failure: shaders that do not link, or a lost context.
@@ -302,13 +307,14 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
   let visible = true
   let begun = false
   let ready = false
-  // 0 to 1 while the page is being left: the smoke thins out until it is gone.
-  let thin = 0
+  // Milliseconds into the exit. It runs back if the page is not left after all.
+  let exit = 0
   function tick(now: number) {
     frame = requestAnimationFrame(tick)
     // Real time, not the capped step, so it ends with the rest of the dissolve.
     const leaving = "leaving" in document.documentElement.dataset
-    thin = Math.min(1, Math.max(0, thin + (leaving ? 1 : -1) * (now - last) / 800))
+    exit = Math.min(HOLD_MS + THIN_MS, Math.max(0, exit + (leaving ? 1 : -1) * (now - last)))
+    const thin = Math.max(0, exit - HOLD_MS) / THIN_MS
     const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000))
     last = now
     clock += dt
