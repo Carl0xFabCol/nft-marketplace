@@ -72,6 +72,7 @@ function setup(s: Setup) {
 
   const dispatched: ParsedEvent[] = []
   const handlerRegistry = {
+    prepare: vi.fn(async () => {}),
     dispatch: vi.fn(async (e: ParsedEvent) => {
       calls.push(`dispatch ${e.blockNumber}`)
       if (s.failOn?.(e)) throw new Error(`handler failed at ${e.blockNumber}`)
@@ -88,11 +89,9 @@ function setup(s: Setup) {
 
   const collectionState: Record<string, number> = { ...(s.collectionState ?? {}) }
   const contractStateRepo = {
-    getContractState: vi.fn(async (addr: string) =>
-      addr in collectionState ? { contract_address: addr, chain_id: CHAIN, last_block: collectionState[addr] } : null,
-    ),
-    upsertContractState: vi.fn(async (addr: string, _c: number, block: number) => {
-      collectionState[addr] = block
+    getLastBlocks: vi.fn(async () => new Map(Object.entries(collectionState))),
+    upsertContractStates: vi.fn(async (addresses: string[], _c: number, block: number) => {
+      for (const address of addresses) collectionState[address] = block
     }),
   }
   const collectionsRepo = { getAll: vi.fn(async () => s.collections ?? []) }
@@ -208,7 +207,7 @@ describe("IndexerOrchestrator cursor (IDX-2 / IDX-3)", () => {
     expect(t.collectionState[ahead]).toBe(110)
     // Registered at 115 (implicit cursor 114): a failure at 107 must not write 106 for it.
     expect(t.collectionState[fresh]).toBeUndefined()
-    expect(t.contractStateRepo.upsertContractState).toHaveBeenCalledTimes(1)
+    expect(t.contractStateRepo.upsertContractStates).toHaveBeenCalledExactlyOnceWith([COLLECTION], CHAIN, 106)
   })
 })
 
@@ -315,7 +314,7 @@ describe("IndexerOrchestrator reorg detection (IDX-3, last_block_hash)", () => {
     expect(t.fetchChunk).not.toHaveBeenCalled()
     expect(t.dispatched).toEqual([])
     expect(t.updateLastBlock).not.toHaveBeenCalled()
-    expect(t.contractStateRepo.upsertContractState).not.toHaveBeenCalled()
+    expect(t.contractStateRepo.upsertContractStates).not.toHaveBeenCalled()
     expect(t.state).toEqual({ last_block: 100, last_block_hash: hashOf(100n, 1) })
   })
 

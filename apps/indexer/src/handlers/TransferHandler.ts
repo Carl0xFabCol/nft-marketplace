@@ -52,7 +52,21 @@ export class TransferHandler implements IEventHandler<TransferArgs> {
     private seaportRepo?: SeaportRepository,
   ) {}
 
+  /** A mint needs its metadata; the other transfers almost never do. */
+  async prepare(events: ParsedEvent<TransferArgs>[]): Promise<void> {
+    await this.metadataFetcher.prefetch(
+      events
+        .filter((event) => String(event.args.from).toLowerCase() === ZERO_ADDRESS)
+        .map((event) => ({ collectionAddress: event.contractAddress, tokenId: event.args.tokenId.toString() })),
+    )
+  }
+
   async handle(event: ParsedEvent<TransferArgs>): Promise<void> {
+    // Independent and idempotent writes: if either fails, the retry repeats both.
+    await Promise.all([this.recordOwner(event), this.recordActivity(event)])
+  }
+
+  private async recordOwner(event: ParsedEvent<TransferArgs>): Promise<void> {
     const { from, to, tokenId } = event.args
     const collectionAddress = String(event.contractAddress)
     const tokenIdString = tokenId.toString()
@@ -109,14 +123,18 @@ export class TransferHandler implements IEventHandler<TransferArgs> {
     if (this.seaportRepo && !isMint) {
       await this.seaportRepo.recordTransfer(collectionAddress, tokenIdString, isBurn ? ZERO_ADDRESS : to)
     }
+  }
 
-    // Record the activity (upsert for idempotency on crash/restart)
+  /** Upsert, for idempotency on crash or restart. */
+  private async recordActivity(event: ParsedEvent<TransferArgs>): Promise<void> {
+    const from = String(event.args.from).toLowerCase()
+    const to = String(event.args.to).toLowerCase()
     await this.activityRepo.insert({
       event: "TRANSFER",
-      collectionAddress: collectionAddress.toLowerCase(),
-      tokenId: tokenIdString,
-      from: isMint ? undefined : String(from).toLowerCase(),
-      to: isBurn ? undefined : String(to).toLowerCase(),
+      collectionAddress: String(event.contractAddress).toLowerCase(),
+      tokenId: event.args.tokenId.toString(),
+      from: from === ZERO_ADDRESS ? undefined : from,
+      to: to === ZERO_ADDRESS ? undefined : to,
       txHash: String(event.transactionHash),
       createdAt: new Date(event.blockTimestamp * 1000),
       logIndex: event.logIndex,

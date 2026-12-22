@@ -26,6 +26,9 @@ export class ViemRpcProvider implements IRpcProvider {
     this.client = createPublicClient({
       // ADDR-3: chainId is required; getViemChain throws on an unknown id.
       chain: config.chain ?? getViemChain(config.chainId),
+      // Reads made at the same time travel in one eth_call where the chain has
+      // Multicall3 (Sepolia); elsewhere viem sends them one by one.
+      batch: { multicall: true },
       transport: http(config.url, {
         timeout: 30_000, // 30s timeout
         ...(config.headers && {

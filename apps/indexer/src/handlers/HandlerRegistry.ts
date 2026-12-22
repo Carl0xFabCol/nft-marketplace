@@ -42,6 +42,27 @@ export class HandlerRegistry {
   }
 
   /**
+   * Lets the handlers read ahead for events about to be dispatched. It only
+   * saves time, so a failure is logged and the events go on as usual.
+   */
+  async prepare(events: ParsedEvent[]): Promise<void> {
+    const byKey = new Map<string, ParsedEvent[]>()
+    for (const event of events) {
+      const key = this.getKey(event.contractName, event.eventName)
+      const group = byKey.get(key)
+      if (group) group.push(event)
+      else byKey.set(key, [event])
+    }
+    for (const [key, group] of byKey) {
+      try {
+        await this.handlers.get(key)?.prepare?.(group)
+      } catch (error) {
+        logger.warn({ key, error: error instanceof Error ? error.message : String(error) }, "⚠️  Handler could not read ahead")
+      }
+    }
+  }
+
+  /**
    * Dispatch an event to the appropriate handler.
    * If no handler exists for the event, logs a warning.
    */

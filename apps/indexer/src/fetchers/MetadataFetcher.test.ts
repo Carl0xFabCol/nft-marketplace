@@ -58,3 +58,31 @@ describe("getRoyaltyBps (S5)", () => {
     expect(await absurd.getRoyaltyBps("0x00000000000000000000000000000000000000bb")).toBe(0)
   })
 })
+
+describe("prefetch", () => {
+  it("reads each token once, several at a time, and serves it to getNFTData once", async () => {
+    let active = 0
+    let peak = 0
+    const readContract = vi.fn(async ({ args }: { args: [bigint] }) => {
+      peak = Math.max(peak, ++active)
+      await new Promise((resolve) => setTimeout(resolve, 5))
+      active--
+      return `https://example.com/${args[0]}.json`
+    })
+    vi.stubGlobal("fetch", vi.fn(async (uri: string) => ({ ok: true, json: async () => ({ name: uri }) })))
+    const fetcher = new MetadataFetcher({ readContract } as never)
+
+    const tokens = Array.from({ length: 20 }, (_, i) => ({ collectionAddress: collection, tokenId: String(i) }))
+    await fetcher.prefetch([...tokens, tokens[0]])
+    expect(readContract).toHaveBeenCalledTimes(20)
+    expect(peak).toBeGreaterThan(1)
+
+    const data = await fetcher.getNFTData(collection.toUpperCase().replace("0X", "0x") as Address, "7")
+    expect(data.metadata).toEqual({ name: "https://example.com/7.json" })
+    expect(readContract).toHaveBeenCalledTimes(20)
+
+    // Used up: a later read goes to the chain again.
+    await fetcher.getNFTData(collection, "7")
+    expect(readContract).toHaveBeenCalledTimes(21)
+  })
+})

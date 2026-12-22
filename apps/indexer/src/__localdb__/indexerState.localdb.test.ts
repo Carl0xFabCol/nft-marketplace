@@ -2,7 +2,7 @@
 // the real IndexerStateRepository. Chain 11155111 so a restored 99801 cursor is
 // never touched.
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { HAS_LOCALDB, localClient } from "./localdb"
+import { HAS_LOCALDB, localClient, testAddress } from "./localdb"
 
 const CHAIN = 11155111
 
@@ -37,5 +37,23 @@ describe.runIf(HAS_LOCALDB)("indexer_state cursor + hash on a real database", ()
 
     await expect(repo.updateLastBlock(CHAIN, 130, "0x1234")).rejects.toMatchObject({ code: "23514" })
     expect(typeof (await repo.getState(CHAIN))?.chain_id).toBe("number")
+  })
+})
+
+describe.runIf(HAS_LOCALDB)("contract_indexer_state cursors on a real database", () => {
+  const [a, b, unseen] = ["cursor-a", "cursor-b", "cursor-new"].map(testAddress)
+
+  afterAll(async () => {
+    await localClient().from("contract_indexer_state").delete().eq("chain_id", CHAIN).in("contract_address", [a, b])
+  })
+
+  it("moves several cursors in one request and leaves out contracts without one", async () => {
+    const { ContractIndexerStateRepository } = await import("../persistence/ContractIndexerStateRepository")
+    const repo = new ContractIndexerStateRepository(localClient())
+    await repo.upsertContractStates([a, b], CHAIN, 100)
+    await repo.upsertContractStates([a.toUpperCase().replace("0X", "0x")], CHAIN, 120)
+
+    const blocks = await repo.getLastBlocks([a, b, unseen], CHAIN)
+    expect([blocks.get(a), blocks.get(b), blocks.has(unseen)]).toEqual([120, 100, false])
   })
 })
