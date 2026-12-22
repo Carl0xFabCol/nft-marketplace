@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
-import { createPublicClient, http } from "viem"
-import { SUPPORTED_CHAINS } from "@/lib/chains"
+import { createPublicClient, fallback, http } from "viem"
+import { BACKUP_RPC_URLS, SUPPORTED_CHAINS } from "@/lib/chains"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { env } from "@/lib/env"
 import { createSupabaseAdmin } from "@/lib/supabase/admin"
@@ -19,14 +19,23 @@ export const dynamic = "force-dynamic"
 
 const TTL_MS = 10_000
 
+// One short try per node. With retries, viem waits as long as a busy node asks for:
+// minutes at times, and then an old cursor was compared with a new head.
+const READ_MS = 5_000
+
 const chain = SUPPORTED_CHAINS.find((c) => c.id === DATA_CHAIN_ID)
-const client = chain ? createPublicClient({ chain, transport: http(env.RPC_URL, { timeout: 5_000 }) }) : null
+const client = chain
+  ? createPublicClient({
+      chain,
+      transport: fallback([env.RPC_URL, BACKUP_RPC_URLS[chain.id]].map((url) => http(url, { timeout: READ_MS })), { retryCount: 0 }),
+    })
+  : null
 
 let cached: { at: number; payload: IndexerStatusPayload } | null = null
 let inflight: Promise<IndexerStatusPayload> | null = null
 
 async function readIndexedBlock(): Promise<string | null> {
-  const { data, error } = await createSupabaseAdmin().from("indexer_state").select("last_block").eq("chain_id", DATA_CHAIN_ID).maybeSingle()
+  const { data, error } = await createSupabaseAdmin().from("indexer_state").select("last_block").eq("chain_id", DATA_CHAIN_ID).abortSignal(AbortSignal.timeout(READ_MS)).maybeSingle()
   if (error) throw error
   return data?.last_block === null || data?.last_block === undefined ? null : String(data.last_block)
 }

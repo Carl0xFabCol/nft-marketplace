@@ -54,6 +54,11 @@ export function nativeCurrency(chainId: number = CHAIN_ID) {
   return chain.nativeCurrency
 }
 
+/** A second public node per chain. They limit shared servers, such as those of Vercel. */
+export const BACKUP_RPC_URLS: Record<number, string> = {
+  [sepolia.id]: "https://ethereum-sepolia-rpc.publicnode.com",
+}
+
 /** Explorer base URL per chain id. */
 export const EXPLORER_URLS: Record<number, string> = {
   [sepolia.id]: "https://sepolia.etherscan.io",
