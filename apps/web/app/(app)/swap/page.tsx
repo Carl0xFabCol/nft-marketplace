@@ -1,0 +1,15 @@
+import type { Metadata } from "next"
+import { ArrowUpRight, ArrowDownUp, Plus, Waves } from "lucide-react"
+import { DATA_CHAIN_ID, chainLabel } from "@/lib/chainGuard"
+import { MARKET_SUITE } from "@/lib/marketSuite"
+
+export const metadata: Metadata = { title: "Swap", description: "Intercambia tokens y administra liquidez Uniswap en Sepolia." }
+
+const UNISWAP = "https://app.uniswap.org/"
+
+export default function SwapPage() {
+  const sepolia = DATA_CHAIN_ID === 11155111
+  const swapUrl = `${UNISWAP}swap?chain=sepolia${MARKET_SUITE.token ? `&outputCurrency=${MARKET_SUITE.token}` : ""}`
+  const poolUrl = `${UNISWAP}positions?chain=sepolia`
+  return <div className="frame workspace"><header className="wall-banner"><h1 className="relative mb-2">Swap</h1><p className="relative max-w-lg">Intercambios y liquidez en Uniswap. El router universal puede buscar rutas entre pools V2, V3 y V4 dentro de una transacción.</p></header><div className="grid gap-5 lg:grid-cols-2"><section className="card rounded-2xl border border-(--text)/15 p-6"><div className="flex items-center gap-3"><ArrowDownUp /><h2 className="text-2xl">Intercambiar</h2></div><p className="mt-3 text-sm text-(--muted)">Abre Swap en la interfaz oficial de Uniswap conectada a {chainLabel(DATA_CHAIN_ID)}. Allí puedes elegir los tokens, revisar la ruta disponible y confirmar en tu wallet.</p><a className="action mt-6 inline-flex items-center gap-2" href={swapUrl} target="_blank" rel="noreferrer">Abrir Uniswap Swap <ArrowUpRight size={16} /></a></section><section className="card rounded-2xl border border-(--text)/15 p-6"><div className="flex items-center gap-3"><Plus /><h2 className="text-2xl">Añadir liquidez</h2></div><p className="mt-3 text-sm text-(--muted)">Al crear una posición puedes escoger versión. V2 usa liquidez de rango completo; V3 permite concentrar capital entre un precio mínimo y máximo.</p><a className="action mt-6 inline-flex items-center gap-2" href={poolUrl} target="_blank" rel="noreferrer">Abrir posiciones <ArrowUpRight size={16} /></a></section></div><section className="card mt-5 rounded-2xl border border-(--text)/15 p-6"><div className="flex items-center gap-3"><Waves /><h2 className="text-xl">Versiones disponibles</h2></div><div className="mt-5 grid gap-3 md:grid-cols-3">{[["V2", "Pool clásica", "Rango completo, con depósitos proporcionales al precio actual."], ["V3", "Liquidez concentrada", "Elige rango y nivel de comisión para tu posición."], ["V4", "Liquidez concentrada con hooks", "Versión reciente del protocolo; sus pools y funciones disponibles dependen de la interfaz y el despliegue de Sepolia."]].map(([version, title, detail]) => <article className="rounded-xl border border-(--text)/10 p-4" key={version}><span className="text-xs text-(--muted)">{version}</span><h3 className="mt-2 text-lg">{title}</h3><p className="mt-2 text-sm text-(--muted)">{detail}</p></article>)}</div>{!sepolia && <p className="mt-4 text-sm">La cadena seleccionada no es Sepolia; cambia la red en la wallet para usar los despliegues oficiales indicados.</p>}</section></div>
+}

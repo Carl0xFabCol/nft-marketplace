@@ -1,0 +1,19 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "deployer": "0xCF966E2408ee7b37572EEcF538Cfc09dD7D5a53a",
+  "deployBlock": 12392215,
+  "token": "0x3EbA7Ae98B6223a8a4568c4Db9c11AF72368f1f8",
+  "airdrop": "0xC0BC47668788b6E689141bA8c1fcFa5475c33744",
+  "staking": "0x5b3326b0b3B5F3aA239AB326bE86aC6115B2090E",
+  "initialSupply": "1000000000",
+  "airdropFunded": "100000000",
+  "stakingFunded": "100000000",
+  "transactions": [
+    "0xff011e117449a20ecc6d29434a61634583cddedf7a07fe87752b25c239f98fc8",
+    "0x8400dace88b6fe3b8c4e4f518758b819a5168703b134acdae6c807c51f8ffd01",
+    "0x05f6a079a136b650e55721601b908065b4a04ab0a776f2d88c72f115546dc2a0",
+    "0x504bc6cd70fa686df274b679617e1c2d81ac56dee3f368972cb61e98771a25ca",
+    "0xf17a7980aa19a87db7aaf9635a15fd2682e3e165bede1383815520ad7d5be0a5"
+  ]
+}

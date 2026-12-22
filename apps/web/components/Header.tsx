@@ -78,6 +78,9 @@ export default function Header({ landing = false, account, wallet }: HeaderProps
     ["/explore", "Explore"],
     ["/collections", "Collections"],
     ["/launchpad", "Launchpad"],
+    ["/swap", "Swap"],
+    ["/staking", "Staking"],
+    ["/airdrop", "Airdrop"],
     ...(account ? [["/user/" + account.toLowerCase(), "Portfolio"]] : []),
     ["/faucet", "Faucet"],
   ]

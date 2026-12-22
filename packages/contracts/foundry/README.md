@@ -22,6 +22,34 @@ LaunchPad ──▶ deploys Hyperc (ERC-721) collections and registers them in C
 | `Faucet.sol` | Ownerless testnet faucet |
 | `BoundedStaticCall.sol` | Bounded static calls to untrusted collections |
 
+## MARKET and Sepolia DeFi
+
+The MARKET suite lives in `src/MarketToken.sol`, `src/MarketAirdrop.sol`, and
+`src/MarketStaking.sol`. Deploy all three and fund the public airdrop and
+staking reserve with:
+
+```bash
+forge script script/DeployMarketSuite.s.sol:DeployMarketSuite \
+  --rpc-url sepolia --broadcast --slow --gas-estimate-multiplier 1000
+```
+
+The command reads `PRIVATE_KEY` from the ignored `.env`. Defaults fund each
+contract with 100 million MARKET; set `AIRDROP_FUND` or `STAKING_FUND` to
+different whole-token amounts if needed. Confirm the transaction receipts
+before using the addresses. The current Sepolia deployment is recorded in
+[`deployments/market-suite-sepolia.json`](deployments/market-suite-sepolia.json).
+
+The Marketplace's Swap page opens the official Uniswap interface on Sepolia.
+Uniswap's Universal Router routes trades across supported v2, v3 and v4 pools;
+its Position interface provides pool creation and liquidity management. V2
+uses full-range liquidity, while v3/v4 use concentrated liquidity. Current
+official v4 Sepolia deployments include PoolManager
+`0xE03A1074c86CFeDd5C142C4F04F1a1536e203543`, PositionManager
+`0x429ba70129df741B2Ca2a85BC3A2a3328e5c09b4`, and Universal Router 2.1.2
+`0x7E4f6c5e954Da5c61B3423D81E2277431Ac043f3`. See the
+[Uniswap v4 deployment list](https://developers.uniswap.org/docs/protocols/v4/deployments)
+for the current contract set.
+
 Things to know when integrating:
 
 - **NFT approvals go to MarketplaceCore**, not to the router.
