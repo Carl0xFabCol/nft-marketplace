@@ -79,12 +79,13 @@ export default function Header({ landing = false, account, wallet }: HeaderProps
     ["/collections", "Collections"],
     ["/launchpad", "Launchpad"],
     ["/swap", "Swap"],
+    ["/pools", "Pools"],
     ["/staking", "Staking"],
     ["/airdrop", "Airdrop"],
     ...(account ? [["/user/" + account.toLowerCase(), "Portfolio"]] : []),
     ["/faucet", "Faucet"],
   ]
-  const current = links.find(([href]) => pathname === href || (href === "/collections" && pathname.startsWith("/collection/")))?.[0]
+  const current = links.find(([href]) => pathname === href || (href === "/collections" && pathname.startsWith("/collection/")) || (["/swap", "/pools"].includes(href) && pathname.startsWith(href + "/")))?.[0]
   const nav = useNavBar(current)
   useNavMorph(landing, nav)
   const close = () => setOpen(false)

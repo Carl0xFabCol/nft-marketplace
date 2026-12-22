@@ -1,0 +1,77 @@
+/* The pages about liquidity. They also use bays.css. */
+.pool-title { margin-bottom: 34px }
+.pool-title p { color: var(--muted); margin-top: 6px; max-width: 62ch }
+.pool-head h1 { display: flex; align-items: center; gap: 16px; font-size: clamp(34px,3.2vw,54px) }
+.pool-head h1 .token-mark { width: 46px; height: 55px; border-bottom-width: 4px }
+.pool-head dd small { display: block; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 5px }
+.pool-head dl { align-items: stretch }
+.pool-grid { display: grid; grid-template-columns: minmax(0,1.75fr) minmax(300px,1fr); gap: clamp(28px,4vw,72px); margin-top: 14px }
+.pool-grid > .receipt { gap: 22px }
+.pool-grid > div > section > h2:first-child { line-height: 1.15 }
+.pool-table .market-row { grid-template-columns: 30px minmax(0,1.7fr) repeat(4,minmax(0,1fr)) 18px }
+.pool-table .unit { white-space: nowrap }
+.ranking-head .action { color: var(--bg) }
+
+.pair-choice { min-width: 190px; min-height: 58px; color: var(--text); font-size: 17px; font-weight: 500 }
+.pair-choice:enabled:hover { filter: none; border-color: #bcffef70 }
+.tiers { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 10px }
+.tiers button { display: grid; gap: 4px; align-content: start; padding: 13px 14px; text-align: left; background: none; color: var(--muted); border: 1px solid var(--line); border-bottom: 4px solid #2b4a41; border-radius: 8px 8px 0 0; font-size: 12.5px; line-height: 1.4 }
+.tiers button:enabled:hover { filter: none; border-color: #bcffef45; border-bottom-color: var(--stone) }
+.tiers button[aria-pressed=true] { background: #96fce40f; border-color: #91e6cf66; border-bottom-color: var(--accent) }
+.tiers b { font-size: 19px; font-weight: 600; color: var(--text) }
+.tiers small { color: var(--accent); font-size: 12px }
+
+/* Liquidity as a colonnade: a column for each stretch of prices, on the ledge of the wall. */
+.colonnade .plot { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 230px; padding-top: 30px; border-bottom: var(--ledge); touch-action: pan-y }
+.column { flex: 1; height: 100%; display: flex; align-items: flex-end }
+.column i { display: block; width: 100%; max-width: 24px; margin-inline: auto; border-radius: 3px 3px 0 0; background: linear-gradient(90deg,#33544a,#47695d 38%,#24403a) }
+.column[data-in] i { background: linear-gradient(90deg,#7cd3bb,#a3efdb 38%,#5aa891) }
+.column[data-pointed] i { filter: brightness(1.25) }
+.now { position: absolute; top: 0; bottom: 0; width: 1px; background: #f3fcf9a0; pointer-events: none; z-index: 1 }
+.now b { position: absolute; top: 0; left: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 6px var(--bg), 0 0 6px var(--bg) }
+.handle { position: absolute; z-index: 2; top: 26px; bottom: -6px; width: 28px; margin-left: -14px; background: none; cursor: ew-resize; touch-action: none }
+.handle::before { content: ""; position: absolute; inset: 0 13px; background: var(--accent) }
+.handle::after { content: ""; position: absolute; left: 7px; top: 42%; width: 14px; height: 30px; border-radius: 4px; background: var(--accent); box-shadow: 0 0 0 3px var(--bg), inset 4px 0 0 -3px var(--bg), inset -4px 0 0 -3px var(--bg) }
+.colonnade figcaption { display: flex; justify-content: space-between; gap: 12px; padding-top: 9px; font-size: 12.5px; color: var(--muted) }
+.price-field { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; text-align: center }
+.price-field:focus-within { border-color: var(--accent) }
+.price-field > div { display: flex; align-items: center; gap: 8px }
+.price-field input { width: 100%; background: none; outline: none; text-align: center; font-size: 20px; font-weight: 500 }
+.price-field button { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: #1d4137; color: var(--accent) }
+
+.positions { display: grid; gap: 14px; margin: 10px 0 40px }
+.positions h2 { font: 400 clamp(26px,2.2vw,36px)/1.15 var(--serif) }
+.position { display: grid; grid-template-columns: minmax(170px,.9fr) minmax(0,3fr) auto; gap: 14px 30px; align-items: center; padding: 18px 0; border-top: 3px solid var(--stone) }
+.position + .position { border-top: 1px solid var(--line); margin-top: -14px }
+.position dl { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 18px; font-size: 14px }
+.position dt { font-size: 12.5px; color: var(--muted); margin-bottom: 3px }
+.position dd { font-weight: 500 }
+.position dd > * { display: block }
+.position dd small { font-size: 12.5px; font-weight: 400; margin-top: 2px }
+.in-range { color: var(--accent) }
+.position > .note { grid-column: 1 / -1 }
+input[type=range] { appearance: none; width: 100%; height: 30px; background: linear-gradient(var(--stone) 0 0) center / 100% 4px no-repeat; cursor: pointer }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 18px; height: 30px; border-radius: 5px; background: var(--accent); box-shadow: 0 0 0 3px var(--bg-secondary) }
+input[type=range]::-moz-range-thumb { width: 18px; height: 30px; border: 0; border-radius: 5px; background: var(--accent); box-shadow: 0 0 0 3px var(--bg-secondary) }
+
+@media (max-width: 960px) {
+  .pool-table .market-row { grid-template-columns: 22px minmax(0,2fr) repeat(3,minmax(0,1fr)) }
+}
+@media (max-width: 1080px) {
+  .position { grid-template-columns: minmax(0,1fr) auto }
+  .position dl { grid-column: 1 / -1; grid-row: 2 }
+}
+@media (max-width: 900px) {
+  .pool-grid { grid-template-columns: minmax(0,1fr) }
+}
+@media (max-width: 680px) {
+  .pool-table .market-row { grid-template-columns: minmax(0,1.5fr) repeat(2,minmax(0,1fr)) }
+  .pool-table .pair-mark { display: none }
+  .pool-table .unit { white-space: normal }
+  .position { grid-template-columns: minmax(0,1fr) }
+  .position dl { grid-row: auto; grid-template-columns: 1fr 1fr }
+  .position dl > :first-child { grid-column: 1 / -1 }
+  .pool-head h1 .token-mark { width: 36px; height: 43px }
+  .colonnade .plot { height: 180px }
+  .column { min-width: 0 }
+}
