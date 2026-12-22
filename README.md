@@ -21,6 +21,8 @@ It is built as a portfolio project with the focus on **correctness across the se
 - Token bids and collection bids (with quantity). Acceptance uses on-chain quotes with slippage bounds, so a fee or royalty change can never underpay the seller.
 - ERC-2981 royalties with per-collection fallback and override.
 - LaunchPad for deploying new collections.
+- Swaps and liquidity in Uniswap v4 pools, from the app's own interface: best route, new pools, price ranges, fees to collect.
+- Staking of MARKET, the protocol token, which pays the fees of the marketplace in ETH ([review of the contract](docs/STAKING_AUDIT.md)).
 - Reads come from an indexed Postgres model (fast); writes go straight to the contracts.
 
 ## Architecture
@@ -112,7 +114,7 @@ cd nft-marketplace
 pnpm install --frozen-lockfile
 ```
 
-**Tests and checks (no secrets, no network).** CI runs these, plus a database job and non-blocking Seaport fork tests:
+**Tests and checks (no secrets, no network).** CI runs these, plus a database job and non-blocking fork tests of Seaport and Uniswap:
 
 ```bash
 pnpm turbo run typecheck
