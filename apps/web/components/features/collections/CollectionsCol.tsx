@@ -4,18 +4,55 @@ import Link from "next/link"
 import Image from "next/image"
 import { BadgeCheck, ChevronRight } from "lucide-react"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { Bone, COLLECTION_PLACEHOLDERS } from "@/components/ui/Skeleton"
 import type { Collection } from "@/types/user.types"
 import type { CollectionWith24hStats } from "@/services/collections.service"
 import { formatEtherText, formatWei } from "@/lib/wei"
 
+type Mode = "directory" | "daily" | "top"
+
 interface Props {
   collections: (Collection | CollectionWith24hStats)[]
-  mode?: "directory" | "daily" | "top"
+  mode?: Mode
   offset?: number
 }
 
 function price(value: string) {
   return value === "-" ? "—" : <>{value} <NativeSymbol className="unit" /></>
+}
+
+function Labels({ mode }: { mode: Mode }) {
+  const daily = mode === "daily"
+  return (
+    <div className="market-row labels">
+      <span>#</span><span>Collection</span><span>Floor price</span><span>{daily ? "24h volume" : "Total volume"}</span>
+      <span>{mode === "directory" ? "Top bid" : daily ? "24h sales" : "Sales"}</span><span>Royalty</span><span>Supply</span>
+    </div>
+  )
+}
+
+export function CollectionsColSkeleton({ mode = "directory" }: { mode?: Mode }) {
+  const amount = <Bone>0.000 <span className="unit">ETH</span></Bone>
+  return (
+    <div className="market-table">
+      <Labels mode={mode} />
+      {COLLECTION_PLACEHOLDERS.map(index => (
+        <div className="market-row" key={index}>
+          <span>{index + 1}</span>
+          <span className="collection-id">
+            <span className="avatar" />
+            <span className="truncate"><Bone>Collection name</Bone><small><Bone>SYMB</Bone></small></span>
+          </span>
+          <span>{amount}</span>
+          <span>{amount}</span>
+          <span>{mode === "directory" ? amount : <Bone>00</Bone>}</span>
+          <span><Bone>0.0%</Bone></span>
+          <span><Bone>0,000</Bone></span>
+          <ChevronRight size={16} />
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export default function CollectionsCol({ collections, mode = "directory", offset = 0 }: Props) {
@@ -25,10 +62,7 @@ export default function CollectionsCol({ collections, mode = "directory", offset
 
   return (
     <div className="market-table">
-      <div className="market-row labels">
-        <span>#</span><span>Collection</span><span>Floor price</span><span>{daily ? "24h volume" : "Total volume"}</span>
-        <span>{directory ? "Top bid" : daily ? "24h sales" : "Sales"}</span><span>Royalty</span><span>Supply</span>
-      </div>
+      <Labels mode={mode} />
       {collections.map((item, index) => {
         const name = item.name || item.symbol || "Untitled"
         const stats = "volume_24h" in item ? item : null

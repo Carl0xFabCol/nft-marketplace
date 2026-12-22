@@ -1,10 +1,8 @@
-import { Suspense } from "react"
 import { notFound } from "next/navigation"
 import { isAddress } from "viem"
 import { NFTService } from "@/services/nft.service"
 import { DEFAULT_CHAIN_ID } from "@marketplace/shared"
 import NFTDetail from "@/components/features/nft/NftDetail"
-import { NFTDetailSkeleton } from "@/components/features/nft/NftDetailSkeleton"
 
 interface NFTPageProps {
   params: Promise<{
@@ -32,9 +30,7 @@ export default async function NFTPage({ params }: NFTPageProps) {
 
   return (
     <div className="frame workspace token">
-      <Suspense fallback={<NFTDetailSkeleton />}>
-        <NFTDetail nft={nftData} chainId={chainId} />
-      </Suspense>
+      <NFTDetail nft={nftData} chainId={chainId} />
     </div>
   )
 }

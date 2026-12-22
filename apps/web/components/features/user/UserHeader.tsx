@@ -8,6 +8,7 @@ import { Address } from "viem"
 import { explorerAddressUrl, explorerTokenUrl } from "@/lib/chains"
 import { Collection, UserProfile } from "@/types/user.types"
 import { IpfsImage } from "@/components/features/nft/IpfsImage"
+import { Bone } from "@/components/ui/Skeleton"
 import { ViewType } from "./UserDashboard"
 
 interface UserHeaderProps {
@@ -21,9 +22,11 @@ interface UserHeaderProps {
   profile: UserProfile | null
   isOwner: boolean
   onEditProfile: () => void
+  /** The profile is not known yet. */
+  loading?: boolean
 }
 
-export default function UserHeader({ userAddress, selectedCollection, collections, currentView, onViewChange, onToggleSidebar, showSidebar, profile, isOwner, onEditProfile }: UserHeaderProps) {
+export default function UserHeader({ userAddress, selectedCollection, collections, currentView, onViewChange, onToggleSidebar, showSidebar, profile, isOwner, onEditProfile, loading }: UserHeaderProps) {
   const copyToClipboard = (value: string) => {
     navigator.clipboard.writeText(value)
   }
@@ -40,7 +43,7 @@ export default function UserHeader({ userAddress, selectedCollection, collection
             <div className="niche h-20 w-16 sm:h-29 sm:w-24 shrink-0 overflow-hidden bg-(--bg-secondary)">
               {profile?.avatar_url ? (
                 <IpfsImage src={profile.avatar_url} alt={profile.username ?? "Profile picture"} className="h-full w-full object-cover" />
-              ) : (
+              ) : !loading && (
                 <div className="flex h-full w-full items-center justify-center">
                   <FaUser className="text-2xl opacity-40" />
                 </div>
@@ -48,7 +51,7 @@ export default function UserHeader({ userAddress, selectedCollection, collection
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className={`max-w-full truncate ${profile?.username ? "text-2xl sm:text-4xl" : "address text-xl sm:text-3xl"}`}>{profile?.username || `${String(userAddress)?.slice(0, 7)}...${String(userAddress)?.slice(-7)}`}</h1>
+                <h1 className={`max-w-full truncate ${profile?.username ? "text-2xl sm:text-4xl" : "address text-xl sm:text-3xl"}`}>{loading ? <Bone>0x00000...0000000</Bone> : profile?.username || `${String(userAddress)?.slice(0, 7)}...${String(userAddress)?.slice(-7)}`}</h1>
                 <button aria-label="Copy wallet address" onClick={() => copyToClipboard(userAddress)} className="bg-transparent! text-(--text)! hover:opacity-75!">
                   <FiCopy className="text-sm" />
                 </button>

@@ -8,7 +8,7 @@ import { IoIosArrowDown } from "react-icons/io"
 import { useAccount } from "wagmi"
 import { erc721Abi, Address } from "viem"
 import { useReadContract } from "wagmi"
-import { NFTCard } from "@/components/features/nft/NftCard"
+import { NFTCard, NftCardSkeletons } from "@/components/features/nft/NftCard"
 import CollectionBids from "./CollectionBids"
 import { BuyCard } from "./BuyCard"
 import { BidCard } from "./BidCard"
@@ -321,12 +321,11 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
                   />
                 ))}
               </AnimatePresence>
+              {isLoading && (hasMore || !sortedNFTs.length) && <NftCardSkeletons count={12} />}
             </div>
 
             {hasMore && (
-              <div ref={observerRef} className="w-full h-10 flex items-center justify-center">
-                {isLoading && <span>Loading more...</span>}
-              </div>
+              <div ref={observerRef} role="status" className="h-10"><span className="sr-only">{isLoading && "Loading more"}</span></div>
             )}
 
             {!hasMore && nfts.length > 0 && <p className="text-center py-4 opacity-50">No more NFTs to load</p>}

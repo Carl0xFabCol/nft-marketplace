@@ -3,7 +3,7 @@ import Link from "next/link"
 import { Brand } from "@/components/Brand"
 import { Facade } from "@/components/Facade"
 import { PatronsHero } from "@/components/PatronsHero"
-import { CollectionTiles } from "@/components/features/collections/CollectionTiles"
+import { CollectionTiles, CollectionTilesSkeleton } from "@/components/features/collections/CollectionTiles"
 import { CollectionService } from "@/services/collections.service"
 import { getServerSupabase } from "@/lib/supabase/server"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
@@ -65,7 +65,7 @@ export default function Home() {
               <Link href="/collections">View all collections</Link>
             </div>
           </div>
-          <Suspense fallback={<div className="tiles" role="status" aria-label="Loading collections" />}>
+          <Suspense fallback={<CollectionTilesSkeleton />}>
             <Highlights />
           </Suspense>
         </section>

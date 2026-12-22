@@ -4,6 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { BadgeCheck } from "lucide-react"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { Bone, COLLECTION_PLACEHOLDERS, LoadingMark } from "@/components/ui/Skeleton"
 import { formatEtherText, formatWei } from "@/lib/wei"
 import type { Collection } from "@/types/user.types"
 
@@ -33,5 +34,28 @@ export function CollectionTiles({ collections }: { collections: Collection[] }) 
         )
       })}
     </div>
+  )
+}
+
+export function CollectionTilesSkeleton() {
+  const amount = <Bone>0.000 <span>ETH</span></Bone>
+  return (
+    <>
+      <div className="tiles">
+        {COLLECTION_PLACEHOLDERS.map(i => (
+          <div className="tile" key={i}>
+            <div className="tile-art" />
+            <div className="tile-body">
+              <h3><Bone>Collection</Bone></h3>
+              <dl>
+                <div><dt>Floor price</dt><dd>{amount}</dd></div>
+                <div><dt>Total volume</dt><dd>{amount}</dd></div>
+              </dl>
+            </div>
+          </div>
+        ))}
+      </div>
+      <LoadingMark label="Loading collections" />
+    </>
   )
 }

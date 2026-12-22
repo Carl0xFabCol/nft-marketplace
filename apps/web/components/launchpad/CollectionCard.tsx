@@ -1,7 +1,8 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Collection } from "@/types/user.types"
-import { MintForm } from "@/components/MintForm"
+import { Bone, COLLECTION_PLACEHOLDERS } from "@/components/ui/Skeleton"
+import { MintForm, MintFormSkeleton } from "@/components/MintForm"
 import { BadgeCheck } from "lucide-react"
 
 interface Props {
@@ -49,4 +50,19 @@ export function CollectionCard({ collection }: Props) {
       </div>
     </article>
   )
+}
+
+export function CollectionCardSkeletons() {
+  return COLLECTION_PLACEHOLDERS.map((i) => (
+    <article key={i} className="flex flex-col" inert>
+      <div className="aspect-square w-full border-b-6 border-(--stone) bg-(--accent)/10" />
+      <div className="py-4 flex flex-col gap-3 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="font-(family-name:--serif) text-xl truncate"><Bone>Collection</Bone></span>
+          <span className="text-xs shrink-0"><Bone>SYMB</Bone></span>
+        </div>
+        <div className="mt-auto"><MintFormSkeleton /></div>
+      </div>
+    </article>
+  ))
 }

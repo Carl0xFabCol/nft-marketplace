@@ -1,0 +1,16 @@
+/* Loading states. A .bone keeps the size of the text inside it, so a skeleton built
+   with the classes of its component has the same boxes as the loaded one. */
+.bone,.bone-box { --bone: rgb(from var(--accent) r g b / 14%); animation: bone 1.6s ease-in-out infinite alternate }
+.bone {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  color: transparent;
+  user-select: none;
+  background: linear-gradient(var(--bone) 0 0) center / 100% .8em no-repeat;
+}
+.bone * { color: transparent !important }
+.bone-box { background: var(--bone) }
+@keyframes bone { to { opacity: .45 } }

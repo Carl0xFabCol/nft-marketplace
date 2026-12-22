@@ -34,4 +34,5 @@
 
 /* No forwards fill: a lasting opacity animation would trap the dialogs' z-index. */
 @keyframes arrive { from { opacity: 0 } }
-[data-arriving] main > * { animation: arrive .6s ease-out backwards }
+/* "filled": the page replaces a skeleton of its own shape (PageLoadingMark.tsx). */
+[data-arriving=""] main > * { animation: arrive .6s ease-out backwards }

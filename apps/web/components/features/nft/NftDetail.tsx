@@ -22,7 +22,7 @@ export default function NFTDetail({ nft, chainId }: NFTDetailProps) {
   return (
     <div className="flex flex-col lg:flex-row gap-8 lg:gap-14 w-full">
       {/* NFT image */}
-      <div className="token-art min-w-0 lg:w-1/2 h-min">
+      <div className="token-art bg-(--bg-secondary) min-w-0 lg:w-1/2 h-min">
         <IpfsImage
           src={nft.image_url || nft.token_uri || undefined}
           alt={nft.name ?? "NFT"}

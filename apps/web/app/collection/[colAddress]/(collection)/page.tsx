@@ -2,8 +2,8 @@
 import { getServerSupabase } from "@/lib/supabase/server"
 import { COLLECTION_BID_COLUMNS } from "@/lib/supabase/columns"
 
-import ColInfo from "../../../components/features/collections/collection/ColInfo"
-import CollectionClientArea from "../../../components/features/collections/collection/CollectionClientArea"
+import ColInfo from "@/components/features/collections/collection/ColInfo"
+import CollectionClientArea from "@/components/features/collections/collection/CollectionClientArea"
 import { notFound } from "next/navigation"
 import { isAddress } from "viem"
 import { NFTService } from "@/services/nft.service"

@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation"
 import { LayoutGrid, List, Search, X } from "lucide-react"
 import type { Collection } from "@/types/user.types"
 import { CollectionTiles } from "./CollectionTiles"
-import CollectionsCol from "./CollectionsCol"
+import CollectionsCol, { CollectionsColSkeleton } from "./CollectionsCol"
 
 interface DirectoryProps {
-  collections: Collection[]
+  /** null while they load. */
+  collections: Collection[] | null
   search: string
   offset: number
 }
@@ -17,7 +18,7 @@ export function CollectionDirectory({ collections, search, offset }: DirectoryPr
   const [grid, setGrid] = useState(false)
   return (
     <>
-      <header className="directory-head">
+      <header className="directory-head" inert={!collections}>
         <h1>Collections</h1>
         <CollectionsSearch key={search} initialQuery={search} />
         <div className="period layout-switch" role="group" aria-label="Collection layout">
@@ -25,7 +26,7 @@ export function CollectionDirectory({ collections, search, offset }: DirectoryPr
           <button aria-pressed={grid} aria-label="Grid view" onClick={() => setGrid(true)}><LayoutGrid size={17} /></button>
         </div>
       </header>
-      {grid && collections.length
+      {!collections ? <CollectionsColSkeleton /> : grid && collections.length
         ? <CollectionTiles collections={collections} />
         : <CollectionsCol collections={collections} offset={offset} />}
     </>

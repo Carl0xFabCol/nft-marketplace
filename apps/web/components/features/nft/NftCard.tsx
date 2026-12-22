@@ -1,3 +1,5 @@
+"use client"
+
 import { useTx } from "@/app/context/TxContext"
 import { useAcceptCollectionBid, useAcceptTokenBid } from "@/hooks/useBidActions"
 import { useEnsureApproval } from "@/hooks/useEnsureApproval"
@@ -6,6 +8,7 @@ import { UseBatchOperationsReturn } from "@/hooks/useBatchOperations"
 import { motion } from "framer-motion"
 import Link from "next/link"
 import { useState } from "react"
+import { Bone } from "@/components/ui/Skeleton"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useConnection, usePublicClient } from "wagmi"
 import { Address } from "viem"
@@ -274,4 +277,19 @@ export function NFTCard({ token, isUserPage = false, index, batchOps, approvalMa
       <AcceptBidConfirm quote={pendingQuote} busy={accepting} onConfirm={handleConfirmAccept} onCancel={() => setPendingQuote(null)} />
     </motion.div>
   )
+}
+
+export function NftCardSkeletons({ count }: { count: number }) {
+  return Array.from({ length: count }, (_, i) => (
+    <div key={i} className="nft" aria-hidden>
+      <div className="nft-art w-full aspect-square" />
+      <div className="lg:text-sm text-xs">
+        <div className="flex flex-col gap-1 items-start px-2 pt-3">
+          <Bone>Collection #000</Bone>
+          <Bone className="text-xs lg:text-sm">Not listed</Bone>
+        </div>
+        <div className="flex px-2 pt-1 pb-3 text-xs"><Bone>Top bid: 0.000</Bone></div>
+      </div>
+    </div>
+  ))
 }
