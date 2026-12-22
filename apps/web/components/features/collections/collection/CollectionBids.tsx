@@ -4,7 +4,7 @@ import { HoverLink } from "@/components/ui/HoverLink"
 import { useMemo, useState } from "react"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { EmptyState } from "@/components/ui/EmptyState"
-import { useAccount } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { Address } from "viem"
 import { UserCollectionBid } from "@/types/user.types"
 import { useRealtimeTable } from "@/hooks/useRealtimeTable"
@@ -22,7 +22,7 @@ interface CollectionBidsProps {
 
 export default function CollectionBids({ collectionBids, allBids = true, collectionAddress, chainId }: CollectionBidsProps) {
   const [bids, setBids] = useState<UserCollectionBid[]>(collectionBids)
-  const { address } = useAccount()
+  const { address } = useWallet()
 
   // Sync when the server re-delivers fresh bids (e.g. router.refresh()).
   const [prevCollectionBids, setPrevCollectionBids] = useState(collectionBids)

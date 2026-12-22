@@ -1,6 +1,6 @@
 "use client"
 import { createContext, useContext, useState, useSyncExternalStore } from "react"
-import { useDisconnect, useSwitchChain, useBalance, useSignMessage, useConnection } from "wagmi"
+import { useDisconnect, useSwitchChain, useBalance, useSignMessage } from "wagmi"
 import { LuWallet } from "react-icons/lu"
 import { CHAIN_ID, SUPPORTED_CHAIN_IDS } from "@/lib/chains"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
@@ -10,6 +10,7 @@ import { supabase } from "@/lib/supabase/client"
 import { formatWei } from "@/lib/wei"
 import { formatDuration } from "@/lib/dates"
 import { useNow } from "@/hooks/useNow"
+import { useWallet } from "@/hooks/useWallet"
 
 const WARN_BEFORE_MS = 60 * 60 * 1000
 
@@ -49,7 +50,7 @@ export default function ConnectWallet({ textMsg, onOpen }: ConnectWalletProps) {
   const loggedIn = !!session
   const [error, setError] = useState<string | null>(null)
 
-  const { address, isConnected, chainId } = useConnection()
+  const { address, isConnected, chainId } = useWallet()
   const { disconnect } = useDisconnect()
   const { switchChain } = useSwitchChain()
   const { signMessageAsync } = useSignMessage()

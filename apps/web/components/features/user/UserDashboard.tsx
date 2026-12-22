@@ -4,7 +4,7 @@ import { useState } from "react"
 import { flushSync } from "react-dom"
 import dynamic from "next/dynamic"
 import { Address } from "viem"
-import { useAccount } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { useBatchOperations } from "@/hooks/useBatchOperations"
 import { UserPageData, UserProfile } from "@/types/user.types"
 import UserHeader from "./UserHeader"
@@ -47,7 +47,7 @@ export default function UserDashboard({ userAddress, chainId, initialData, profi
   const [showSidebar, setShowSidebar] = useState(false)
   const [showProfileEditor, setShowProfileEditor] = useState(false)
 
-  const { address } = useAccount()
+  const { address } = useWallet()
   const isOwner = address?.toLowerCase() === userAddress.toLowerCase()
 
   const batchOps = useBatchOperations()

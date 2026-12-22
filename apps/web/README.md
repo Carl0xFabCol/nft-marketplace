@@ -40,7 +40,8 @@ The user-facing marketplace. Reads marketplace data from Supabase (populated by 
 - `/`, `/explore` and `/launchpad` are prerendered (`revalidate`). They read through `lib/supabase/public.ts`; reading cookies there would make them dynamic again.
 - The server renders those pages again only after serving the stored version, which on a quiet day can be hours old. `RefreshWhenOld` brings the new one into Explore and Launchpad. Do not set `expireTime` for this: the visitor would wait for the database, and get an empty error page if it is down.
 - Nothing under `app/layout.tsx` or `app/not-found.tsx` may import wallet code directly: Next.js sends both with every route.
-- No context above a page may change on load, as those of theme libraries do. If the code of the page is still on its way, React drops the page on screen and shows a skeleton or nothing until it arrives.
+- No context above a page may change on load, as those of theme libraries do. If the code of the page is still on its way, React drops the page on screen and shows a skeleton or nothing until it arrives. The login is a store for this reason (`AuthProvider.tsx`).
+- Read the wallet with `hooks/useWallet.ts`, not with the hooks of wagmi. It can reconnect before the page hydrates, and then the first render would not match the HTML.
 - Use `HoverLink` in menus and lists. A plain `Link` prefetches everything on screen.
 - Dialogs are loaded with `next/dynamic` when they open, inside `Presence` for the closing animation.
 - Pictures in `public/` are cached for a week. Give a changed picture a new name.

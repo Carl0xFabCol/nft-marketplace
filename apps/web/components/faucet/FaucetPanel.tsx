@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { formatEther, parseEther, type Address } from "viem"
-import { useAccount, useBalance, usePublicClient, useReadContracts, useSendTransaction, useWriteContract } from "wagmi"
+import { useBalance, usePublicClient, useReadContracts, useSendTransaction, useWriteContract } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { Check, Copy, Droplets, ExternalLink, HandCoins } from "lucide-react"
 import { FaucetABI } from "@/lib/abi"
 import { explorerAddressUrl, nativeCurrency } from "@/lib/chains"
@@ -24,7 +25,7 @@ interface Props {
 
 export function FaucetPanel({ faucet, chainId }: Props) {
   const symbol = nativeCurrency(chainId).symbol
-  const { address, isConnected } = useAccount()
+  const { address, isConnected } = useWallet()
   const publicClient = usePublicClient({ chainId })
   const guardWrite = useWriteGuard(chainId)
   const { writeContractAsync } = useWriteContract()

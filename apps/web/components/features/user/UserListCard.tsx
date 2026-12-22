@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from "react"
 import { Address, parseEther } from "viem"
-import { useConnection, useWriteContract, useReadContracts, usePublicClient } from "wagmi"
+import { useWriteContract, useReadContracts, usePublicClient } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { FaTrash } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { nativeCurrency } from "@/lib/chains"
@@ -59,7 +60,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
   const [formError, setFormError] = useState<string | null>(null)
   const { addTx, removeTx, updateTx } = useTx()
   const marketplaceFeeBps = useMarketplaceFee(chainId)
-  const { address } = useConnection()
+  const { address } = useWallet()
   const { MARKETPLACE_CONTRACT_ADDRESS } = useContractAddresses(chainId)
   const guardWrite = useWriteGuard(chainId)
 

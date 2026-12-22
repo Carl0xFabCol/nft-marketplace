@@ -5,7 +5,7 @@ import dynamic from "next/dynamic"
 import { NFTProperties } from "./NftProperties"
 import { NFTActions } from "./NftActions"
 import NFTBids from "./NftBids"
-import { useConnection } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { explorerAddressUrl } from "@/lib/chains"
 import { NFTDetail as NFTDetailData } from "@/types/user.types"
 import { IpfsImage } from "@/components/features/nft/IpfsImage"
@@ -19,7 +19,7 @@ interface NFTDetailProps {
 
 export default function NFTDetail({ nft, chainId }: NFTDetailProps) {
   const [activeTab, setActiveTab] = useState<"details" | "history" | "properties" | "bids">("details")
-  const { address } = useConnection()
+  const { address } = useWallet()
 
   return (
     <div className="flex flex-col lg:flex-row gap-8 lg:gap-14 w-full">

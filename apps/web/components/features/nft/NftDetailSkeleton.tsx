@@ -1,12 +1,12 @@
 "use client"
 
 import { FaTag } from "react-icons/fa"
-import { useAccount } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { Bone } from "@/components/ui/Skeleton"
 
 /** Mirrors NFTDetail for a token that is not listed, as most are. */
 export function NFTDetailSkeleton() {
-  const { address } = useAccount()
+  const { address } = useWallet()
   return (
     <div className="flex flex-col lg:flex-row gap-8 lg:gap-14 w-full" inert>
       <div className="token-art min-w-0 lg:w-1/2 h-min"><div className="bone-box w-full aspect-square" /></div>

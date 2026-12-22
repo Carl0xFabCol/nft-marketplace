@@ -3,14 +3,14 @@
 import dynamic from "next/dynamic"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { Presence } from "@/components/ui/Presence"
-import { useMemo, useState, useEffect, useCallback, useRef, useSyncExternalStore } from "react"
+import { useMemo, useState, useEffect, useCallback, useRef } from "react"
 import { Address } from "viem"
 import { cardBadge, NFTCard, NftCardSkeletons, useCardToggle } from "../nft/NftCard"
 import type { ListableItem } from "./UserListCard"
 import { useUserNfts } from "@/hooks/useUserNfts"
 import { useRealtimeListings } from "@/hooks/useRealtimeListings"
 import { Collection, EnrichedUserNFT, UserListing, UserNFT } from "@/types/user.types"
-import { useAccount } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { IoIosArrowDown } from "react-icons/io"
 import { SortBy, SortDir } from "@/lib/constants"
 import { UserService } from "@/services/user.service"
@@ -49,11 +49,6 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
   // Stops the infinite scroll after an error, which would otherwise ask again at once, forever.
   const [loadFailed, setLoadFailed] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
-  const isMounted = useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  )
 
   const observerRef = useRef<HTMLDivElement | null>(null)
   // Server data matches the default query (all collections, price asc), so
@@ -63,8 +58,8 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
   // or sort changed meanwhile) is dropped instead of overwriting newer data.
   const requestIdRef = useRef(0)
 
-  const { address } = useAccount()
-  const isOwner = isMounted && address?.toLowerCase() === userAddress.toLowerCase()
+  const { address } = useWallet()
+  const isOwner = address?.toLowerCase() === userAddress.toLowerCase()
 
   const { listTokensBatch, delistBatch, approveBatch, clearBatch, removeFromBatch } = batchOps
 

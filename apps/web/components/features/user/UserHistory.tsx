@@ -7,7 +7,7 @@ import { useState } from "react"
 import { FaExternalLinkAlt } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { EmptyState } from "@/components/ui/EmptyState"
-import { useAccount } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { RiNftFill } from "react-icons/ri"
 import { HoverLink } from "@/components/ui/HoverLink"
 import { Address } from "viem"
@@ -75,7 +75,7 @@ interface UserHistoryProps {
 }
 
 export default function UserHistory({ activity: initialActivity, userAddress, chainId, totalPages: initialTotalPages }: UserHistoryProps) {
-  const { address } = useAccount()
+  const { address } = useWallet()
   const self = address?.toLowerCase()
 
   const [actions, setActions] = useState<ActivityRow[]>(initialActivity)

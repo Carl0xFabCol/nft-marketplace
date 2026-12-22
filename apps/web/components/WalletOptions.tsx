@@ -1,6 +1,7 @@
 "use client"
 import { LuWallet } from "react-icons/lu"
-import { useConnect, useConnection, useConnectors } from "wagmi"
+import { useConnect, useConnectors } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import Image from "next/image"
 import { useEffect } from "react"
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 export function WalletOptions({ onConnect }: Props) {
   const { connect, isPending, error } = useConnect()
   const connectors = useConnectors()
-  const { isConnected } = useConnection()
+  const { isConnected } = useWallet()
 
   useEffect(() => {
     if (isConnected) {

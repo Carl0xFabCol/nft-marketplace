@@ -3,7 +3,7 @@
 import { useParams } from "next/navigation"
 import { IoIosArrowDown } from "react-icons/io"
 import type { Address } from "viem"
-import { useAccount } from "wagmi"
+import { useWallet } from "@/hooks/useWallet"
 import { NftCardSkeletons } from "@/components/features/nft/NftCard"
 import UserHeader from "./UserHeader"
 
@@ -12,7 +12,7 @@ const nothing = () => {}
 /** Mirrors UserDashboard on its inventory tab. */
 export function UserDashboardSkeleton() {
   const { userAddress } = useParams<{ userAddress: Address }>()
-  const { address } = useAccount()
+  const { address } = useWallet()
   const isOwner = !!address && address.toLowerCase() === userAddress?.toLowerCase()
   return (
     <div className="flex flex-col w-full max-h-screen overflow-hidden" inert>
