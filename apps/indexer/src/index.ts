@@ -191,12 +191,12 @@ async function main() {
   // If a collection has no state entry, seed it with its indexer_block as the starting point.
   // This is idempotent — running it multiple times has no side effects.
   const existingCollections = await collectionsRepo.getAll(env.chainId)
+  const seededBlocks = await contractStateRepo.getLastBlocks(existingCollections.map((c) => c.contract_address), env.chainId)
   for (const collection of existingCollections) {
-    const contractAddress = collection.contract_address as string
+    const contractAddress = collection.contract_address
     const indexerBlock = Number(collection.indexer_block ?? 0)
 
-    const existingState = await contractStateRepo.getContractState(contractAddress, env.chainId)
-    if (!existingState) {
+    if (!seededBlocks.has(contractAddress.toLowerCase())) {
       // Store indexerBlock - 1 so the next run starts *at* indexerBlock (inclusive).
       // Using indexerBlock here would skip the registration block itself.
       const seedBlock = Math.max(indexerBlock - 1, 0)

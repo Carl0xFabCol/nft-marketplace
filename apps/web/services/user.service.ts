@@ -176,10 +176,9 @@ export class UserService {
     const [nftColRes, colBidRes, tokenBidRes] = await Promise.all([
       supabase
         .from("collections")
-        .select(`${COLLECTION_COLUMNS}, user_nfts:nfts!inner(owner_wallet, collection_address)`)
+        .select(`${COLLECTION_COLUMNS}, user_nfts:nfts!inner(count)`)
         .eq("chain_id", chainId)
-        .eq("nfts.owner_wallet", addr)
-        .eq("nfts.chain_id", chainId),
+        .eq("user_nfts.owner_wallet", addr),
 
       supabase.from("collection_bids").select(`collection_address, collections!inner(${COLLECTION_COLUMNS})`).eq("bidder_wallet", addr).eq("chain_id", chainId).eq("is_active", true).eq("collections.chain_id", chainId),
 
@@ -187,7 +186,7 @@ export class UserService {
     ])
 
     type OwnedCollectionRow = UserCollectionSummary & {
-      user_nfts?: Array<{ owner_wallet: string; collection_address: string }>
+      user_nfts?: Array<{ count: number }>
     }
     type BidJoinRow = {
       collections: CollectionRowText | CollectionRowText[] | null
@@ -227,7 +226,7 @@ export class UserService {
       map.set(contract, {
         ...collection,
         contract_address: contract as Address,
-        user_nft_count: user_nfts?.length ?? 0,
+        user_nft_count: user_nfts?.[0]?.count ?? 0,
         has_nfts: true,
         has_collection_bid: false,
         has_token_bid: false,

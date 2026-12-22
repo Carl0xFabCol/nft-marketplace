@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   },
   outputFileTracingRoot: monorepoRoot,
   images: {
+    // A changed picture in public/ needs a new name, or it shows up a week later.
+    minimumCacheTTL: 604800,
     remotePatterns: [
       {
         protocol: "https",
@@ -63,7 +65,14 @@ const nextConfig: NextConfig = {
       headers.push({ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" })
     }
 
-    return [{ source: "/(.*)", headers }]
+    return [
+      { source: "/(.*)", headers },
+      // Files in public/ are revalidated on every visit unless told otherwise.
+      {
+        source: "/:folder(art|walls|demo-images)/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
+      },
+    ]
   },
 }
 

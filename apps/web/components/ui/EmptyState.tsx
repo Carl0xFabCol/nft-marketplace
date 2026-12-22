@@ -7,7 +7,7 @@ type Relief = "collection-bids" | "token-bids" | "history" | "inventory" | "sear
 export function EmptyState({ art, children }: { art: Relief; children: ReactNode }) {
   return (
     <div className="empty-state">
-      <Image src={`/art/empty-${art}.webp`} alt="" width={144} height={144} unoptimized />
+      <Image src={`/art/empty-${art}.webp`} alt="" width={144} height={144} />
       <p>{children}</p>
     </div>
   )

@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import Link from "next/link"
+import { HoverLink } from "@/components/ui/HoverLink"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import type { Collection } from "@/types/user.types"
 import type { CollectionWith24hStats } from "@/services/collections.service"
@@ -46,11 +46,11 @@ export function TopCols24Skeleton() {
 
 function LaunchLink() {
   return (
-    <Link className="launch-link" href="/launchpad">
-      <Image src="/art/launch-niche.webp" alt="" fill unoptimized />
+    <HoverLink className="launch-link" href="/launchpad">
+      <Image src="/art/launch-niche.webp" alt="" fill loading="eager" sizes="(max-width: 720px) 92vw, 31vw" />
       <h2>Launch your<br />collection</h2>
       <span className="action secondary">Get started <ArrowUpRight size={17} /></span>
-    </Link>
+    </HoverLink>
   )
 }
 
@@ -62,7 +62,7 @@ function RankingHead({ daily, onChange }: { daily: boolean; onChange?: (daily: b
         <button aria-pressed={!daily} onClick={() => onChange?.(false)}>All time</button>
         <button aria-pressed={daily} onClick={() => onChange?.(true)}>24h</button>
       </div>
-      <Link href="/collections">View all <ArrowRight size={16} /></Link>
+      <HoverLink href="/collections">View all <ArrowRight size={16} /></HoverLink>
     </div>
   )
 }

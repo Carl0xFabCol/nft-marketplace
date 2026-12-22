@@ -12,7 +12,8 @@ import type { IndexerStatusPayload } from "@/lib/indexerStatus"
 // reads it with the service role and returns only two block numbers. Both
 // sides are read here, at the same moment, so the comparison is consistent.
 // The snapshot is memoised per server instance to keep RPC/DB load flat no
-// matter how many tabs poll.
+// matter how many tabs poll, and the CDN answers most of them without running
+// this at all. A failed read is never kept.
 
 export const dynamic = "force-dynamic"
 
@@ -55,5 +56,7 @@ export async function GET() {
     const payload = await inflight
     cached = { at: Date.now(), payload }
   }
-  return NextResponse.json(cached.payload, { headers: { "Cache-Control": "no-store" } })
+  const { payload } = cached
+  const complete = payload.indexedBlock !== null && payload.headBlock !== null
+  return NextResponse.json(payload, { headers: { "Cache-Control": complete ? "public, max-age=0, s-maxage=10, stale-while-revalidate=20" : "no-store" } })
 }

@@ -1,16 +1,13 @@
 "use client"
 
-import Link from "next/link"
+import { HoverLink } from "@/components/ui/HoverLink"
 import { usePathname } from "next/navigation"
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { ArrowUpRight, Menu, Search, X } from "lucide-react"
-import { useConnection } from "wagmi"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { Brand } from "./Brand"
-import ConnectWallet from "./ConnectWallet"
+import { loadNavLetters, scrambleNav, settleNav, stayNav } from "./navMorph"
 import { useNavBar } from "./useNavBar"
-
-const subscribe = () => () => {}
 
 // The landing and the app each mount their own header. The one that leaves notes
 // where its logo was, and the next one glides its logo from there.
@@ -41,10 +38,36 @@ function useLogoGlide(landing: boolean) {
   return header
 }
 
-export default function Header({ landing }: { landing: boolean }) {
+/** Between the landing and the app, one menu turns into the other, letter by letter. */
+function useNavMorph(landing: boolean, nav: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const element = nav.current
+    if (!element) return
+    settleNav(element, landing)
+    loadNavLetters()
+    const leave = () => scrambleNav(element, landing)
+    window.addEventListener("menu-leave", leave)
+    window.addEventListener("menu-stay", stayNav)
+    return () => {
+      window.removeEventListener("menu-leave", leave)
+      window.removeEventListener("menu-stay", stayNav)
+      // Without a click, as with the Back button, the change starts here.
+      leave()
+    }
+  }, [landing, nav])
+}
+
+interface HeaderProps {
+  landing?: boolean
+  /** Connected wallet, which adds its portfolio to the menu. */
+  account?: string
+  /** The wallet button; it gets a function that closes the menu. */
+  wallet?: (close: () => void) => ReactNode
+}
+
+/** Of the landing and of the app. The landing has no wallet code, so the app passes its own in. */
+export default function Header({ landing = false, account, wallet }: HeaderProps) {
   const header = useLogoGlide(landing)
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false)
-  const { address } = useConnection()
   const pathname = usePathname()
   const [open, setOpen] = useState(false)
   const links = landing ? [
@@ -55,11 +78,12 @@ export default function Header({ landing }: { landing: boolean }) {
     ["/explore", "Explore"],
     ["/collections", "Collections"],
     ["/launchpad", "Launchpad"],
-    ...(mounted && address ? [["/user/" + address.toLowerCase(), "Portfolio"]] : []),
+    ...(account ? [["/user/" + account.toLowerCase(), "Portfolio"]] : []),
     ["/faucet", "Faucet"],
   ]
   const current = links.find(([href]) => pathname === href || (href === "/collections" && pathname.startsWith("/collection/")))?.[0]
   const nav = useNavBar(current)
+  useNavMorph(landing, nav)
   const close = () => setOpen(false)
 
   return (
@@ -69,9 +93,9 @@ export default function Header({ landing }: { landing: boolean }) {
         <div id="navigation" className="navigation" data-open={open}>
           <nav ref={nav} aria-label="Main">
             {links.map(([href, label]) => (
-              <Link key={href} href={href} onClick={close} aria-current={href === current ? "page" : undefined}>
+              <HoverLink key={href} href={href} onClick={close} aria-current={href === current ? "page" : undefined}>
                 {label}
-              </Link>
+              </HoverLink>
             ))}
           </nav>
           {!landing && <form action="/collections" role="search" className="quick-search" onSubmit={close}>
@@ -82,11 +106,9 @@ export default function Header({ landing }: { landing: boolean }) {
         {landing ? (
           <div className="home-actions">
             <span className="network">{chainLabel(DATA_CHAIN_ID)} Testnet</span>
-            <Link className="action" href="/explore" onClick={close}>Open app <ArrowUpRight size={17} /></Link>
+            <HoverLink className="action" href="/explore" onClick={close}>Open app <ArrowUpRight size={17} /></HoverLink>
           </div>
-        ) : <div className="wallet">
-          <ConnectWallet onOpen={close} textMsg="Connect wallet" />
-        </div>}
+        ) : <div className="wallet">{wallet?.(close)}</div>}
         <button className="menu-toggle" aria-label="Toggle navigation" aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </button>

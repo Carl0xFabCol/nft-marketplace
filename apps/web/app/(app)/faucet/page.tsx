@@ -15,7 +15,7 @@ export default function FaucetPage() {
   return (
     <div className="frame workspace faucet">
       <header className="wall-banner">
-        <div className="wall-art"><Image src="/art/faucet.webp" alt="" width={1536} height={1024} preload unoptimized /></div>
+        <div className="wall-art"><Image src="/art/faucet.webp" alt="" width={1536} height={1024} preload sizes="(max-width: 720px) 100vw, 640px" /></div>
         <h1 className="relative mb-2">Faucet</h1>
         <p className="relative max-w-sm">Claim test funds to mint, list, bid and buy on the {chainLabel(DATA_CHAIN_ID)} testnet.</p>
       </header>

@@ -1,11 +1,12 @@
 "use client"
 
-import { AnimatePresence } from "framer-motion"
+import dynamic from "next/dynamic"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { Presence } from "@/components/ui/Presence"
 import { useMemo, useState, useEffect, useCallback, useRef, useSyncExternalStore } from "react"
 import { Address } from "viem"
-import { NFTCard, NftCardSkeletons } from "../nft/NftCard"
-import { UserListCard, ListableItem } from "./UserListCard"
+import { cardBadge, NFTCard, NftCardSkeletons, useCardToggle } from "../nft/NftCard"
+import type { ListableItem } from "./UserListCard"
 import { useUserNfts } from "@/hooks/useUserNfts"
 import { useRealtimeListings } from "@/hooks/useRealtimeListings"
 import { Collection, EnrichedUserNFT, UserListing, UserNFT } from "@/types/user.types"
@@ -16,6 +17,8 @@ import { UserService } from "@/services/user.service"
 import { supabase } from "@/lib/supabase/client"
 import { UseBatchOperationsReturn } from "@/hooks/useBatchOperations"
 import { listingKey, toUserListing, upsertListingIntoNfts, deactivateListingInNfts, upsertListingIntoListings, deactivateListingInListings } from "@/lib/listingMerge"
+
+const UserListCard = dynamic(() => import("./UserListCard").then((m) => m.UserListCard), { ssr: false })
 
 interface UserInventoryProps {
   userAddress: Address
@@ -43,6 +46,8 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
   const [listings, setListings] = useState(initialListings ?? [])
   const [isLoading, setIsLoading] = useState(false)
   const [hasMore, setHasMore] = useState(hasMoreNfts)
+  // Stops the infinite scroll after an error, which would otherwise ask again at once, forever.
+  const [loadFailed, setLoadFailed] = useState(false)
   const [currentPage, setCurrentPage] = useState(1)
   const isMounted = useSyncExternalStore(
     () => () => {},
@@ -136,7 +141,9 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
     const key = listingKey(sold.chain_id, sold.collection_address, String(sold.token_id))
     setNfts((prev) => prev.filter((nft) => listingKey(nft.chain_id, nft.collection_address, nft.token_id) !== key))
     setListings((prev) => prev.filter((listing) => listingKey(listing.chain_id, listing.collection_address, listing.token_id) !== key))
-  }, [])
+    removeFromBatch(sold, "list")
+    removeFromBatch(sold, "delist")
+  }, [removeFromBatch])
 
   const { approvalMap, allApproved, handleDelist, approveCollection } = useUserNfts({
     nfts,
@@ -146,6 +153,8 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
     onDelist: applyOptimisticDelist,
     onDelistFail: revertOptimisticDelist,
   })
+
+  const toggleCard = useCardToggle(batchOps, { approvals: approvalMap })
 
   const reload = useCallback(async () => {
     if (!userAddress) return
@@ -164,6 +173,7 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
       if (requestId !== requestIdRef.current) return
       setNfts(data.nfts)
       setCurrentPage(1)
+      setLoadFailed(false)
       setHasMore(data.hasMore)
     } catch (error) {
       if (requestId === requestIdRef.current) console.error("Error reloading NFTs:", error)
@@ -208,7 +218,9 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
       setCurrentPage(nextPage)
       setHasMore(data.hasMore)
     } catch (error) {
-      if (requestId === requestIdRef.current) console.error("Error loading more NFTs:", error)
+      if (requestId !== requestIdRef.current) return
+      console.error("Error loading more NFTs:", error)
+      setLoadFailed(true)
     } finally {
       if (requestId === requestIdRef.current) setIsLoading(false)
     }
@@ -219,13 +231,13 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
     if (!el) return
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !isLoading && hasMore) loadMore()
+        if (entry.isIntersecting && !isLoading && hasMore && !loadFailed) loadMore()
       },
       { rootMargin: "200px", threshold: 0.1 },
     )
     observer.observe(el)
     return () => observer.disconnect()
-  }, [loadMore, isLoading, hasMore])
+  }, [loadMore, isLoading, hasMore, loadFailed])
 
   // Invalidate any in-flight fetch on unmount so it can't set state.
   useEffect(
@@ -330,31 +342,28 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
 
       <div className="grow min-h-0 overflow-y-auto">
         <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4 pr-2">
-          <AnimatePresence>
-            {sortedNFTs.map((nft: EnrichedUserNFT) => (
-              <NFTCard
-                key={`${nft.chain_id}-${nft.collection_address}-${nft.token_id}`}
-                isUserPage={true}
-                token={{
-                  ...nft,
-                  price: nft.active_listing?.price,
-                  seller_wallet: nft.active_listing?.seller_wallet,
-                  topBid: nft.topBid,
-                }}
-                approvalMap={approvalMap}
-                batchOps={batchOps}
-                onBidAccepted={handleBidAccepted}
-              />
-            ))}
-          </AnimatePresence>
+          {sortedNFTs.map((nft) => (
+            <NFTCard
+              key={`${nft.chain_id}-${nft.collection_address}-${nft.token_id}`}
+              isUserPage
+              token={nft}
+              badge={cardBadge(nft, batchOps)}
+              onToggle={toggleCard}
+              isOwner={isOwner}
+              onBidAccepted={handleBidAccepted}
+            />
+          ))}
           {isLoading && (hasMore || !sortedNFTs.length) && <NftCardSkeletons count={12} />}
           {hasMore && (
-            <div ref={observerRef} role="status" className="h-10 col-span-full"><span className="sr-only">{isLoading && "Loading more"}</span></div>
+            <div ref={observerRef} role="status" className="h-10 col-span-full text-center">
+              <span className="sr-only">{isLoading && "Loading more"}</span>
+              {loadFailed && !isLoading && <button onClick={() => { setLoadFailed(false); loadMore() }} className="px-4 py-1 rounded">Could not load more. Try again</button>}
+            </div>
           )}
         </div>
       </div>
 
-      <AnimatePresence>
+      <Presence>
         {showListCard && (
           <UserListCard
             removeFromBatch={removeFromBatch}
@@ -371,7 +380,7 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
             }}
           />
         )}
-      </AnimatePresence>
+      </Presence>
     </div>
   )
 }

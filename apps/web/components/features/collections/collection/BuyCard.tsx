@@ -18,7 +18,7 @@ import { contractErrorMessage, isUserRejection } from "@/lib/contractErrors"
 interface BuyCardProps {
   items: BatchNFT[]
   chainId: number
-  collectionName?: string
+  collectionName?: string | null
   onClose: () => void
   onSuccess?: (tokenIds: string[]) => void
   onRemoveItem: (item: BatchNFT) => void

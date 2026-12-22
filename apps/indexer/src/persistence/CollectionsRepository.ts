@@ -112,8 +112,8 @@ export class CollectionsRepository {
    * share the same database: otherwise each instance would try to index
    * collections that belong to a different chain.
    */
-  async getAll(chainId?: number): Promise<any[]> {
-    let query = this.supabase.from("collections").select("*")
+  async getAll(chainId?: number): Promise<{ contract_address: string; indexer_block: number | null }[]> {
+    let query = this.supabase.from("collections").select("contract_address, indexer_block")
     if (chainId !== undefined) {
       query = query.eq("chain_id", chainId)
     }

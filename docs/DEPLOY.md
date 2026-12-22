@@ -18,6 +18,7 @@ The contracts are already deployed and verified (see the README). No secret is c
    - **Framework preset:** Next.js. Keep the default build command (`next build`) and output.
    - **Install command:** default. Vercel detects pnpm 9 from the root `pnpm-lock.yaml` and `packageManager`.
    - **Node.js version:** 22.x.
+   - **Function region** (Settings → Functions): the one closest to the Supabase project. Each page makes 2-3 rounds of queries, so an ocean in between costs about 100 ms per round.
 3. Environment variables (Production and Preview). The build validates them (`apps/web/lib/env.ts`), so a missing variable fails the build rather than the running site.
 
    | Variable | Value |

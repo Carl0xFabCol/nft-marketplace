@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import dynamic from "next/dynamic"
 import { useAccount, useConnection } from "wagmi"
 import { useRouter } from "next/navigation"
 import { FaShoppingCart, FaGavel, FaTag } from "react-icons/fa"
@@ -10,13 +11,14 @@ import { useBuy } from "@/hooks/useBuyActions"
 import { useCancelList } from "@/hooks/useListingActions"
 import { useBidTokenBatch } from "@/hooks/useBidActions"
 import { useTx } from "@/app/context/TxContext"
-import { BidCard } from "../collections/collection/BidCard"
 import { useBatchOperations } from "@/hooks/useBatchOperations"
 import { BatchNFT, NFTDetail } from "@/types/user.types"
 import { waitForTxConfirmation } from "@/lib/tx"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
 import { formatWei } from "@/lib/wei"
 import { contractErrorMessage, isUserRejection } from "@/lib/contractErrors"
+
+const BidCard = dynamic(() => import("../collections/collection/BidCard").then((m) => m.BidCard), { ssr: false })
 
 interface NFTActionsProps {
   nft: NFTDetail

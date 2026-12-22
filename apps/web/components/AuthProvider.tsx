@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { Session } from "@supabase/supabase-js"
 import { useConnection } from "wagmi"
@@ -12,6 +12,9 @@ import { formatDuration } from "@/lib/dates"
 const supabase = getBrowserSupabase()
 
 const NOTICE_MS = 6000
+
+// Once per page load: coming back from the landing mounts the provider again.
+let restoredShown = false
 
 export type AuthNoticeKind = "restored" | "signed-in" | "switched" | "needs-login" | "expired" | "signed-out"
 
@@ -106,7 +109,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           setTimeout(() => signOut("expired"), 0)
           return
         }
-        if (next) setNotice({ kind: "restored", message: `Session restored, ${remainingText(next)} left` })
+        if (next && !restoredShown) setNotice({ kind: "restored", message: `Session restored, ${remainingText(next)} left` })
+        restoredShown = true
       } else if (event === "SIGNED_IN") {
         // Supabase also emits SIGNED_IN when a tab regains focus; only announce
         // a sign-in that changed the active wallet.
@@ -136,6 +140,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // showing the active login rather than flashing "signed out".
   const session = activeSession && (!connectedWallet || connectedWallet === activeWallet) ? activeSession : null
   const expiresAt = session ? sessionExpiresAt(session.user.last_sign_in_at) : null
+
+  const value = useMemo(() => ({ session, isLoading, expiresAt }), [session, isLoading, expiresAt])
 
   // Sign the active session out exactly when its login lifetime runs out.
   const activeExpiresAt = activeSession ? sessionExpiresAt(activeSession.user.last_sign_in_at) : null
@@ -208,7 +214,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [notice])
 
   return (
-    <AuthContext.Provider value={{ session, isLoading, expiresAt }}>
+    <AuthContext.Provider value={value}>
       {children}
       {notice && (
         <div

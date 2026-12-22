@@ -1,111 +1,60 @@
 "use client"
 
-import { useReadContract, useAccount } from "wagmi"
+import { useQuery } from "@tanstack/react-query"
+import { useReadContract, useAccount, usePublicClient } from "wagmi"
 import { MiColeccionABI, MarketplaceABI } from "@/lib/abi"
 import { useContractAddresses } from "@/hooks/useContractAddresses"
 
+/**
+ * Supply, price and mint window of a launchpad collection, read together so that
+ * a card renders once. Collections registered from outside may lack some of
+ * these functions, which then stay undefined.
+ */
 export function useNftStats(NFT_CONTRACT_ADDRESS: `0x${string}`, chainId: number) {
-  const { data: totalSupply, refetch: refetchTotalSupply } = useReadContract({
-    address: NFT_CONTRACT_ADDRESS,
-    abi: MiColeccionABI,
-    functionName: "totalSupply",
-    chainId,
-    query: {
-      // Keep the launchpad supply counter live while others mint.
-      refetchInterval: 30_000,
+  const client = usePublicClient({ chainId })
+  const { data, refetch } = useQuery({
+    queryKey: ["nft-stats", chainId, NFT_CONTRACT_ADDRESS],
+    enabled: !!client,
+    // Keep the launchpad supply counter live while others mint.
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const contract = { address: NFT_CONTRACT_ADDRESS, abi: MiColeccionABI } as const
+      // Sent at once, so the client packs them, and those of the other cards, in one multicall.
+      const results = await Promise.allSettled([
+        client!.readContract({ ...contract, functionName: "totalSupply" }),
+        client!.readContract({ ...contract, functionName: "maxSupply" }),
+        client!.readContract({ ...contract, functionName: "mintPrice" }),
+        client!.readContract({ ...contract, functionName: "mintEndsAt" }),
+        client!.readContract({ ...contract, functionName: "isMintActive" }),
+      ])
+      const [totalSupply, maxSupply, mintPrice, mintEndsAt, isMintActive] = results
+      // Nothing answered: the RPC failed, so let the query retry.
+      if (totalSupply.status === "rejected" && results.every((result) => result.status === "rejected")) throw totalSupply.reason
+      return {
+        totalSupply: valueOf(totalSupply),
+        maxSupply: valueOf(maxSupply),
+        mintPrice: valueOf(mintPrice),
+        mintEndsAt: valueOf(mintEndsAt),
+        isMintActive: valueOf(isMintActive),
+      }
     },
   })
-
-  const { data: maxSupply } = useReadContract({
-    address: NFT_CONTRACT_ADDRESS,
-    abi: MiColeccionABI,
-    functionName: "maxSupply",
-    chainId,
-  })
-
-  const { data: mintPrice } = useReadContract({
-    address: NFT_CONTRACT_ADDRESS,
-    abi: MiColeccionABI,
-    functionName: "mintPrice",
-    chainId,
-  })
-
-  const { data: mintEndsAt } = useReadContract({
-    address: NFT_CONTRACT_ADDRESS,
-    abi: MiColeccionABI,
-    functionName: "mintEndsAt",
-    chainId,
-  })
-
-  const { data: isMintActive } = useReadContract({
-    address: NFT_CONTRACT_ADDRESS,
-    abi: MiColeccionABI,
-    functionName: "isMintActive",
-    chainId,
-  })
-
-  return {
-    totalSupply,
-    refetchTotalSupply,
-    maxSupply,
-    mintPrice,
-    mintEndsAt,
-    isMintActive,
-  }
+  return { ...data, refetchTotalSupply: refetch }
 }
 
-export function useMarketplaceInfo(chainId: number) {
+const valueOf = <T,>(result: PromiseSettledResult<T>): T | undefined => (result.status === "fulfilled" ? result.value : undefined)
+
+/** Marketplace fee in basis points. */
+export function useMarketplaceFee(chainId: number) {
   const { MARKETPLACE_CONTRACT_ADDRESS } = useContractAddresses(chainId)
-
-  const { data: owner } = useReadContract({
-    address: MARKETPLACE_CONTRACT_ADDRESS,
-    abi: MarketplaceABI,
-    functionName: "owner",
-    chainId,
-    query: { enabled: !!MARKETPLACE_CONTRACT_ADDRESS },
-  })
-
-  const { data: marketplaceFee } = useReadContract({
+  const { data } = useReadContract({
     address: MARKETPLACE_CONTRACT_ADDRESS,
     abi: MarketplaceABI,
     functionName: "marketplaceFee",
     chainId,
     query: { enabled: !!MARKETPLACE_CONTRACT_ADDRESS },
   })
-
-  const { data: feeReceiver } = useReadContract({
-    address: MARKETPLACE_CONTRACT_ADDRESS,
-    abi: MarketplaceABI,
-    functionName: "feeReceiver",
-    chainId,
-    query: { enabled: !!MARKETPLACE_CONTRACT_ADDRESS },
-  })
-
-  const { data: totalListings, refetch: refetchTotalListings } = useReadContract({
-    address: MARKETPLACE_CONTRACT_ADDRESS,
-    abi: MarketplaceABI,
-    functionName: "totalListings",
-    chainId,
-    query: { enabled: !!MARKETPLACE_CONTRACT_ADDRESS },
-  })
-
-  const { data: totalSales, refetch: refetchTotalSales } = useReadContract({
-    address: MARKETPLACE_CONTRACT_ADDRESS,
-    abi: MarketplaceABI,
-    functionName: "totalSales",
-    chainId,
-    query: { enabled: !!MARKETPLACE_CONTRACT_ADDRESS },
-  })
-
-  const { data: totalVolume, refetch: refetchTotalVolume } = useReadContract({
-    address: MARKETPLACE_CONTRACT_ADDRESS,
-    abi: MarketplaceABI,
-    functionName: "totalVolume",
-    chainId,
-    query: { enabled: !!MARKETPLACE_CONTRACT_ADDRESS },
-  })
-
-  return { owner, marketplaceFee, feeReceiver, totalListings, totalSales, totalVolume, refetchTotalSales, refetchTotalVolume, refetchTotalListings }
+  return data
 }
 
 /**
@@ -113,11 +62,14 @@ export function useMarketplaceInfo(chainId: number) {
  * Launchpad-created collections are registered automatically by the factory.
  */
 export function useIsMarketplaceAdmin(chainId: number) {
+  const { MARKETPLACE_CONTRACT_ADDRESS } = useContractAddresses(chainId)
   const { address } = useAccount()
-  const { owner } = useMarketplaceInfo(chainId)
-
-  return {
-    owner: owner as `0x${string}` | undefined,
-    isAdmin: !!address && !!owner && address.toLowerCase() === (owner as string).toLowerCase(),
-  }
+  const { data: owner } = useReadContract({
+    address: MARKETPLACE_CONTRACT_ADDRESS,
+    abi: MarketplaceABI,
+    functionName: "owner",
+    chainId,
+    query: { enabled: !!address && !!MARKETPLACE_CONTRACT_ADDRESS },
+  })
+  return !!address && !!owner && address.toLowerCase() === owner.toLowerCase()
 }

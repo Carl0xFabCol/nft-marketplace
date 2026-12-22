@@ -24,4 +24,10 @@ export interface IEventHandler<TArgs = Record<string, unknown>> {
    * @returns Promise that resolves when handling is complete
    */
   handle(event: ParsedEvent<TArgs>): Promise<void>
+
+  /**
+   * Optional: read ahead what handle() will need for these events, which follow
+   * in order. Must not write anything; handle() has to work without it.
+   */
+  prepare?(events: ParsedEvent<TArgs>[]): Promise<void>
 }

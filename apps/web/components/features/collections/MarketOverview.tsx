@@ -1,38 +1,36 @@
 import type { ReactNode } from "react"
-import Link from "next/link"
 import Image from "next/image"
 import { Activity } from "lucide-react"
-import { ZERO_ADDRESS } from "@marketplace/shared"
-import { getServerSupabase } from "@/lib/supabase/server"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { formatWei } from "@/lib/wei"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { HoverLink } from "@/components/ui/HoverLink"
+import type { CollectionService } from "@/services/collections.service"
 import type { Collection } from "@/types/user.types"
 
-export async function MarketOverview({ collections }: { collections: Collection[] }) {
-  const db = await getServerSupabase()
-  const counts = { count: "exact", head: true } as const
-  const [total, supply, listings, sales] = await Promise.all([
-    db.from("collections").select("contract_address", counts).eq("chain_id", DATA_CHAIN_ID),
-    db.from("nfts").select("token_id", counts).eq("chain_id", DATA_CHAIN_ID).neq("owner_wallet", ZERO_ADDRESS),
-    db.from("listings").select("listing_id", counts).eq("chain_id", DATA_CHAIN_ID).eq("is_active", true),
-    db.from("activity").select("id, collection_address, token_id, price::text", { count: "exact" })
-      .eq("chain_id", DATA_CHAIN_ID).eq("event", "SALE").order("created_at", { ascending: false }).limit(10),
-  ])
+interface Props {
+  /** null when it could not be read. */
+  overview: Awaited<ReturnType<typeof CollectionService.getOverview>> | null
+  collections: Collection[]
+}
+
+export function MarketOverview({ overview, collections }: Props) {
+  if (!overview) return <MarketOverviewFallback />
+  const { totals, sales } = overview
   return (
-    <OverviewLayout totals={[total.count, supply.count, listings.count, sales.count]}>
-      {sales.data?.map((sale, index) => {
+    <OverviewLayout totals={totals}>
+      {sales.map((sale, index) => {
         const collection = collections.find(c => c.contract_address.toLowerCase() === sale.collection_address?.toLowerCase())
         if (!sale.collection_address || sale.token_id == null || sale.price == null) return null
         return (
-          <Link key={sale.id} href={`/collection/${sale.collection_address}/${sale.token_id}`} style={{ animationDelay: `${index * 60}ms` }}>
+          <HoverLink key={sale.id} href={`/collection/${sale.collection_address}/${sale.token_id}`} style={{ animationDelay: `${index * 60}ms` }}>
             {collection?.image_url && <Image src={collection.image_url} width={18} height={18} unoptimized alt="" />}
             {collection?.name || sale.collection_address.slice(0, 7) + "…"} #{sale.token_id}
             <b>{formatWei(sale.price)} <NativeSymbol /></b>
-          </Link>
+          </HoverLink>
         )
       })}
-      {sales.data?.length === 0 && <span>No sales yet</span>}
+      {sales.length === 0 && <span>No sales yet</span>}
     </OverviewLayout>
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useSyncExternalStore } from "react"
-import { AnimatePresence } from "framer-motion"
+import { Presence } from "@/components/ui/Presence"
 import { Rocket } from "lucide-react"
 import { useAccount } from "wagmi"
 import { formatEther, parseEther, decodeEventLog, type Hex } from "viem"
@@ -191,7 +191,7 @@ export function LaunchCollection() {
         Launch collection
       </button>
 
-      <AnimatePresence>
+      <Presence>
         {open && (
           <Modal
             id="launch-collection"
@@ -345,7 +345,7 @@ export function LaunchCollection() {
             </div>
           </Modal>
         )}
-      </AnimatePresence>
+      </Presence>
     </>
   )
 }

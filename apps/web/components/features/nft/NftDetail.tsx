@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { NFTHistory } from "./NftHistory"
+import dynamic from "next/dynamic"
 import { NFTProperties } from "./NftProperties"
 import { NFTActions } from "./NftActions"
 import NFTBids from "./NftBids"
@@ -9,6 +9,8 @@ import { useConnection } from "wagmi"
 import { explorerAddressUrl } from "@/lib/chains"
 import { NFTDetail as NFTDetailData } from "@/types/user.types"
 import { IpfsImage } from "@/components/features/nft/IpfsImage"
+
+const NFTHistory = dynamic(() => import("./NftHistory").then((m) => m.NFTHistory))
 
 interface NFTDetailProps {
   nft: NFTDetailData
@@ -27,6 +29,8 @@ export default function NFTDetail({ nft, chainId }: NFTDetailProps) {
           src={nft.image_url || nft.token_uri || undefined}
           alt={nft.name ?? "NFT"}
           className="w-full aspect-square object-cover"
+          sizes="(max-width: 1023px) 92vw, 620px"
+          priority
         />
       </div>
 

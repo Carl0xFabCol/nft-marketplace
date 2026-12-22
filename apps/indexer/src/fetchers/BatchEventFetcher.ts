@@ -1,8 +1,8 @@
-import { decodeEventLog } from "viem"
+import { decodeEventLog, type Address } from "viem"
 import pMap from "p-map"
 import type { IEventFetcher } from "./IEventFetcher"
 import type { IRpcProvider } from "../providers/IRpcProvider"
-import type { ContractConfig, ContractFetchRequest, ParsedEvent, RawContractEvent } from "../types/indexer.types"
+import type { ContractFetchRequest, ParsedEvent, RawContractEvent } from "../types/indexer.types"
 import { BlockRangeUtil } from "../utils/BlockRange"
 import { logger, loggerHelpers } from "../utils/logger"
 import { env } from "../config/env"
@@ -23,6 +23,17 @@ import { env } from "../config/env"
  */
 /** Max distinct blocks whose timestamps are kept for the getBlock fallback (IDX-9). */
 const BLOCK_TIMESTAMP_CACHE_SIZE = 1024
+/** Max addresses in one eth_getLogs; public RPCs reject longer filters. */
+const MAX_ADDRESSES_PER_CALL = 100
+
+/** Contracts that differ only in their address, read together from the same block. */
+interface ContractGroup {
+  name: string
+  addresses: Address[]
+  abi: readonly unknown[]
+  events: readonly string[]
+  fromBlock: bigint
+}
 
 export class BatchEventFetcher implements IEventFetcher {
   private provider: IRpcProvider
@@ -119,25 +130,9 @@ export class BatchEventFetcher implements IEventFetcher {
   private async fetchEventsForRange(requests: ContractFetchRequest[], rangeFromBlock: bigint, rangeToBlock: bigint): Promise<ParsedEvent[]> {
     const startTime = Date.now()
 
-    // Fetch all contracts in parallel
     const contractEvents = await pMap(
-      requests,
-      async (req) => {
-        // Skip contracts that don't start until after this chunk ends. Querying
-        // with fromBlock > toBlock makes the RPC reject the request with
-        // "invalid block range params", which would abort the whole iteration.
-        if (req.fromBlock > rangeToBlock) {
-          return []
-        }
-
-        // Each contract starts from its own fromBlock, but no further back than the chunk start
-        const contractFromBlock = req.fromBlock > rangeFromBlock ? req.fromBlock : rangeFromBlock
-        if (contractFromBlock > rangeToBlock) {
-          return []
-        }
-
-        return await this.fetchContractEvents(req.contract, contractFromBlock, rangeToBlock)
-      },
+      this.groupRequests(requests, rangeFromBlock, rangeToBlock),
+      (group) => this.fetchGroupEvents(group, rangeToBlock),
       { concurrency: this.maxParallelRequests },
     )
 
@@ -160,12 +155,55 @@ export class BatchEventFetcher implements IEventFetcher {
   }
 
   /**
-   * Fetch and parse events from a single contract in a single RPC call.
-   * Fetches all events from the block range, then filters by the contract's
-   * declared events array in-memory. This reduces RPC calls from N (events)
-   * to 1 per contract, avoiding rate limit pressure.
+   * One group per kind of contract and start block, so that every NFT collection
+   * at the same cursor costs a single eth_getLogs instead of one each.
    */
-  private async fetchContractEvents(contract: ContractConfig, fromBlock: bigint, toBlock: bigint): Promise<ParsedEvent[]> {
+  private groupRequests(requests: ContractFetchRequest[], rangeFromBlock: bigint, rangeToBlock: bigint): ContractGroup[] {
+    const groups: ContractGroup[] = []
+    const open = new Map<string, ContractGroup>()
+    for (const { contract, fromBlock: ownFromBlock } of requests) {
+      // Each contract starts from its own fromBlock, but no further back than the chunk start.
+      const fromBlock = ownFromBlock > rangeFromBlock ? ownFromBlock : rangeFromBlock
+      // Skip contracts that don't start until after this chunk ends. Querying
+      // with fromBlock > toBlock makes the RPC reject the request with
+      // "invalid block range params", which would abort the whole iteration.
+      if (fromBlock > rangeToBlock) continue
+
+      const key = `${contract.name}:${fromBlock}`
+      const group = open.get(key)
+      if (group && group.abi === contract.abi && group.addresses.length < MAX_ADDRESSES_PER_CALL) {
+        group.addresses.push(contract.address)
+        continue
+      }
+      const created = { name: contract.name, addresses: [contract.address], abi: contract.abi, events: contract.events, fromBlock }
+      groups.push(created)
+      open.set(key, created)
+    }
+    return groups
+  }
+
+  /** Reads a group; if it is too much for the RPC, reads its contracts one by one. */
+  private async fetchGroupEvents(group: ContractGroup, toBlock: bigint): Promise<ParsedEvent[]> {
+    if (group.addresses.length === 1) return this.fetchContractEvents(group, group.fromBlock, toBlock)
+    try {
+      return await this.fetchContractEvents(group, group.fromBlock, toBlock)
+    } catch {
+      logger.warn({ contract: group.name, addresses: group.addresses.length }, "⚠️  Grouped fetch failed, reading each contract on its own")
+      const events: ParsedEvent[] = []
+      for (const address of group.addresses) {
+        events.push(...(await this.fetchContractEvents({ ...group, addresses: [address] }, group.fromBlock, toBlock)))
+      }
+      return events
+    }
+  }
+
+  /**
+   * Fetch and parse the events of a group of contracts in a single RPC call.
+   * Fetches all events from the block range, then filters by the declared
+   * events array in-memory. This reduces RPC calls from N (events)
+   * to 1, avoiding rate limit pressure.
+   */
+  private async fetchContractEvents(contract: ContractGroup, fromBlock: bigint, toBlock: bigint): Promise<ParsedEvent[]> {
     try {
       // Fetch ALL events from this contract in a single eth_getLogs call
       // We filter in-memory by the events array, which is much more efficient
@@ -182,12 +220,16 @@ export class BatchEventFetcher implements IEventFetcher {
 
       // Single RPC call to fetch all events
       const rawEvents = await this.provider.getContractEvents({
-        address: contract.address,
+        address: contract.addresses.length === 1 ? contract.addresses[0] : contract.addresses,
         abi: contract.abi,
         fromBlock,
         toBlock,
-        // Note: NOT passing eventName to batch all events in one call
+        // A single event is filtered by the RPC (an NFT also emits approvals);
+        // several are fetched in one call and filtered below.
+        ...(contract.events.length === 1 && { eventName: contract.events[0] }),
       })
+      // Events keep the address as it was requested, whatever casing the RPC returns.
+      const requested = new Map(contract.addresses.map((address) => [address.toLowerCase(), address]))
 
       // Filter to only the events we care about (declared in contract.events)
       const targetEvents = new Set(contract.events || [])
@@ -208,7 +250,7 @@ export class BatchEventFetcher implements IEventFetcher {
 
             return {
               contractName: contract.name,
-              contractAddress: contract.address,
+              contractAddress: requested.get(rawEvent.address.toLowerCase()) ?? rawEvent.address,
               eventName: decoded.eventName,
               args: decoded.args as Record<string, unknown>,
               blockNumber: rawEvent.blockNumber,
@@ -221,7 +263,7 @@ export class BatchEventFetcher implements IEventFetcher {
             logger.warn(
               {
                 contractName: contract.name,
-                contractAddress: contract.address,
+                contractAddress: rawEvent.address,
                 blockNumber: rawEvent.blockNumber.toString(),
                 logIndex: rawEvent.logIndex,
                 error: error instanceof Error ? error.message : String(error),
@@ -235,10 +277,8 @@ export class BatchEventFetcher implements IEventFetcher {
 
       // IDX-9: eth_getLogs does not guarantee blockTimestamp. Elysium returns
       // it, but on an RPC that omits it the old `|| 0` silently wrote 1970.
-      const parsedEvents: ParsedEvent[] = []
-      for (const event of decodedEvents) {
-        parsedEvents.push({ ...event, blockTimestamp: await this.resolveBlockTimestamp(event.raw) })
-      }
+      const timestamps = await this.readBlockTimestamps(decodedEvents.map((event) => event.raw))
+      const parsedEvents = decodedEvents.map((event) => ({ ...event, blockTimestamp: logTimestamp(event.raw) ?? timestamps.get(event.blockNumber)! }))
 
       logger.debug(
         {
@@ -259,7 +299,7 @@ export class BatchEventFetcher implements IEventFetcher {
         {
           provider: this.provider.name,
           contract: contract.name,
-          contractAddress: contract.address,
+          contractAddress: contract.addresses.join(),
           fromBlock: fromBlock.toString(),
           toBlock: toBlock.toString(),
           error: error instanceof Error ? error.message : String(error),
@@ -273,31 +313,36 @@ export class BatchEventFetcher implements IEventFetcher {
   }
 
   /**
-   * The log's own blockTimestamp when present and non-zero; otherwise the
-   * block's timestamp from the RPC, cached per block number. Throws if neither
-   * yields a positive value, so the chunk fails and is retried rather than
-   * written with a 1970 date.
+   * Timestamps of the blocks whose logs came without one, each block read once
+   * and cached. Throws if the RPC does not yield a positive value, so the chunk
+   * fails and is retried rather than written with a 1970 date.
    */
-  private async resolveBlockTimestamp(raw: RawContractEvent): Promise<number> {
-    if (raw.blockTimestamp !== undefined && raw.blockTimestamp !== null) {
-      const fromLog = Number(raw.blockTimestamp)
-      if (Number.isFinite(fromLog) && fromLog > 0) return fromLog
-    }
+  private async readBlockTimestamps(logs: RawContractEvent[]): Promise<Map<bigint, number>> {
+    const missing = new Map<bigint, RawContractEvent>()
+    for (const log of logs) if (logTimestamp(log) === null) missing.set(log.blockNumber, log)
 
-    const cached = this.blockTimestamps.get(raw.blockNumber)
-    if (cached !== undefined) return cached
-
-    const fromBlock = Number(await this.provider.getBlockTimestamp(raw.blockNumber))
-    if (!Number.isFinite(fromBlock) || fromBlock <= 0) {
-      throw new Error(`No valid timestamp for block ${raw.blockNumber} (log ${raw.transactionHash}:${raw.logIndex}); refusing to index it with timestamp 0`)
-    }
-
-    if (this.blockTimestamps.size >= BLOCK_TIMESTAMP_CACHE_SIZE) {
-      const oldest = this.blockTimestamps.keys().next().value
-      if (oldest !== undefined) this.blockTimestamps.delete(oldest)
-    }
-    this.blockTimestamps.set(raw.blockNumber, fromBlock)
-    return fromBlock
+    const timestamps = new Map<bigint, number>()
+    await pMap(
+      missing.values(),
+      async (log) => {
+        const block = log.blockNumber
+        let timestamp = this.blockTimestamps.get(block)
+        if (timestamp === undefined) {
+          timestamp = Number(await this.provider.getBlockTimestamp(block))
+          if (!Number.isFinite(timestamp) || timestamp <= 0) {
+            throw new Error(`No valid timestamp for block ${block} (log ${log.transactionHash}:${log.logIndex}); refusing to index it with timestamp 0`)
+          }
+          if (this.blockTimestamps.size >= BLOCK_TIMESTAMP_CACHE_SIZE) {
+            const oldest = this.blockTimestamps.keys().next().value
+            if (oldest !== undefined) this.blockTimestamps.delete(oldest)
+          }
+          this.blockTimestamps.set(block, timestamp)
+        }
+        timestamps.set(block, timestamp)
+      },
+      { concurrency: this.maxParallelRequests },
+    )
+    return timestamps
   }
 
   /**
@@ -322,4 +367,10 @@ export class BatchEventFetcher implements IEventFetcher {
     this.provider = provider
     logger.debug({ provider: provider.name }, "🔄 Provider updated")
   }
+}
+
+/** The log's own blockTimestamp, or null when the RPC left it out or sent 0. */
+function logTimestamp(raw: RawContractEvent): number | null {
+  const timestamp = Number(raw.blockTimestamp ?? 0)
+  return Number.isFinite(timestamp) && timestamp > 0 ? timestamp : null
 }

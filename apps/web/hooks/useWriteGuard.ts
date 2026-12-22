@@ -3,7 +3,7 @@
 import { useCallback } from "react"
 import { useConfig } from "wagmi"
 import { getConnection } from "wagmi/actions"
-import type { ContractAddresses } from "@marketplace/contracts"
+import type { ContractAddresses } from "@marketplace/contracts/addresses"
 import { assertWriteTarget } from "@/lib/chainGuard"
 
 /**

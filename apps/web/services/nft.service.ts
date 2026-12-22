@@ -3,7 +3,7 @@ import { supabase } from "@/lib/supabase/client"
 import { COLLECTION_COLUMNS, LISTING_COLUMNS, TOKEN_BID_COLUMNS, type CollectionBidRowText, type CollectionRowText, type TokenBidRowText } from "@/lib/supabase/columns"
 import { Address, isAddress } from "viem"
 import { SUPPORTED_CHAIN_IDS, tryNormalizeTokenId, ZERO_ADDRESS } from "@marketplace/shared"
-import { Collection, EnrichedUserNFT, NFTDetail, UserListing } from "@/types/user.types"
+import { Collection, EnrichedUserNFT, NFTDetail } from "@/types/user.types"
 import { clampInt, sanitizePostgrestSearch } from "@/lib/validation"
 
 const ZERO = ZERO_ADDRESS
@@ -12,6 +12,38 @@ type TopBid = NonNullable<EnrichedUserNFT["topBid"]>
 type TokenBidRow = Pick<TokenBidRowText, "token_id" | "price" | "bidder_wallet" | "collection_address">
 type CollectionBidRow = Pick<CollectionBidRowText, "collection_address" | "price" | "bidder_wallet" | "quantity">
 type CollectionRow = CollectionRowText
+
+/** What a card shows. The full metadata is only read on the token's own page. */
+const CARD_COLUMNS = "id, token_id, collection_address, owner_wallet, chain_id, name, image_url, metadata_name:metadata->>name"
+type CardRow = Omit<EnrichedUserNFT, "metadata"> & { metadata_name: string | null }
+
+interface ListOptions {
+  chainId: number
+  page?: number
+  limit?: number
+  onlyListed?: boolean
+  sortBy?: "price" | "id"
+  sortDir?: "asc" | "desc"
+}
+
+export interface NFTPage {
+  nfts: EnrichedUserNFT[]
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  hasMore: boolean
+}
+
+const bidKey = (token: { collection_address?: string | null; token_id: string | null }) => `${String(token.collection_address).toLowerCase()}:${token.token_id}`
+
+function requireSupportedChain(chainId: number) {
+  if (!SUPPORTED_CHAIN_IDS.includes(chainId as (typeof SUPPORTED_CHAIN_IDS)[number])) throw new Error("Invalid chain id")
+}
+
+function nftQuery(collectionAddress: Address, tokenId: string, chainId: number) {
+  return supabase.from("nfts").select("*").eq("collection_address", collectionAddress.toLowerCase()).eq("token_id", tokenId).eq("chain_id", chainId).single()
+}
 
 function pickHighestBid(tokenBid?: TopBid | null, collectionBid?: TopBid | null): TopBid | null {
   if (tokenBid && collectionBid) return BigInt(tokenBid.price) >= BigInt(collectionBid.price) ? tokenBid : collectionBid
@@ -40,7 +72,7 @@ export class NFTService {
 
     try {
       const [nftRes, listingRes, bidsRes, collectionRes, historyRes] = await Promise.allSettled([
-        supabase.from("nfts").select("*").eq("collection_address", collectionAddress.toLowerCase()).eq("token_id", canonicalTokenId).eq("chain_id", chainId).single(),
+        nftQuery(collectionAddress, canonicalTokenId, chainId),
 
         supabase.from("listings").select(LISTING_COLUMNS).eq("collection_address", collectionAddress.toLowerCase()).eq("token_id", canonicalTokenId).eq("chain_id", chainId).eq("is_active", true).maybeSingle(),
 
@@ -68,199 +100,39 @@ export class NFTService {
     }
   }
 
+  /** What the page title and preview need. Same request as in getNFTDetail, so a render that does both sends it once. */
+  static async getNFT(collectionAddress: Address, tokenId: string, chainId: number): Promise<{ name: string | null; image_url: string | null; token_uri: string | null } | null> {
+    const canonicalTokenId = tryNormalizeTokenId(tokenId)
+    if (!isAddress(collectionAddress) || !canonicalTokenId) return null
+    const { data } = await nftQuery(collectionAddress, canonicalTokenId, chainId)
+    return data
+  }
+
   /**
    * Collection NFTs with pagination.
-   * Fixes the double-subquery bug for onlyListed by resolving listedIds once.
    */
-  static async getCollectionNFTs(
-    collectionAddress: Address,
-    options: {
-      chainId: number
-      page?: number
-      limit?: number
-      onlyListed?: boolean
-      sortBy?: "price" | "id"
-      sortDir?: "asc" | "desc"
-    },
-  ): Promise<{ nfts: EnrichedUserNFT[]; page: number; limit: number; total: number; totalPages: number; hasMore: boolean }> {
-    const { chainId, onlyListed = false, sortBy = "id", sortDir = "asc" } = options
-    if (!SUPPORTED_CHAIN_IDS.includes(chainId as (typeof SUPPORTED_CHAIN_IDS)[number])) throw new Error("Invalid chain id")
-    const page = clampInt(options?.page, 1, 1, 100_000)
-    const limit = clampInt(options?.limit, 24, 1, 100)
-
-    const from = (page - 1) * limit
-    const to = from + limit - 1
-    const addr = collectionAddress.toLowerCase()
-
-    // Resolve listedIds once if needed
-    let listedIds: string[] | null = null
-    if (onlyListed) {
-      const { data } = await supabase.from("listings").select("token_id").eq("collection_address", addr).eq("chain_id", chainId).eq("is_active", true)
-
-      listedIds = data?.map((l) => l.token_id) ?? []
-      if (listedIds.length === 0) {
-        return {
-          nfts: [],
-          page,
-          limit,
-          total: 0,
-          totalPages: 0,
-          hasMore: false,
-        }
-      }
-    }
-
-    // Separate count query with head:true — avoids the SDK's GenericStringError
-    const countQuery = supabase.from("nfts").select("*", { count: "exact", head: true }).eq("collection_address", addr).eq("chain_id", chainId).neq("owner_wallet", ZERO)
-
-    const { count, error: countErr } = listedIds ? await countQuery.in("token_id", listedIds) : await countQuery
-
-    if (countErr) throw countErr
-
-    // Typed data query with select("*")
-    let nftsQuery = supabase.from("nfts").select("*").eq("collection_address", addr).eq("chain_id", chainId).neq("owner_wallet", ZERO)
-
-    if (listedIds) nftsQuery = nftsQuery.in("token_id", listedIds)
-    if (sortBy === "id") nftsQuery = nftsQuery.order("token_id", { ascending: sortDir === "asc" })
-
-    const { data: nfts, error } = await nftsQuery.range(from, to)
-    if (error) throw error
-
-    const tokenIds = nfts?.map((n) => n.token_id) ?? []
-    const [listingsMap, topBidsMap, topColBidsMap] = await Promise.all([
-      this.fetchListingsMap(addr, tokenIds, false, chainId),
-      this.fetchTopBidsMap(addr, tokenIds, chainId),
-      this.fetchTopCollectionBidsMap([addr as Address], chainId),
-    ])
-
-    let enriched: EnrichedUserNFT[] = (nfts || []).map(
-      (nft) =>
-        ({
-          ...nft,
-          active_listing: listingsMap.get(nft.token_id) ?? null,
-          topBid: pickHighestBid(topBidsMap.get(nft.token_id), topColBidsMap.get(String(nft.collection_address).toLowerCase())),
-        }) as EnrichedUserNFT,
-    )
-
-    if (sortBy === "price") {
-      enriched = sortByPrice(enriched, sortDir)
-    }
-
-    const totalPages = Math.ceil((count ?? 0) / limit)
-    return {
-      nfts: enriched,
-      page,
-      limit,
-      total: count ?? 0,
-      totalPages,
-      hasMore: page < totalPages,
-    }
+  static async getCollectionNFTs(collectionAddress: Address, options: ListOptions): Promise<NFTPage> {
+    requireSupportedChain(options.chainId)
+    const collection = collectionAddress.toLowerCase()
+    const [page, collectionBids] = await Promise.all([this.listNFTs({ collection }, options), this.fetchTopCollectionBidsMap([collection], options.chainId)])
+    return this.withTopBids(page, options.chainId, collectionBids)
   }
 
   /**
    * An owner's NFTs with pagination.
    */
-  static async getNFTsByOwner(
-    ownerAddress: Address,
-    options: {
-      chainId: number
-      page?: number
-      limit?: number
-      collectionAddress?: Address
-      onlyListed?: boolean
-      sortBy?: "price" | "id"
-      sortDir?: "asc" | "desc"
-    },
-  ): Promise<{ nfts: EnrichedUserNFT[]; page: number; limit: number; total: number; totalPages: number; hasMore: boolean }> {
+  static async getNFTsByOwner(ownerAddress: Address, options: ListOptions & { collectionAddress?: Address }): Promise<NFTPage> {
     // Guard: return empty result if ownerAddress is not a valid string
     if (typeof ownerAddress !== "string" || !ownerAddress) {
-      return {
-        nfts: [],
-        page: 1,
-        limit: 24,
-        total: 0,
-        totalPages: 0,
-        hasMore: false,
-      }
+      return { nfts: [], page: 1, limit: 24, total: 0, totalPages: 0, hasMore: false }
     }
 
-    const { chainId, collectionAddress, onlyListed = false, sortBy = "id", sortDir = "asc" } = options
-    if (!SUPPORTED_CHAIN_IDS.includes(chainId as (typeof SUPPORTED_CHAIN_IDS)[number])) throw new Error("Invalid chain id")
-    const page = clampInt(options?.page, 1, 1, 100_000)
-    const limit = clampInt(options?.limit, 24, 1, 100)
-
-    const from = (page - 1) * limit
-    const to = from + limit - 1
-    const owner = ownerAddress.toLowerCase()
-
-    // Resolve listedIds once
-    let listedIds: string[] | null = null
-    if (onlyListed) {
-      const { data } = await supabase.from("listings").select("token_id").eq("seller_wallet", owner).eq("chain_id", chainId).eq("is_active", true)
-
-      listedIds = data?.map((l) => l.token_id) ?? []
-      if (listedIds.length === 0) {
-        return {
-          nfts: [],
-          page,
-          limit,
-          total: 0,
-          totalPages: 0,
-          hasMore: false,
-        }
-      }
-    }
-
-    // Separate count query with head:true
-    const countQuery = supabase.from("nfts").select("*", { count: "exact", head: true }).eq("owner_wallet", owner).eq("chain_id", chainId)
-
-    if (collectionAddress) countQuery.eq("collection_address", collectionAddress.toLowerCase())
-
-    const { count, error: countErr } = listedIds ? await countQuery.in("token_id", listedIds) : await countQuery
-
-    if (countErr) throw countErr
-
-    // Typed data query with select("*")
-    let nftsQuery = supabase.from("nfts").select("*").eq("owner_wallet", owner).eq("chain_id", chainId)
-
-    if (collectionAddress) nftsQuery = nftsQuery.eq("collection_address", collectionAddress.toLowerCase())
-    if (listedIds) nftsQuery = nftsQuery.in("token_id", listedIds)
-    if (sortBy === "id") nftsQuery = nftsQuery.order("token_id", { ascending: sortDir === "asc" })
-
-    const { data: nfts, error } = await nftsQuery.range(from, to)
-    if (error) throw error
-
-    const tokenIds = nfts?.map((n) => n.token_id) ?? []
-    const collectionAddresses = [...new Set(nfts?.map((n) => n.collection_address) ?? [])] as Address[]
-
-    const [listingsMap, topBidsMap, topColBidsMap, collectionsMap] = await Promise.all([
-      this.fetchListingsMap(owner, tokenIds, true, chainId), // true = filter by seller_wallet
-      this.fetchTopBidsMap(null, tokenIds, chainId, collectionAddresses),
-      this.fetchTopCollectionBidsMap(collectionAddresses, chainId),
-      this.fetchCollectionsMap(collectionAddresses, chainId),
-    ])
-
-    let enriched: EnrichedUserNFT[] = (nfts || []).map(
-      (nft) =>
-        ({
-          ...nft,
-          active_listing: listingsMap.get(nft.token_id) ?? null,
-          topBid: pickHighestBid(topBidsMap.get(nft.token_id), topColBidsMap.get(nft.collection_address.toLowerCase())),
-          collection: collectionsMap.get(nft.collection_address.toLowerCase()) ?? null,
-        }) as EnrichedUserNFT,
-    )
-
-    if (sortBy === "price") enriched = sortByPrice(enriched, sortDir)
-
-    const totalPages = Math.ceil((count ?? 0) / limit)
-    return {
-      nfts: enriched,
-      page,
-      limit,
-      total: count ?? 0,
-      totalPages,
-      hasMore: page < totalPages,
-    }
+    const { chainId } = options
+    const page = await this.listNFTs({ owner: ownerAddress.toLowerCase(), collection: options.collectionAddress?.toLowerCase() }, options)
+    const collections = [...new Set(page.nfts.map((nft) => nft.collection_address.toLowerCase()))]
+    const [collectionBids, collectionsMap] = await Promise.all([this.fetchTopCollectionBidsMap(collections, chainId), this.fetchCollectionsMap(collections, chainId)])
+    const enriched = await this.withTopBids(page, chainId, collectionBids)
+    return { ...enriched, nfts: enriched.nfts.map((nft) => ({ ...nft, collection: collectionsMap.get(nft.collection_address.toLowerCase()) ?? null })) }
   }
 
   /**
@@ -285,43 +157,68 @@ export class NFTService {
   // ─── private helpers ──────────────────────────────────────────────────────
 
   /**
-   * Map token_id → active listing.
-   * When filterBySeller=true filters by seller_wallet (useful in a user portfolio).
+   * One page of NFTs with their active listing, read with the total in a single
+   * query. The database sorts, so the price order holds across pages; tokens
+   * without a listing go last.
    */
-  private static async fetchListingsMap(addressOrSeller: string, tokenIds: string[], filterBySeller: boolean, chainId: number): Promise<Map<string, UserListing>> {
-    if (tokenIds.length === 0) return new Map()
+  private static async listNFTs(
+    { collection, owner }: { collection?: string; owner?: string },
+    { chainId, onlyListed = false, sortBy = "id", sortDir = "asc", ...options }: ListOptions,
+  ): Promise<NFTPage> {
+    requireSupportedChain(chainId)
+    const page = clampInt(options.page, 1, 1, 100_000)
+    const limit = clampInt(options.limit, 24, 1, 100)
+    const from = (page - 1) * limit
+    const ascending = sortDir === "asc"
 
-    let q = supabase.from("listings").select(LISTING_COLUMNS).eq("is_active", true).eq("chain_id", chainId).in("token_id", tokenIds)
+    // The foreign key carries the chain, so the listing is always of this token on this chain.
+    let query = supabase
+      .from("nfts")
+      .select(`${CARD_COLUMNS}, active_listing:listings!listings_nft_fk${onlyListed ? "!inner" : ""}(${LISTING_COLUMNS})`, { count: "exact" })
+      .eq("chain_id", chainId)
+      .eq("active_listing.is_active", true)
+    if (collection) query = query.eq("collection_address", collection)
+    if (owner) query = query.eq("owner_wallet", owner).eq("active_listing.seller_wallet", owner)
+    else query = query.neq("owner_wallet", ZERO)
+    if (sortBy === "price") query = query.order("active_listing(price)", { ascending, nullsFirst: false })
+    query = query.order("token_id", { ascending: sortBy === "price" || ascending })
 
-    q = filterBySeller ? q.eq("seller_wallet", addressOrSeller) : q.eq("collection_address", addressOrSeller)
+    const { data, count, error } = await query.range(from, from + limit - 1)
+    // PGRST103: the page starts after the last row.
+    if (error && error.code !== "PGRST103") throw error
 
-    const { data } = await q
-    return new Map(((data ?? []) as UserListing[]).map((listing) => [listing.token_id, listing]))
+    const nfts = ((data ?? []) as unknown as CardRow[]).map(({ metadata_name, ...nft }) => ({ ...nft, metadata: metadata_name ? { name: metadata_name } : null }) as EnrichedUserNFT)
+    const total = count ?? 0
+    const totalPages = Math.ceil(total / limit)
+    return { nfts, page, limit, total, totalPages, hasMore: page < totalPages }
+  }
+
+  private static async withTopBids(page: NFTPage, chainId: number, collectionBids: Map<string, TopBid>): Promise<NFTPage> {
+    const tokenBids = await this.fetchTopBidsMap(page.nfts, chainId)
+    return {
+      ...page,
+      nfts: page.nfts.map((nft) => ({ ...nft, topBid: pickHighestBid(tokenBids.get(bidKey(nft)), collectionBids.get(nft.collection_address.toLowerCase())) })),
+    }
   }
 
   /**
-   * Map token_id → highest active bid.
+   * Map bidKey(token) → highest active bid.
    */
-  private static async fetchTopBidsMap(collectionAddress: string | null, tokenIds: string[], chainId: number, collectionAddresses?: Address[]): Promise<Map<string, TopBid>> {
-    if (tokenIds.length === 0) return new Map()
+  private static async fetchTopBidsMap(nfts: EnrichedUserNFT[], chainId: number): Promise<Map<string, TopBid>> {
+    if (nfts.length === 0) return new Map()
 
-    let q = supabase.from("token_bids").select("token_id, price::text, bidder_wallet, collection_address").eq("is_active", true).eq("chain_id", chainId).in("token_id", tokenIds)
-
-    if (collectionAddress) {
-      q = q.eq("collection_address", collectionAddress)
-    } else if (collectionAddresses?.length) {
-      q = q.in(
-        "collection_address",
-        collectionAddresses.map((a) => a.toLowerCase()),
-      )
-    }
-
-    const { data } = await q
+    const { data } = await supabase
+      .from("token_bids")
+      .select("token_id, price::text, bidder_wallet, collection_address")
+      .eq("is_active", true)
+      .eq("chain_id", chainId)
+      .in("collection_address", [...new Set(nfts.map((nft) => nft.collection_address.toLowerCase()))])
+      .in("token_id", [...new Set(nfts.map((nft) => nft.token_id))])
 
     // Keep only the highest bid per token
     const map = new Map<string, TopBid>()
     for (const bid of (data ?? []) as TokenBidRow[]) {
-      const key = String(bid.token_id)
+      const key = bidKey(bid)
       const existing = map.get(key)
       if (!existing || BigInt(bid.price ?? 0) > BigInt(existing.price)) {
         map.set(key, toTopBid(bid, "token"))
@@ -333,24 +230,22 @@ export class NFTService {
   /**
    * Map collection_address → highest active collection bid.
    */
-  private static async fetchTopCollectionBidsMap(collectionAddresses: Address[], chainId: number): Promise<Map<string, TopBid>> {
-    if (collectionAddresses.length === 0) return new Map()
+  private static async fetchTopCollectionBidsMap(collections: string[], chainId: number): Promise<Map<string, TopBid>> {
+    if (collections.length === 0) return new Map()
 
+    // One best bid per collection, however many there are.
     const { data } = await supabase
-      .from("collection_bids")
-      .select("collection_address, price::text, bidder_wallet, quantity")
-      .eq("is_active", true)
+      .from("collections")
+      .select("contract_address, collection_bids(collection_address, price::text, bidder_wallet, quantity)")
       .eq("chain_id", chainId)
-      .in(
-        "collection_address",
-        collectionAddresses.map((a) => a.toLowerCase()),
-      )
-      .order("price", { ascending: false })
+      .in("contract_address", collections)
+      .eq("collection_bids.is_active", true)
+      .order("price", { referencedTable: "collection_bids", ascending: false })
+      .limit(1, { referencedTable: "collection_bids" })
 
     const map = new Map<string, TopBid>()
-    for (const bid of (data ?? []) as CollectionBidRow[]) {
-      const key = String(bid.collection_address)
-      if (!map.has(key)) map.set(key, toTopBid(bid, "collection"))
+    for (const row of (data ?? []) as Array<{ contract_address: string; collection_bids: CollectionBidRow[] }>) {
+      if (row.collection_bids?.[0]) map.set(row.contract_address.toLowerCase(), toTopBid(row.collection_bids[0], "collection"))
     }
     return map
   }
@@ -359,17 +254,14 @@ export class NFTService {
    * Map contract_address → collection.
    * Avoids the double roundtrip: queries collections directly by address.
    */
-  private static async fetchCollectionsMap(collectionAddresses: Address[], chainId: number): Promise<Map<string, Collection>> {
-    if (collectionAddresses.length === 0) return new Map()
+  private static async fetchCollectionsMap(collections: string[], chainId: number): Promise<Map<string, Collection>> {
+    if (collections.length === 0) return new Map()
 
     const { data } = await supabase
       .from("collections")
       .select(COLLECTION_COLUMNS)
       .eq("chain_id", chainId)
-      .in(
-        "contract_address",
-        collectionAddresses.map((a) => a.toLowerCase()),
-      )
+      .in("contract_address", collections)
 
     const map = new Map<string, Collection>()
     for (const row of (data ?? []) as CollectionRow[]) {
@@ -381,18 +273,4 @@ export class NFTService {
     }
     return map
   }
-}
-
-// ─── sort helper ─────────────────────────────────────────────────────────────
-
-function sortByPrice<T extends { active_listing?: UserListing | null }>(nfts: T[], dir: "asc" | "desc") {
-  return [...nfts].sort((a, b) => {
-    const ap = a.active_listing?.price ? BigInt(a.active_listing.price) : null
-    const bp = b.active_listing?.price ? BigInt(b.active_listing.price) : null
-    if (ap === null && bp === null) return 0
-    if (ap === null) return 1
-    if (bp === null) return -1
-    const cmp = ap < bp ? -1 : ap > bp ? 1 : 0
-    return dir === "asc" ? cmp : -cmp
-  })
 }

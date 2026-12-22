@@ -98,19 +98,15 @@ describe("chain scope of web reads (DB-9)", () => {
 
   it("collections list, top by volume, top bids", async () => {
     const sb = fake.client as SupabaseClient
-    await CollectionService.getCollections(sb, { chainId: CHAIN })
     await CollectionService.getTopCollectionsByVolume(sb, CHAIN)
-    // getCollections returns [] here, so make the top-bids query run with one row.
-    const spy = vi.spyOn(CollectionService, "getCollections").mockResolvedValueOnce({
-      collections: [{ contract_address: COLLECTION } as never],
-      total: 1,
-      page: 1,
-      limit: 20,
-      totalPages: 1,
-    })
-    await CollectionService.getCollectionsWithTopBids(sb, { chainId: CHAIN })
-    spy.mockRestore()
-    expect(recorded.some((r) => r.table === "collection_bids")).toBe(true)
+    await CollectionService.getOverview(sb, CHAIN)
+    assertAllScoped()
+    // Top bids come embedded: collection_bids_chain_collection_fkey carries the
+    // chain, so a bid is always on the chain of its collection.
+    recorded.length = 0
+    await CollectionService.getCollections(sb, { chainId: CHAIN })
+    expect(recorded.map((r) => r.table)).toEqual(["collections"])
+    expect(String(recorded[0].calls.find(([m]) => m === "select")?.[1][0])).toContain("collection_bids(")
     assertAllScoped()
   })
 

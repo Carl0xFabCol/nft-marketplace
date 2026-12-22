@@ -70,7 +70,8 @@ export interface RpcProviderConfig {
 }
 
 export interface GetContractEventsParams {
-  address: Address
+  /** Several addresses are read with a single eth_getLogs. */
+  address: Address | Address[]
   abi: readonly unknown[]
   fromBlock: bigint
   toBlock: bigint

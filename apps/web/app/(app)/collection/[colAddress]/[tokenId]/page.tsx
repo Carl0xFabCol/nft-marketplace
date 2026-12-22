@@ -43,7 +43,8 @@ export async function generateMetadata({ params }: NFTPageProps) {
     return { title: "NFT not found" }
   }
 
-  const nftData = await NFTService.getNFTDetail(colAddress, tokenId, DEFAULT_CHAIN_ID)
+  // Also runs when a link to this page is prefetched: one small read, not the detail.
+  const nftData = await NFTService.getNFT(colAddress, tokenId, DEFAULT_CHAIN_ID)
 
   return {
     title: nftData?.name || `NFT #${tokenId}`,

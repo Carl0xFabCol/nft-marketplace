@@ -2,7 +2,7 @@
 // Single source for the chains the app supports and their explorer base URLs.
 // The app is Sepolia-only. Elysium stays defined below, but out
 // of SUPPORTED_CHAINS, as the documented multi-chain path: re-adding it means
-// adding it to SUPPORTED_CHAINS, a transport in app/providers.tsx, and its
+// adding it to SUPPORTED_CHAINS, a transport in components/AppShell.tsx, and its
 // addresses in @marketplace/contracts.
 import { defineChain } from "viem"
 import { sepolia } from "wagmi/chains"

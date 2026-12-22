@@ -44,7 +44,7 @@ export function useUserNfts({ nfts, batchOps, userAddress, chainId, onDelist, on
   }, [nfts])
 
   // Check approvals for each collection
-  const { data: approvals } = useReadContracts({
+  const { data: approvals, refetch: refetchApprovals } = useReadContracts({
     contracts: uniqueCollections.map((collectionAddress) => ({
       address: collectionAddress as Address,
       abi: erc721Abi,
@@ -144,6 +144,7 @@ export function useUserNfts({ nfts, batchOps, userAddress, chainId, onDelist, on
       updateTx(txHash, { label: "Collection approved!", status: "success" })
       setTimeout(() => removeTx(txHash!), 5000)
       clearBatch("approve")
+      void refetchApprovals()
     } catch (error) {
       const chainError = chainGuardErrorMessage(error)
       if (chainError) {

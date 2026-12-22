@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
-import Link from "next/link"
+import { HoverLink } from "@/components/ui/HoverLink"
 import { ArrowUpRight, ChevronLeft, ChevronRight, BadgeCheck } from "lucide-react"
 import type { Collection } from "@/types/user.types"
 import { formatEtherText, formatWei, toWei } from "@/lib/wei"
@@ -35,9 +35,9 @@ export function TopCollectionsSlider({ collections }: { collections: Collection[
             ))}
           </dl>
         )}
-        <Link className="action" href={item ? "/collection/" + item.contract_address : "/collections"}>
+        <HoverLink className="action" href={item ? "/collection/" + item.contract_address : "/collections"}>
           {item ? "View collection" : "View all collections"} <ArrowUpRight size={18} />
-        </Link>
+        </HoverLink>
       </div>
       {count > 1 && (
         <div className="slide-controls">

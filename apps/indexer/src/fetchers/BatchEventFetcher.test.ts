@@ -4,7 +4,7 @@ vi.mock("../config/env", () => ({
   env: { batchSize: 1000, maxParallelRequests: 1 },
 }))
 
-import type { Address } from "viem"
+import { encodeEventTopics, erc721Abi, type Address } from "viem"
 import { BatchEventFetcher } from "./BatchEventFetcher"
 import type { ContractConfig } from "../types/indexer.types"
 
@@ -72,5 +72,53 @@ describe("BatchEventFetcher.fetchChunk (IDX-8)", () => {
       ["core", 140n, 5000n],
     ])
     expect(events.map((e) => `${e.blockNumber}:${e.logIndex}`)).toEqual(["120:0", "150:1", "150:3"])
+  })
+})
+
+describe("BatchEventFetcher grouping", () => {
+  const A = "0x00000000000000000000000000000000000000aa" as Address
+  const B = "0x00000000000000000000000000000000000000bb" as Address
+  const LATE = "0x00000000000000000000000000000000000000cc" as Address
+  const nft = (address: Address): ContractConfig => ({ name: "nft", address, abi: erc721Abi, events: ["Transfer"] })
+  const log = (address: Address, block: bigint) => ({
+    address,
+    topics: encodeEventTopics({ abi: erc721Abi, eventName: "Transfer", args: { from: A, to: B, tokenId: 1n } }),
+    data: "0x",
+    blockNumber: block,
+    blockTimestamp: 1790000000n,
+    transactionHash: `0x${"ab".repeat(32)}`,
+    logIndex: Number(block),
+  })
+  const requests = [
+    { contract: nft(A), fromBlock: 90n },
+    { contract: nft(B), fromBlock: 100n },
+    { contract: nft(LATE), fromBlock: 120n },
+  ]
+
+  it("reads the collections that start at the same block in one call, and tells their events apart", async () => {
+    // The RPC may return checksummed addresses; events keep the requested casing.
+    const getContractEvents = vi.fn(async ({ address }: { address: Address | Address[] }) =>
+      Array.isArray(address) ? [log(B.toUpperCase().replace("0X", "0x") as Address, 105n), log(A, 101n)] : [log(LATE, 130n)],
+    )
+    const fetcher = new BatchEventFetcher({ name: "stub", getContractEvents } as never, 1000, 2)
+
+    const events = await fetcher.fetchChunk(requests, 100n, 200n)
+
+    expect(getContractEvents.mock.calls.map(([call]) => call)).toEqual([
+      expect.objectContaining({ address: [A, B], fromBlock: 100n, toBlock: 200n, eventName: "Transfer" }),
+      expect.objectContaining({ address: LATE, fromBlock: 120n, toBlock: 200n, eventName: "Transfer" }),
+    ])
+    expect(events.map((e) => [e.contractAddress, e.blockNumber])).toEqual([[A, 101n], [B, 105n], [LATE, 130n]])
+  })
+
+  it("reads each contract on its own when the RPC refuses the group", async () => {
+    const getContractEvents = vi.fn(async ({ address }: { address: Address | Address[] }) => {
+      if (Array.isArray(address)) throw new Error("query returned more than 10000 results")
+      return [log(address, 101n)]
+    })
+    const fetcher = new BatchEventFetcher({ name: "stub", getContractEvents } as never, 1000, 2)
+
+    const events = await fetcher.fetchChunk(requests.slice(0, 2), 100n, 200n)
+    expect(events.map((e) => e.contractAddress).sort()).toEqual([A, B])
   })
 })

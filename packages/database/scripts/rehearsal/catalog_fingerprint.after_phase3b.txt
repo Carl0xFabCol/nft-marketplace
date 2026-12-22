@@ -210,7 +210,6 @@ con | marketplace_fee_config marketplace_fee_config_fee_recipient_check CHECK ((
 con | marketplace_fee_config marketplace_fee_config_pkey PRIMARY KEY (chain_id)
 con | nfts nfts_chain_collection_fkey FOREIGN KEY (chain_id, collection_address) REFERENCES collections(chain_id, contract_address) ON UPDATE CASCADE ON DELETE SET DEFAULT (collection_address)
 con | nfts nfts_collection_token_chain_unique UNIQUE (collection_address, token_id, chain_id)
-con | nfts nfts_collection_token_unique UNIQUE (collection_address, token_id, chain_id)
 con | nfts nfts_pkey PRIMARY KEY (id)
 con | nonces nonces_pkey PRIMARY KEY (nonce)
 con | profiles profiles_id_fkey FOREIGN KEY (id) REFERENCES auth.users(id) ON DELETE CASCADE
@@ -310,14 +309,13 @@ idx | collection_bids_pkey CREATE UNIQUE INDEX collection_bids_pkey ON public.co
 idx | collections_chain_contract_key CREATE UNIQUE INDEX collections_chain_contract_key ON public.collections USING btree (chain_id, contract_address)
 idx | collections_pkey CREATE UNIQUE INDEX collections_pkey ON public.collections USING btree (id)
 idx | contract_indexer_state_pkey CREATE UNIQUE INDEX contract_indexer_state_pkey ON public.contract_indexer_state USING btree (chain_id, contract_address)
-idx | idx_activity_collection CREATE INDEX idx_activity_collection ON public.activity USING btree (collection_address)
+idx | idx_activity_chain_event_created CREATE INDEX idx_activity_chain_event_created ON public.activity USING btree (chain_id, event, created_at DESC)
 idx | idx_activity_collection_created CREATE INDEX idx_activity_collection_created ON public.activity USING btree (collection_address, created_at DESC)
 idx | idx_activity_created_at CREATE INDEX idx_activity_created_at ON public.activity USING btree (created_at DESC)
-idx | idx_activity_event CREATE INDEX idx_activity_event ON public.activity USING btree (event)
 idx | idx_activity_from CREATE INDEX idx_activity_from ON public.activity USING btree ("from")
 idx | idx_activity_source_contract CREATE INDEX idx_activity_source_contract ON public.activity USING btree (source_contract)
 idx | idx_activity_to CREATE INDEX idx_activity_to ON public.activity USING btree ("to")
-idx | idx_activity_unique_event CREATE UNIQUE INDEX idx_activity_unique_event ON public.activity USING btree (tx_hash, log_index, event)
+idx | idx_activity_token_created CREATE INDEX idx_activity_token_created ON public.activity USING btree (chain_id, collection_address, token_id, created_at DESC)
 idx | idx_collection_bid_fills_bid CREATE INDEX idx_collection_bid_fills_bid ON public.collection_bid_fills USING btree (bid_id)
 idx | idx_collection_bids_active CREATE INDEX idx_collection_bids_active ON public.collection_bids USING btree (collection_address) WHERE (is_active = true)
 idx | idx_collection_bids_bidder CREATE INDEX idx_collection_bids_bidder ON public.collection_bids USING btree (bidder_wallet, is_active)
@@ -327,8 +325,7 @@ idx | idx_collections_floor_price CREATE INDEX idx_collections_floor_price ON pu
 idx | idx_collections_sales CREATE INDEX idx_collections_sales ON public.collections USING btree (total_sales DESC NULLS LAST)
 idx | idx_collections_verified CREATE INDEX idx_collections_verified ON public.collections USING btree (is_verified) WHERE (is_verified = true)
 idx | idx_collections_volume CREATE INDEX idx_collections_volume ON public.collections USING btree (total_volume DESC NULLS LAST)
-idx | idx_listings_active_collection CREATE INDEX idx_listings_active_collection ON public.listings USING btree (collection_address, is_active) WHERE (is_active = true)
-idx | idx_listings_collection_active CREATE INDEX idx_listings_collection_active ON public.listings USING btree (collection_address) WHERE (is_active = true)
+idx | idx_listings_active_price CREATE INDEX idx_listings_active_price ON public.listings USING btree (chain_id, collection_address, price) WHERE (is_active = true)
 idx | idx_listings_expires_at CREATE INDEX idx_listings_expires_at ON public.listings USING btree (expires_at) WHERE (expires_at IS NOT NULL)
 idx | idx_listings_price CREATE INDEX idx_listings_price ON public.listings USING btree (price) WHERE (is_active = true)
 idx | idx_listings_seller CREATE INDEX idx_listings_seller ON public.listings USING btree (seller_wallet)
@@ -344,9 +341,7 @@ idx | indexer_state_pkey CREATE UNIQUE INDEX indexer_state_pkey ON public.indexe
 idx | listings_pkey CREATE UNIQUE INDEX listings_pkey ON public.listings USING btree (id)
 idx | marketplace_fee_config_pkey CREATE UNIQUE INDEX marketplace_fee_config_pkey ON public.marketplace_fee_config USING btree (chain_id)
 idx | nfts_collection_token_chain_unique CREATE UNIQUE INDEX nfts_collection_token_chain_unique ON public.nfts USING btree (collection_address, token_id, chain_id)
-idx | nfts_collection_token_unique CREATE UNIQUE INDEX nfts_collection_token_unique ON public.nfts USING btree (collection_address, token_id, chain_id)
 idx | nfts_pkey CREATE UNIQUE INDEX nfts_pkey ON public.nfts USING btree (id)
-idx | nfts_unique CREATE UNIQUE INDEX nfts_unique ON public.nfts USING btree (collection_address, token_id, chain_id)
 idx | nonces_pkey CREATE UNIQUE INDEX nonces_pkey ON public.nonces USING btree (nonce)
 idx | profiles_pkey CREATE UNIQUE INDEX profiles_pkey ON public.profiles USING btree (id)
 idx | profiles_username_key CREATE UNIQUE INDEX profiles_username_key ON public.profiles USING btree (username)
@@ -362,7 +357,6 @@ idx | sec01_user_wallets_supabase_user_id_key CREATE UNIQUE INDEX sec01_user_wal
 idx | token_bids_chain_event_key CREATE UNIQUE INDEX token_bids_chain_event_key ON public.token_bids USING btree (chain_id, tx_hash, log_index)
 idx | token_bids_pkey CREATE UNIQUE INDEX token_bids_pkey ON public.token_bids USING btree (id)
 idx | user_wallets_pkey CREATE UNIQUE INDEX user_wallets_pkey ON public.user_wallets USING btree (id)
-idx | user_wallets_wallet_address_idx CREATE INDEX user_wallets_wallet_address_idx ON public.user_wallets USING btree (wallet_address)
 idx | user_wallets_wallet_address_key CREATE UNIQUE INDEX user_wallets_wallet_address_key ON public.user_wallets USING btree (wallet_address)
 owner | activity postgres
 owner | collection_bid_fills postgres
@@ -423,5 +417,4 @@ rls | token_bids true false
 rls | user_wallets true false
 trg | listings CREATE TRIGGER auto_update_floor_price AFTER INSERT OR UPDATE ON public.listings FOR EACH ROW EXECUTE FUNCTION trigger_update_floor_price()
 trg | listings CREATE TRIGGER sec01_listings_tx_seller BEFORE INSERT OR UPDATE OF tx_hash, seller_wallet, chain_id ON public.listings FOR EACH ROW EXECUTE FUNCTION sec01_enforce_listing_tx_seller()
-trg | listings CREATE TRIGGER trg_update_floor_price AFTER INSERT OR UPDATE OF is_active, price ON public.listings FOR EACH ROW EXECUTE FUNCTION update_floor_price()
 view | nfts_market_view md5=e5a2841a6e33cd35c6c45f9844242012

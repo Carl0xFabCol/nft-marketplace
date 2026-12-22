@@ -99,6 +99,10 @@
 .faucet .wall-banner { border: 0; margin-bottom: 0 }
 .mint-heading,.collection-view header h1,.token h1 { font: 400 clamp(32px,3vw,48px)/1.12 var(--serif); letter-spacing: -.01em }
 .mint-heading { margin-bottom: 20px }
+.mint-tx { animation: note-in .2s ease-out }
+[data-closing] .mint-tx { animation: note-out .2s ease-in forwards }
+@keyframes note-in { from { opacity: 0; translate: 0 -10px } }
+@keyframes note-out { to { opacity: 0; translate: 0 -10px } }
 .mint-form > button { border-radius: 8px; min-height: 40px; font-size: 14px; font-weight: 600 }
 .mint-form > div:has(input) { border-radius: 8px; height: 34px }
 .mint-form > div:has(input) button { background: #96fce414; color: var(--accent) }
@@ -110,7 +114,7 @@
 /* Collections stand in niches: an arch over a stone ledge. */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,250px),1fr)); gap: clamp(24px,3vw,56px) }
 .tile { display: block; min-width: 0 }
-.tile-art { position: relative; overflow: hidden; aspect-ratio: 5 / 6; border-radius: 999px 999px 0 0; background: #12493c url(/art/collection-placeholder.webp) center / cover }
+.tile-art { position: relative; overflow: hidden; aspect-ratio: 5 / 6; border-radius: 999px 999px 0 0; background: #12493c url(/art/collection-placeholder-small.webp) center / cover }
 .tile-art img { object-fit: cover; transition: transform .6s }
 .tile:hover h3 { color: var(--accent) }
 .tile:hover img { transform: scale(1.045) }
@@ -161,8 +165,27 @@
 
 /* Portraits stand in a niche. A token's art stays whole, on its ledge. */
 .niche { border-radius: 99px 99px 0 0; border-bottom: var(--ledge) }
-.nft { border: 1px solid transparent; border-radius: 6px; overflow: hidden }
+.nft { border: 1px solid transparent; border-radius: 6px; overflow: hidden; animation: fade .25s ease-out }
+.nft:has(.nft-art:hover) { border-color: var(--stone) }
 .nft-art { border-bottom: 4px solid var(--stone); background: var(--bg-secondary) }
+/* The portfolio: its sidebar opens in place, and its views slide past each other. */
+.user-sidebar { width: 280px; flex: none; animation: widen .3s ease-in-out }
+[data-closing] .user-sidebar { animation: narrow .2s ease-in-out forwards }
+@keyframes widen { from { width: 0 } }
+@keyframes narrow { to { width: 0 } }
+[data-slide] { view-transition-name: none }
+[data-slide] .user-view { view-transition-name: user-view }
+/* Named too, to stay above the views. */
+[data-slide] .mast { view-transition-name: mast }
+[data-slide] .status-bar { view-transition-name: status-bar }
+::view-transition-group(mast) { z-index: 1 }
+::view-transition-group(user-view) { animation-duration: .25s }
+::view-transition-old(user-view) { animation: slide-out .25s ease-out both }
+::view-transition-new(user-view) { animation: slide-in .25s ease-out both }
+[data-slide=forward] { --slide: 60px }
+[data-slide=back] { --slide: -60px }
+@keyframes slide-in { from { opacity: 0; translate: var(--slide) 0 } }
+@keyframes slide-out { to { opacity: 0; translate: calc(-1 * var(--slide)) 0 } }
 .token-art { border-bottom: 10px solid var(--stone) }
 
 /* Nothing to show: a carved medallion over the message. */

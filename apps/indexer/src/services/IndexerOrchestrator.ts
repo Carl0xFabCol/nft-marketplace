@@ -13,6 +13,9 @@ import { logger } from "../utils/logger"
 // INDEXER ORCHESTRATOR - THE HEART OF THE INDEXER
 // ═══════════════════════════════════════════════════════════════════════════════
 
+/** Events whose data is read ahead at a time; bounds what a huge mint holds in memory. */
+const PREPARE_BATCH = 100
+
 export interface IndexerOrchestratorConfig {
   pollingIntervalMs: number
   batchSize: number
@@ -273,10 +276,11 @@ export class IndexerOrchestrator {
     // their registration block (indexer_block) when they have no row yet.
     const collections = await this.collectionsRepo.getAll(this.config.chainId)
     const collectionCursors: CollectionCursor[] = []
+    const lastBlocks = await this.contractStateRepo.getLastBlocks(collections.map((c) => c.contract_address), this.config.chainId)
     for (const collection of collections) {
-      const address = collection.contract_address as string
-      const contractState = await this.contractStateRepo.getContractState(address, this.config.chainId)
-      const last = contractState ? BigInt(contractState.last_block) : BigInt(collection.indexer_block as number) - 1n
+      const address = collection.contract_address
+      const lastBlock = lastBlocks.get(address.toLowerCase())
+      const last = lastBlock !== undefined ? BigInt(lastBlock) : BigInt(collection.indexer_block as number) - 1n
       collectionCursors.push({ address, last })
       fetchRequests.push({
         contract: {
@@ -315,7 +319,8 @@ export class IndexerOrchestrator {
    */
   private async processEvents(events: ParsedEvent[]): Promise<bigint | null> {
     let processed = 0
-    for (const event of events) {
+    for (const [index, event] of events.entries()) {
+      if (index % PREPARE_BATCH === 0) await this.handlerRegistry.prepare(events.slice(index, index + PREPARE_BATCH))
       try {
         await this.handlerRegistry.dispatch(event)
         processed++
@@ -351,12 +356,9 @@ export class IndexerOrchestrator {
       await this.stateRepo.updateLastBlock(this.config.chainId, Number(target), hash)
       plan.globalLast = target
     }
-    for (const cursor of plan.collectionCursors) {
-      if (target > cursor.last) {
-        await this.contractStateRepo.upsertContractState(cursor.address, this.config.chainId, Number(target))
-        cursor.last = target
-      }
-    }
+    const behind = plan.collectionCursors.filter((cursor) => target > cursor.last)
+    await this.contractStateRepo.upsertContractStates(behind.map((cursor) => cursor.address), this.config.chainId, Number(target))
+    for (const cursor of behind) cursor.last = target
   }
 
   /**

@@ -23,7 +23,6 @@ export const PRODUCTION_ROOTS = [
   "apps/web/services",
   "apps/web/types",
   "apps/web/next.config.ts",
-  "apps/web/proxy.ts",
   "packages/contracts/foundry/foundry.toml",
   "packages/contracts/foundry/script",
 ] as const

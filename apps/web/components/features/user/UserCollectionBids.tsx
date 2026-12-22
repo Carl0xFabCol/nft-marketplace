@@ -2,7 +2,7 @@
 
 import { useCancelCollectionBid } from "@/hooks/useBidActions"
 import { Collection, UserCollectionBid } from "@/types/user.types"
-import Link from "next/link"
+import { HoverLink } from "@/components/ui/HoverLink"
 import { useMemo, useState } from "react"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { EmptyState } from "@/components/ui/EmptyState"
@@ -151,10 +151,10 @@ export default function UserCollectionBids({ collectionBids, collections, batchO
             return (
               <div key={c.id} className=" relative flex  ">
                 <div className=" flex-1 py-2 pr-2   relative z-10">
-                  <Link className="flex gap-2 items-center hover:opacity-75 w-fit" href={`/collection/${col_address}`}>
+                  <HoverLink className="flex gap-2 items-center hover:opacity-75 w-fit" href={`/collection/${col_address}`}>
                     <span className=" ">{name}</span>
                     <span className=" opacity-75">{col_address.slice(0, 5)}</span>
-                  </Link>
+                  </HoverLink>
                 </div>
                 <div className="p-2 flex-1 pr-5 pl-5 relative z-10  ">
                   <div className="flex gap-2 items-center">

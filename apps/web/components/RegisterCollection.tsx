@@ -3,7 +3,7 @@
 
 import { useState } from "react"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
-import { AnimatePresence } from "framer-motion"
+import { Presence } from "@/components/ui/Presence"
 import { Plus } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useRegisterCollection } from "../hooks/useCollectionActions"
@@ -28,7 +28,7 @@ export function RegisterCollection() {
   const { addTx, removeTx, updateTx } = useTx()
   const { registerCollection, publicClient } = useRegisterCollection(DATA_CHAIN_ID)
   const { address } = useConnection()
-  const { isAdmin } = useIsMarketplaceAdmin(DATA_CHAIN_ID)
+  const isAdmin = useIsMarketplaceAdmin(DATA_CHAIN_ID)
 
   // External collections can only be registered by the marketplace owner/admin.
   // Collections launched through the Launchpad are registered automatically.
@@ -96,7 +96,7 @@ export function RegisterCollection() {
         Register collection
       </button>
 
-      <AnimatePresence>
+      <Presence>
         {open && (
           <Modal id="register-collection" onClose={close} title="Register a collection" icon={<Plus className="w-5 h-5 text-(--accent)" />} panelClassName="w-full max-w-lg">
             <div className="flex flex-col gap-4 p-6 pt-2 overflow-y-auto max-h-[70vh]">
@@ -154,7 +154,7 @@ export function RegisterCollection() {
             </div>
           </Modal>
         )}
-      </AnimatePresence>
+      </Presence>
     </>
   )
 }

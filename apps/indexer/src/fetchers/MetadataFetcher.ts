@@ -1,4 +1,5 @@
 import { erc721Abi, type Address } from "viem"
+import pMap from "p-map"
 import type { IRpcProvider } from "../providers/IRpcProvider"
 import { logger } from "../utils/logger"
 
@@ -14,6 +15,15 @@ const IPFS_GATEWAYS = [
 ].filter((gateway): gateway is string => Boolean(gateway))
 
 const METADATA_TIMEOUT_MS = 20000
+const PREFETCH_CONCURRENCY = 8
+
+export interface NFTData {
+  tokenUri: string | null
+  metadata: Record<string, unknown> | null
+  imageUrl: string | null
+}
+
+const tokenKey = (collectionAddress: string, tokenId: string) => `${collectionAddress.toLowerCase()}:${tokenId}`
 
 function resolveGatewayUrl(uri: string, gateway: string): string {
   return uri.startsWith("ipfs://") ? uri.replace("ipfs://", `${gateway}/`) : uri
@@ -41,6 +51,8 @@ const ROYALTY_INFO_ABI = [
 
 export class MetadataFetcher {
   private provider: IRpcProvider
+  /** Read ahead by prefetch(); each entry is used once. */
+  private prefetched = new Map<string, NFTData>()
 
   constructor(provider: IRpcProvider) {
     this.provider = provider
@@ -163,16 +175,34 @@ export class MetadataFetcher {
   }
 
   /**
+   * Reads several tokens at once, for the getNFTData calls that follow. Events
+   * are handled one at a time, and waiting for a gateway on each would make a
+   * large mint take minutes. Drops whatever an earlier call left unused.
+   */
+  async prefetch(tokens: { collectionAddress: Address; tokenId: string }[]): Promise<void> {
+    this.prefetched.clear()
+    const unique = new Map(tokens.map((token) => [tokenKey(token.collectionAddress, token.tokenId), token]))
+    await pMap(
+      unique,
+      async ([key, { collectionAddress, tokenId }]) => {
+        this.prefetched.set(key, await this.readNFTData(collectionAddress, tokenId))
+      },
+      { concurrency: PREFETCH_CONCURRENCY },
+    )
+  }
+
+  /**
    * Get full NFT data including metadata from IPFS.
    */
-  async getNFTData(
-    collectionAddress: Address,
-    tokenId: string,
-  ): Promise<{
-    tokenUri: string | null
-    metadata: Record<string, unknown> | null
-    imageUrl: string | null
-  }> {
+  async getNFTData(collectionAddress: Address, tokenId: string): Promise<NFTData> {
+    const key = tokenKey(collectionAddress, tokenId)
+    const ready = this.prefetched.get(key)
+    if (!ready) return this.readNFTData(collectionAddress, tokenId)
+    this.prefetched.delete(key)
+    return ready
+  }
+
+  private async readNFTData(collectionAddress: Address, tokenId: string): Promise<NFTData> {
     const tokenUri = await this.getTokenURI(collectionAddress, tokenId)
     const metadata = tokenUri ? await this.fetchMetadata(tokenUri) : null
 

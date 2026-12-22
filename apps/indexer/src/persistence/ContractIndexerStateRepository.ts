@@ -73,6 +73,37 @@ export class ContractIndexerStateRepository {
     }
   }
 
+  /** Upsert the same last indexed block for several contracts in one request. */
+  async upsertContractStates(contractAddresses: string[], chainId: number, lastBlock: number): Promise<void> {
+    if (contractAddresses.length === 0) return
+    const updatedAt = new Date().toISOString()
+    const { error } = await this.supabase.from("contract_indexer_state").upsert(
+      contractAddresses.map((address) => ({ contract_address: address.toLowerCase(), chain_id: chainId, last_block: lastBlock, updated_at: updatedAt })),
+      { onConflict: "contract_address,chain_id" },
+    )
+
+    if (error) {
+      logger.error({ error, contracts: contractAddresses.length, chainId, lastBlock }, "❌ Failed to upsert contract indexer states")
+      throw error
+    }
+  }
+
+  /**
+   * Last indexed block of each contract that has one, by lower-case address. A
+   * chain can have more rows than the API returns at once, so contracts missing
+   * from the list are read singly instead of being taken for new ones.
+   */
+  async getLastBlocks(contractAddresses: string[], chainId: number): Promise<Map<string, number>> {
+    const blocks = new Map((await this.getAllForChain(chainId)).map((state) => [state.contract_address.toLowerCase(), state.last_block]))
+    for (const address of contractAddresses) {
+      const key = address.toLowerCase()
+      if (blocks.has(key)) continue
+      const state = await this.getContractState(key, chainId)
+      if (state) blocks.set(key, state.last_block)
+    }
+    return blocks
+  }
+
   /**
    * Insert a cursor row only if (contract_address, chain_id) has none.
    * Returns true when a row was created; an existing row is never changed.
@@ -98,7 +129,7 @@ export class ContractIndexerStateRepository {
    * Used during startup to discover all contracts being indexed.
    */
   async getAllForChain(chainId: number): Promise<ContractIndexerState[]> {
-    const { data, error } = await this.supabase.from("contract_indexer_state").select("*").eq("chain_id", chainId)
+    const { data, error } = await this.supabase.from("contract_indexer_state").select("contract_address, chain_id, last_block").eq("chain_id", chainId)
 
     if (error) {
       logger.error({ error, chainId }, "❌ Failed to fetch all contract indexer states")

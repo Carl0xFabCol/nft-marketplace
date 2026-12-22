@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react"
 import { useConnection, useSwitchChain } from "wagmi"
-import { getContractAddresses } from "@marketplace/contracts"
+import { getContractAddresses } from "@marketplace/contracts/addresses"
 import { DATA_CHAIN_ID, chainLabel } from "@/lib/chainGuard"
 import { networkStatus } from "@/lib/networkStatus"
 

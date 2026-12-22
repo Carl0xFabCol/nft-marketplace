@@ -63,7 +63,7 @@ export class NFTRepository {
       .eq("collection_address", collectionAddress.toLowerCase())
       .eq("token_id", tokenId)
       .eq("chain_id", env.chainId)
-      .select()
+      .select("id")
 
     if (error) {
       logger.error(

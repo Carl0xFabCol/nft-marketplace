@@ -117,12 +117,21 @@ const programs = {
 
 type Point = { x: number; y: number }
 type Target = { texture: WebGLTexture; buffer: WebGLFramebuffer; width: number; height: number }
-type Program = { id: WebGLProgram; uniforms: Map<string, WebGLUniformLocation> }
+/** Each sampler reads the texture unit of its place in the list. */
+type Program = { id: WebGLProgram; samplers: string[]; uniforms: [string, WebGLUniformLocation][] }
 
 // Leaving the landing: the smoke holds while the façade fades behind it, then thins
 // out. Keep in step with [data-leaving] in transition.css and LEAVE_MS.
 const HOLD_MS = 450
 const THIN_MS = 650
+
+// Fast screens would run the fluid twice as often for the same look.
+const MIN_FRAME_MS = 10.5
+// A GPU that takes longer than this, frame after frame, gets less to draw.
+const SLOW_FRAME_MS = 24
+const SLOW_FRAMES = 30
+const MAX_PIXELS = 1e6
+const MIN_PIXELS = 2.5e5
 
 /**
  * Starts the smoke. Returns a cleanup function, or null when the browser cannot
@@ -152,14 +161,17 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
   }
   function inspect(id: WebGLProgram): Program | null {
     if (!gl.getProgramParameter(id, gl.LINK_STATUS)) return null
-    const uniforms = new Map<string, WebGLUniformLocation>()
+    const samplers: string[] = [], uniforms: Program["uniforms"] = []
     const count = gl.getProgramParameter(id, gl.ACTIVE_UNIFORMS) as number
+    gl.useProgram(id)
     for (let i = 0; i < count; i++) {
-      const name = gl.getActiveUniform(id, i)?.name
-      const location = name && gl.getUniformLocation(id, name)
-      if (name && location) uniforms.set(name, location)
+      const info = gl.getActiveUniform(id, i)
+      const location = info && gl.getUniformLocation(id, info.name)
+      if (!location) continue
+      if (info.type === gl.SAMPLER_2D) gl.uniform1i(location, samplers.push(info.name) - 1)
+      else uniforms.push([info.name, location])
     }
-    return { id, uniforms }
+    return { id, samplers, uniforms }
   }
   // The driver compiles in the background; asking for a result too early would
   // freeze the page, right when it is animating in.
@@ -193,6 +205,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
     targets = []
   }
 
+  let pixels = MAX_PIXELS
   // In CSS pixels: the height of the hero.
   let unit = 1
   let size: Point = { x: 1, y: 1 }
@@ -202,7 +215,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
     const box = area.getBoundingClientRect()
     if (!box.width || !box.height || !canvas.clientHeight) return
     // Smoke is soft: about a million pixels is plenty at any screen size.
-    const scale = Math.min(1, Math.sqrt(1e6 / (canvas.clientWidth * canvas.clientHeight)))
+    const scale = Math.min(1, Math.sqrt(pixels / (canvas.clientWidth * canvas.clientHeight)))
     const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale)
     if (w !== canvas.width || h !== canvas.height) {
       canvas.width = w
@@ -224,22 +237,23 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
 
   type Values = Record<string, number | Point | Target>
   function pass(name: keyof typeof programs, output: Target | null, values: Values) {
-    const { id, uniforms } = compiled[name]
+    const { id, samplers, uniforms } = compiled[name]
     gl.useProgram(id)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, output?.buffer ?? null)
     gl.viewport(0, 0, output?.width ?? canvas.width, output?.height ?? canvas.height)
-    let unit = 0
-    const all: Values = { size, ...values }
-    for (const [key, value] of Object.entries(all)) {
-      const location = uniforms.get(key)
-      if (!location) continue
+    for (const [key, location] of uniforms) {
+      const value = key === "size" ? size : values[key]
       if (typeof value === "number") gl.uniform1f(location, value)
-      else if ("texture" in value) {
-        gl.activeTexture(gl.TEXTURE0 + unit)
-        gl.bindTexture(gl.TEXTURE_2D, value.texture)
-        gl.uniform1i(location, unit++)
-      } else gl.uniform2f(location, value.x, value.y)
+      else if (value && "x" in value) gl.uniform2f(location, value.x, value.y)
     }
+    for (const [unit, key] of samplers.entries()) bind(unit, values[key] as Target)
+    draw(output)
+  }
+  function bind(unit: number, { texture }: Target) {
+    gl.activeTexture(gl.TEXTURE0 + unit)
+    gl.bindTexture(gl.TEXTURE_2D, texture)
+  }
+  function draw(output: Target | null) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, output?.buffer ?? null)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
@@ -281,24 +295,37 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
     const pushX = (to.x - from.x) / dt, pushY = (to.y - from.y) / dt
     const speed = Math.hypot(pushX, pushY)
     const limit = Math.min(1, 2.5 / (speed || 1)) * .16
-    const values = {
+    const values: Values = {
       dt, time: clock, from, to, radius: Math.min(.07, size.x * .1),
       push: { x: pushX * limit, y: pushY * limit },
       // A resting pointer still holds the smoke open, just more gently.
       power: now ? Math.min(1, .3 + speed * 1.4) : 0,
       texel: { x: 1 / scratch.width, y: 1 / scratch.height },
     }
-    pass("advect", velocity[1], { ...values, velocity: velocity[0] })
-    pass("curl", scratch, { ...values, velocity: velocity[1] })
-    pass("swirl", velocity[0], { ...values, velocity: velocity[1], field: scratch })
-    pass("divergence", scratch, { ...values, velocity: velocity[0] })
-    for (let i = 0; i < 18; i++) {
-      pass("pressure", pressure[1], { ...values, field: pressure[0], source: scratch })
+    values.velocity = velocity[0]
+    pass("advect", velocity[1], values)
+    values.velocity = velocity[1]
+    pass("curl", scratch, values)
+    values.field = values.source = scratch
+    pass("swirl", velocity[0], values)
+    values.velocity = velocity[0]
+    pass("divergence", scratch, values)
+    values.field = pressure[0]
+    pass("pressure", pressure[1], values)
+    pressure.reverse()
+    // Most of the passes of a frame: only the field changes from one to the next.
+    const field = compiled.pressure.samplers.indexOf("field")
+    for (let i = pixels < MAX_PIXELS ? 10 : 18; i > 1; i--) {
+      bind(field, pressure[0])
+      draw(pressure[1])
       pressure.reverse()
     }
-    pass("project", velocity[1], { ...values, velocity: velocity[0], field: pressure[0] })
+    values.field = pressure[0]
+    pass("project", velocity[1], values)
     velocity.reverse()
-    pass("smoke", smoke[1], { ...values, velocity: velocity[0], field: smoke[0] })
+    values.velocity = velocity[0]
+    values.field = smoke[0]
+    pass("smoke", smoke[1], values)
     smoke.reverse()
   }
 
@@ -309,8 +336,17 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
   let ready = false
   // Milliseconds into the exit. It runs back if the page is not left after all.
   let exit = 0
+  let slowFrames = 0
   function tick(now: number) {
     frame = requestAnimationFrame(tick)
+    const gap = now - last
+    if (gap < MIN_FRAME_MS) return
+    slowFrames = gap > SLOW_FRAME_MS ? slowFrames + 1 : Math.max(0, slowFrames - 1)
+    if (slowFrames > SLOW_FRAMES && pixels > MIN_PIXELS) {
+      pixels /= 2
+      slowFrames = 0
+      resize()
+    }
     // Real time, not the capped step, so it ends with the rest of the dissolve.
     const leaving = "leaving" in document.documentElement.dataset
     exit = Math.min(HOLD_MS + THIN_MS, Math.max(0, exit + (leaving ? 1 : -1) * (now - last)))
