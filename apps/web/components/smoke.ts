@@ -1,8 +1,6 @@
 // A small WebGL2 fluid (semi-Lagrangian advection + pressure projection) that
-// covers the landing façade with smoke. One simulation spans every section: each
-// has its own smoke, darker and heavier than the one above. Weight decides where
-// it settles, so heavy smoke spills out of the section above and falls into place,
-// and light smoke dragged down rises again. The pointer pushes it all apart.
+// covers the whole landing façade with one sheet of dark, dense smoke. The pointer
+// adds momentum and a pressure source, so the smoke is pushed apart and closes again.
 
 const vertex = `#version 300 es
 out vec2 uv;
@@ -12,8 +10,7 @@ void main() {
 }`
 
 // Positions and velocities use the hero height as their unit, measured from the
-// bottom left of the whole area. "size" is that area; "edges" are the heights
-// where the third and second sections start.
+// bottom left of the whole area. "size" is that area.
 const head = `#version 300 es
 precision highp float;
 precision highp sampler2D;
@@ -21,7 +18,7 @@ in vec2 uv;
 out vec4 color;
 uniform sampler2D velocity, field;
 uniform vec2 texel;
-uniform vec2 size, edges;
+uniform vec2 size;
 uniform float dt, time;
 uniform vec2 from, to, push;
 uniform float radius, power;
@@ -30,10 +27,6 @@ float brush(float reach) {
   float along = clamp(dot(p - from, line) / max(dot(line, line), 1e-6), 0., 1.);
   vec2 away = p - from - line * along;
   return power * exp(-dot(away, away) / (reach * reach));
-}
-// The weight of the smoke that belongs at this height: 0, 1 or 2.
-float rest(float y) {
-  return 2. - smoothstep(edges.x - .05, edges.x + .05, y) - smoothstep(edges.y - .05, edges.y + .05, y);
 }
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * .1031);
@@ -45,21 +38,13 @@ float noise(vec2 p) {
   f = f * f * f * (f * (f * 6. - 15.) + 10.);
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
 }
-// Just above an edge, slow plumes of the heavier smoke below keep forming.
-float plume(float y, float edge, float seed) {
-  float x = uv.x * size.x + seed;
-  float d = y - edge - .16 - .2 * noise(vec2(x * 1.7, time * .07));
-  return exp(-d * d / .0016) * smoothstep(.56, .74, noise(vec2(x * 4.2, time * .21 + seed)));
-}
 `
 
 const programs = {
   advect: `void main() {
     vec2 v = texture(velocity, uv).xy;
     v = texture(velocity, uv - dt * v / size).xy * exp(-1.1 * dt);
-    float weight = texture(field, uv).a;
-    v += push * brush(radius) / (1. + .45 * weight);
-    v.y -= dt * 3.6 * (weight - rest(uv.y * size.y));
+    v += push * brush(radius);
     color = vec4(clamp(v, -4., 4.), 0., 1.);
   }`,
   curl: `void main() {
@@ -92,21 +77,15 @@ const programs = {
     float b = texture(field, uv - vec2(0., texel.y)).x, t = texture(field, uv + vec2(0., texel.y)).x;
     color = vec4(texture(velocity, uv).xy - .5 * vec2(r - l, t - b) / (texel.y * size.y), 0., 1.);
   }`,
-  fill: `void main() { color = vec4(1., 0., 0., rest(uv.y * size.y)); }`,
-  // r: how much smoke is here. a: its weight. gb: how far this smoke has been carried, so its
+  fill: `void main() { color = vec4(1., 0., 0., 1.); }`,
+  // r: how much smoke is here. gb: how far this smoke has been carried, so its
   // texture travels with the flow instead of staying pinned to the page.
   smoke: `void main() {
     vec2 back = dt * texture(velocity, uv).xy;
     vec4 s = texture(field, uv - back / size);
     s.gb = (s.gb - back) * exp(-.3 * dt);
-    // Heavier smoke is denser: it closes sooner and opens less.
-    s.r += (1. - s.r) * (1. - exp(-(.3 + .22 * s.a) * dt));
-    s.r *= 1. - min(.97, 9. * dt * brush(radius) / (1. + .2 * s.a));
-    float y = uv.y * size.y;
-    // Each smoke slowly turns into the local one, faster where it is too heavy.
-    s.a += (rest(y) - s.a) * (1. - exp(-(s.a > rest(y) ? .32 : .1) * dt));
-    s.a += max(0., 1. - s.a) * (1. - exp(-5. * dt * plume(y, edges.y, 0.)));
-    s.a += max(0., 2. - s.a) * (1. - exp(-5. * dt * plume(y, edges.x, 41.)));
+    s.r += (1. - s.r) * (1. - exp(-.74 * dt));
+    s.r *= 1. - min(.97, 6.4 * dt * brush(radius));
     color = s;
   }`,
   draw: `uniform vec2 viewAt, viewSize;
@@ -127,12 +106,8 @@ const programs = {
     vec2 warp = vec2(fbm(q + vec2(0., time * .03)), fbm(q + vec2(5.2, 1.3 - time * .025)));
     float n = fbm(q * 1.15 + 2.3 * warp);
     float cover = smoothstep(.12, .8, s.r + (n - .48) * .6 * (1.25 - s.r));
-    // Folds show more in the heavy smoke.
-    float weight = s.a + (n - .48) * .7;
-    float second = smoothstep(.3, .7, weight), third = smoothstep(1.3, 1.7, weight);
-    // The first green is --smoke in landing.css.
-    vec3 tint = mix(mix(vec3(.071, .286, .235), vec3(.034, .158, .132), second), vec3(.018, .086, .074), third);
-    tint *= 1. + (.22 + 1.1 * second) * (n - .48);
+    // The same tone as --smoke in landing.css, with visible folds.
+    vec3 tint = vec3(.018, .086, .074) * (1. + 1.32 * (n - .48));
     tint += (hash(gl_FragCoord.xy + fract(time)) - .5) / 255.;
     color = vec4(tint * cover, cover);
   }`,
@@ -143,7 +118,7 @@ type Target = { texture: WebGLTexture; buffer: WebGLFramebuffer; width: number; 
 type Program = { id: WebGLProgram; uniforms: Map<string, WebGLUniformLocation> }
 
 /** Starts the smoke. Returns a cleanup function, or null when the browser cannot run it. */
-export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, sections: HTMLElement[], onReady: () => void, onLost: () => void) {
+export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady: () => void, onLost: () => void) {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, powerPreference: "low-power" })
   if (!context || context.isContextLost()) return null
   const gl = context
@@ -204,9 +179,9 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, section
     targets = []
   }
 
-  // In CSS pixels: the height of the first section.
+  // In CSS pixels: the height of the hero.
   let unit = 1
-  let size: Point = { x: 1, y: 1 }, edges: Point = { x: 0, y: 0 }
+  let size: Point = { x: 1, y: 1 }
   let velocity: Target[] = [], pressure: Target[] = [], smoke: Target[] = []
   let scratch: Target
   function resize() {
@@ -219,10 +194,8 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, section
       canvas.width = w
       canvas.height = h
     }
-    const starts = sections.map(section => section.getBoundingClientRect().top)
-    unit = sections[0].clientHeight
+    unit = area.firstElementChild?.clientHeight || box.height
     const next = { x: box.width / unit, y: box.height / unit }
-    edges = { x: (box.bottom - starts[2]) / unit, y: (box.bottom - starts[1]) / unit }
     if (targets.length && Math.abs(next.x - size.x) + Math.abs(next.y - size.y) < 1e-3) return
     size = next
     release()
@@ -242,7 +215,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, section
     gl.bindFramebuffer(gl.FRAMEBUFFER, output?.buffer ?? null)
     gl.viewport(0, 0, output?.width ?? canvas.width, output?.height ?? canvas.height)
     let unit = 0
-    const all: Values = { size, edges, ...values }
+    const all: Values = { size, ...values }
     for (const [key, value] of Object.entries(all)) {
       const location = uniforms.get(key)
       if (!location) continue
@@ -293,7 +266,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, section
     const to = now ?? idle, from = start && now ? start : to
     const pushX = (to.x - from.x) / dt, pushY = (to.y - from.y) / dt
     const speed = Math.hypot(pushX, pushY)
-    const limit = Math.min(1, 2.5 / (speed || 1)) * .3
+    const limit = Math.min(1, 2.5 / (speed || 1)) * .16
     const values = {
       dt, time: clock, from, to, radius: Math.min(.07, size.x * .1),
       push: { x: pushX * limit, y: pushY * limit },
@@ -301,7 +274,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, section
       power: now ? Math.min(1, .3 + speed * 1.4) : 0,
       texel: { x: 1 / scratch.width, y: 1 / scratch.height },
     }
-    pass("advect", velocity[1], { ...values, velocity: velocity[0], field: smoke[0] })
+    pass("advect", velocity[1], { ...values, velocity: velocity[0] })
     pass("curl", scratch, { ...values, velocity: velocity[1] })
     pass("swirl", velocity[0], { ...values, velocity: velocity[1], field: scratch })
     pass("divergence", scratch, { ...values, velocity: velocity[0] })

@@ -7,14 +7,13 @@ import { startSmoke } from "./smoke"
 export function Facade({ children }: { children: ReactNode }) {
   const area = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  // "waiting" shows a flat green cover, so the façade never flashes uncovered.
+  // "waiting" shows a flat dark cover, so the façade never flashes uncovered.
   const [smoke, setSmoke] = useState<"waiting" | "on" | "off">("waiting")
 
   useEffect(() => {
     if (!area.current || !canvas.current) return
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    const sections = Array.from(area.current.querySelectorAll<HTMLElement>(":scope > section"))
-    const stop = startSmoke(canvas.current, area.current, sections, () => setSmoke("on"), () => setSmoke("off"))
+    const stop = startSmoke(canvas.current, area.current, () => setSmoke("on"), () => setSmoke("off"))
     if (stop) return stop
     const failed = requestAnimationFrame(() => setSmoke("off"))
     return () => cancelAnimationFrame(failed)
