@@ -149,9 +149,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       email = mapping.email
       password = mapping.supabase_password
 
-      await supabaseAdmin.auth.admin.updateUserById(userId, {
-        user_metadata: { wallet: walletAddress },
-      })
     } else {
       // New user — create a Supabase Auth user with a random email + password
       email = `user_${randomUUID()}@internal.local`
@@ -185,14 +182,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       }
     }
 
-    // Upsert profile with wallet address
-    const { error: profileError } = await supabaseAdmin.from("profiles").upsert(
-      {
-        id: userId,
-        wallet: walletAddress,
-      },
-      { onConflict: "wallet" },
-    )
+    // Upsert profile with wallet address. An existing user's metadata must be in
+    // place before signing in, because the token carries it.
+    const [{ error: profileError }] = await Promise.all([
+      supabaseAdmin.from("profiles").upsert({ id: userId, wallet: walletAddress }, { onConflict: "wallet" }),
+      mapping && supabaseAdmin.auth.admin.updateUserById(userId, { user_metadata: { wallet: walletAddress } }),
+    ])
 
     if (profileError) {
       console.error("Failed to upsert profile:", profileError)
