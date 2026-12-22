@@ -26,11 +26,18 @@
 }
 [data-leaving] .facade::after { opacity: 1; transition: opacity .45s ease-in-out }
 /* Fade only what holds no wall image: opacity would lift the image above the smoke. */
-[data-leaving] :is(.patrons-copy,.steps li > *,.section-title .frame,.highlights .tiles,.highlights .empty,.home-footer,.home-mast .navigation,.home-actions) {
+[data-leaving] :is(.patrons-copy,.steps li > *,.section-title .frame,.highlights .tiles,.highlights .empty,.home-footer,.home-actions) {
   opacity: 0;
   transition: opacity .4s ease-out;
 }
 [data-leaving] .guide h2 { color: transparent; transition: color .4s ease-out }
+
+/* The menu words change letter by letter from one header to the other (navMorph.ts). */
+[data-morphing] .mast nav { opacity: 0 }
+.nav-morph { position: fixed; inset: 0; overflow: hidden; z-index: 21; pointer-events: none; font-family: var(--font-greek), var(--font-sans-ui), "Segoe UI", sans-serif; font-weight: 500 }
+.nav-morph span { position: absolute; top: 0; left: 0; white-space: pre; will-change: transform }
+/* Painted like the main menu (globals.css), or the strokes would get thinner at the end. */
+.nav-morph[data-settling] span { color: transparent !important; background-clip: text }
 
 /* No forwards fill: a lasting opacity animation would trap the dialogs' z-index. */
 @keyframes arrive { from { opacity: 0 } }

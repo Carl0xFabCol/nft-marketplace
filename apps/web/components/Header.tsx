@@ -2,12 +2,13 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react"
 import { ArrowUpRight, Menu, Search, X } from "lucide-react"
 import { useConnection } from "wagmi"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { Brand } from "./Brand"
 import ConnectWallet from "./ConnectWallet"
+import { cancelNavMorph, loadNavLetters, scrambleNav, settleNav } from "./navMorph"
 import { useNavBar } from "./useNavBar"
 
 const subscribe = () => () => {}
@@ -41,6 +42,26 @@ function useLogoGlide(landing: boolean) {
   return header
 }
 
+/** Leaving the landing, its menu turns into the one of the app, letter by letter. */
+function useNavMorph(landing: boolean, nav: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const element = nav.current
+    if (!element) return
+    if (!landing) return settleNav(element)
+    cancelNavMorph()
+    loadNavLetters()
+    const leave = () => scrambleNav(element)
+    window.addEventListener("landing-leave", leave)
+    window.addEventListener("landing-stay", cancelNavMorph)
+    return () => {
+      window.removeEventListener("landing-leave", leave)
+      window.removeEventListener("landing-stay", cancelNavMorph)
+      // Without a click, as with the Forward button, the change starts here.
+      leave()
+    }
+  }, [landing, nav])
+}
+
 export default function Header({ landing }: { landing: boolean }) {
   const header = useLogoGlide(landing)
   const mounted = useSyncExternalStore(subscribe, () => true, () => false)
@@ -60,6 +81,7 @@ export default function Header({ landing }: { landing: boolean }) {
   ]
   const current = links.find(([href]) => pathname === href || (href === "/collections" && pathname.startsWith("/collection/")))?.[0]
   const nav = useNavBar(current)
+  useNavMorph(landing, nav)
   const close = () => setOpen(false)
 
   return (

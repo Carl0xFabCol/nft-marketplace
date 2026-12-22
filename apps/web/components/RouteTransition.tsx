@@ -55,6 +55,7 @@ export function RouteTransition() {
     const stop = () => {
       phase = "idle"
       delete element.dataset.on
+      if ("leaving" in root().dataset) window.dispatchEvent(new Event("landing-stay"))
       delete root().dataset.leaving
     }
     const tick = (now: number) => {
@@ -94,6 +95,7 @@ export function RouteTransition() {
       // Next's Link leaves prevented clicks alone, so the push waits for the dissolve.
       event.preventDefault()
       root().dataset.leaving = ""
+      window.dispatchEvent(new Event("landing-leave"))
       router.prefetch(href, { kind: "full" as PrefetchKind })
       push = window.setTimeout(() => router.push(href), LEAVE_MS)
     }
