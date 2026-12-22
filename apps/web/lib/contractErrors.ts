@@ -10,6 +10,7 @@
 import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, decodeErrorResult, type Hex } from "viem"
 import { HypercAbi, LaunchPadAbi, MarketplaceBidsAbi, MarketplaceCoreAbi, MarketplaceRouterAbi } from "@marketplace/contracts/abis/web"
 import { FaucetAbi } from "@marketplace/contracts/abis/generated/faucet"
+import { MarketAirdropAbi, MarketTokenAbi, StakingAbi } from "@marketplace/contracts/abis/generated/market"
 import { BidAcceptanceError } from "@/lib/bidAcceptance"
 import { chainGuardErrorMessage } from "@/lib/chainGuard"
 
@@ -22,6 +23,9 @@ export type ContractErrorName =
   | ErrorNames<typeof LaunchPadAbi>
   | ErrorNames<typeof HypercAbi>
   | ErrorNames<typeof FaucetAbi>
+  | ErrorNames<typeof MarketTokenAbi>
+  | ErrorNames<typeof MarketAirdropAbi>
+  | ErrorNames<typeof StakingAbi>
 
 export const CONTRACT_ERROR_MESSAGES: Record<ContractErrorName, string> = {
   // ── Bid acceptance / bids ────────────────────────────────────────────────
@@ -102,13 +106,29 @@ export const CONTRACT_ERROR_MESSAGES: Record<ContractErrorName, string> = {
   // ── Faucet ──────────────────────────────────────────────────────────────
   ClaimTooSoon: "You already claimed from the faucet this week. Come back when your cooldown ends.",
   FaucetEmpty: "The faucet is empty right now. Anyone can refill it by sending it ETH.",
+  // ── MARKET and its staking ──────────────────────────────────────────────
+  ZeroAmount: "Enter an amount greater than zero.",
+  BelowMinimumStake: "This is less than the smallest amount that can be staked.",
+  StakeTooLow: "You have less than that staked.",
+  LockedBalanceTooLow: "You have less than that waiting.",
+  StillLocked: "Your tokens are not ready yet. Come back when their wait ends.",
+  NoRewards: "There is nothing to claim yet.",
+  FeesNotCollected: "The fees of the marketplace could not be shared out first, so staking is on hold. Try again in a moment.",
+  InvalidLockDuration: "The wait must be between 1 and 30 days.",
+  ERC20InsufficientBalance: "You do not have enough tokens.",
+  ERC20InsufficientAllowance: "The approval does not cover this amount. Approve it again.",
+  ERC20InvalidApprover: "Invalid approver.",
+  ERC20InvalidReceiver: "Invalid receiver.",
+  ERC20InvalidSender: "Invalid sender.",
+  ERC20InvalidSpender: "Invalid spender.",
+  SafeERC20FailedOperation: "The token transfer failed.",
   // ── Internal ────────────────────────────────────────────────────────────
   ReentrancyGuardReentrantCall: "The transaction was rejected by the reentrancy guard.",
   SafeCastOverflowedUintDowncast: "An amount is too large.",
 }
 
 /** Every error fragment, for decoding raw revert data a narrower ABI could not name. */
-const ALL_ERRORS = [MarketplaceRouterAbi, MarketplaceCoreAbi, MarketplaceBidsAbi, LaunchPadAbi, HypercAbi, FaucetAbi].flatMap((abi) =>
+const ALL_ERRORS = [MarketplaceRouterAbi, MarketplaceCoreAbi, MarketplaceBidsAbi, LaunchPadAbi, HypercAbi, FaucetAbi, MarketTokenAbi, MarketAirdropAbi, StakingAbi].flatMap((abi) =>
   (abi as readonly { type: string }[]).filter((i) => i.type === "error"),
 )
 

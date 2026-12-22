@@ -7,6 +7,7 @@
 //   LaunchPadABI   → LaunchPad
 //   MiColeccionABI → Hyperc (src/MERC721.sol), the launchpad collection
 //   FaucetABI      → Faucet (src/Faucet.sol), the testnet faucet
+//   MarketTokenABI, MarketAirdropABI, StakingABI → MARKET and its contracts
 // ─────────────────────────────────────────────────────────────────────────────
 
 export {
@@ -15,3 +16,8 @@ export {
   HypercAbi as MiColeccionABI,
 } from "@marketplace/contracts/abis/web"
 export { FaucetAbi as FaucetABI } from "@marketplace/contracts/abis/generated/faucet"
+export {
+  MarketTokenAbi as MarketTokenABI,
+  MarketAirdropAbi as MarketAirdropABI,
+  StakingAbi as StakingABI,
+} from "@marketplace/contracts/abis/generated/market"

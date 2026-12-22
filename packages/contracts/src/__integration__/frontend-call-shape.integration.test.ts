@@ -21,11 +21,12 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import path from "node:path"
 import { describe, expect, it } from "vitest"
-import { encodeFunctionData, erc721Abi, parseAbi, type Abi } from "viem"
+import { encodeFunctionData, erc20Abi, erc721Abi, parseAbi, type Abi } from "viem"
 import { HypercAbi } from "../abis/collection.generated"
 import { FaucetAbi } from "../abis/faucet.generated"
 import { MarketplaceAbi } from "../abis/full.generated"
 import { LaunchPadAbi } from "../abis/launchpad.generated"
+import { MarketAirdropAbi, MarketTokenAbi, StakingAbi } from "../abis/market.generated"
 
 const WEB_ROOT = path.resolve(__dirname, "../../../../apps/web")
 
@@ -35,7 +36,43 @@ const ABIS: Record<string, Abi> = {
   LaunchPadABI: LaunchPadAbi as Abi,
   MiColeccionABI: HypercAbi as Abi,
   FaucetABI: FaucetAbi as Abi,
+  MarketTokenABI: MarketTokenAbi as Abi,
+  MarketAirdropABI: MarketAirdropAbi as Abi,
+  StakingABI: StakingAbi as Abi,
+  erc20Abi: erc20Abi as Abi, // viem's canonical ERC-20 (not hand-pasted)
   erc721Abi: erc721Abi as Abi, // viem's canonical ERC-721 (not hand-pasted)
+  // Uniswap v4 on Sepolia, copied from the sources verified for the addresses of lib/uniswap/contracts.ts.
+  permit2Abi: parseAbi([
+    "function allowance(address user, address token, address spender) view returns (uint160 amount, uint48 expiration, uint48 nonce)",
+    "function approve(address token, address spender, uint160 amount, uint48 expiration)",
+  ]),
+  universalRouterAbi: parseAbi(["function execute(bytes commands, bytes[] inputs, uint256 deadline) payable"]),
+  positionManagerAbi: parseAbi([
+    "struct PoolKey { address currency0; address currency1; uint24 fee; int24 tickSpacing; address hooks; }",
+    "struct PermitDetails { address token; uint160 amount; uint48 expiration; uint48 nonce; }",
+    "struct PermitBatch { PermitDetails[] details; address spender; uint256 sigDeadline; }",
+    "function multicall(bytes[] data) payable returns (bytes[])",
+    "function modifyLiquidities(bytes unlockData, uint256 deadline) payable",
+    "function permitBatch(address owner, PermitBatch _permitBatch, bytes signature) payable returns (bytes)",
+    "function initializePool(PoolKey key, uint160 sqrtPriceX96) payable returns (int24)",
+    "function balanceOf(address owner) view returns (uint256)",
+    "function ownerOf(uint256 id) view returns (address)",
+    "function nextTokenId() view returns (uint256)",
+    "function getPoolAndPositionInfo(uint256 tokenId) view returns (PoolKey, uint256)",
+    "function poolKeys(bytes25 poolId) view returns (address, address, uint24, int24, address)",
+  ]),
+  poolReaderAbi: parseAbi([
+    "struct PoolKey { address currency0; address currency1; uint24 fee; int24 tickSpacing; address hooks; }",
+    "struct PathKey { address intermediateCurrency; uint24 fee; int24 tickSpacing; address hooks; bytes hookData; }",
+    "struct QuoteExactParams { address exactCurrency; PathKey[] path; uint128 exactAmount; }",
+    "function getSlot0(bytes32 poolId) view returns (uint160, int24, uint24, uint24)",
+    "function getLiquidity(bytes32 poolId) view returns (uint128)",
+    "function getPositionInfo(bytes32 poolId, address owner, int24 tickLower, int24 tickUpper, bytes32 salt) view returns (uint128, uint256, uint256)",
+    "function getFeeGrowthInside(bytes32 poolId, int24 tickLower, int24 tickUpper) view returns (uint256, uint256)",
+    "function getPoolTVL(address manager, PoolKey key) view",
+    "function getPopulatedTicksInWord(address manager, PoolKey key, int16 wordPos) view",
+    "function quoteExactInput(QuoteExactParams params) returns (uint256, uint256)",
+  ]),
   // Standard IERC2981 + IERC165, as lib/bidAcceptance.ts declares it (raw eth_call).
   erc2981Abi: parseAbi([
     "function supportsInterface(bytes4 interfaceId) view returns (bool)",
@@ -43,9 +80,11 @@ const ABIS: Record<string, Abi> = {
   ]),
 }
 
+const POOL_ID = `0x${"ab".repeat(32)}`
 const COLLECTION = "0x1000000000000000000000000000000000000001" as const
 const OTHER = "0x2000000000000000000000000000000000000002" as const
 const CORE = "0x3000000000000000000000000000000000000003" as const
+const POOL_KEY = { currency0: COLLECTION, currency1: OTHER, fee: 3000, tickSpacing: 60, hooks: COLLECTION }
 
 interface CallSite {
   /** Path relative to apps/web. */
@@ -116,6 +155,61 @@ const CALL_SITES: readonly CallSite[] = [
   { file: "components/faucet/FaucetPanel.tsx", abi: "FaucetABI", functionName: "nextClaimAt", args: [OTHER] },
   { file: "components/faucet/FaucetPanel.tsx", abi: "FaucetABI", functionName: "totalClaimed", args: [OTHER] },
   { file: "components/faucet/FaucetPanel.tsx", abi: "FaucetABI", functionName: "claim", args: [] },
+  // components/airdrop/AirdropPanel.tsx
+  { file: "components/airdrop/AirdropPanel.tsx", abi: "MarketAirdropABI", functionName: "CLAIM_AMOUNT", args: [] },
+  { file: "components/airdrop/AirdropPanel.tsx", abi: "MarketTokenABI", functionName: "balanceOf", args: [OTHER] },
+  { file: "components/airdrop/AirdropPanel.tsx", abi: "MarketAirdropABI", functionName: "nextClaimAt", args: [OTHER] },
+  { file: "components/airdrop/AirdropPanel.tsx", abi: "MarketAirdropABI", functionName: "claim", args: [] },
+  // hooks/useStaking.ts
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "totalStaked", args: [] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "rewardPerToken", args: [] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "undistributed", args: [] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "pendingFees", args: [] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "minStakingAmount", args: [] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "lockDuration", args: [] },
+  { file: "hooks/useStaking.ts", abi: "MarketplaceABI", functionName: "feeReceiver", args: [] },
+  { file: "hooks/useStaking.ts", abi: "LaunchPadABI", functionName: "accruedFees", args: [] },
+  { file: "hooks/useStaking.ts", abi: "LaunchPadABI", functionName: "owner", args: [] },
+  { file: "hooks/useStaking.ts", abi: "MarketTokenABI", functionName: "totalSupply", args: [] },
+  { file: "hooks/useStaking.ts", abi: "MarketTokenABI", functionName: "balanceOf", args: [OTHER] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "userBalance", args: [OTHER] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "userLockedBalance", args: [OTHER] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "claimable", args: [OTHER] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "claimedRewards", args: [OTHER] },
+  { file: "hooks/useStaking.ts", abi: "MarketTokenABI", functionName: "allowance", args: [OTHER, CORE] },
+  { file: "hooks/useStaking.ts", abi: "MarketTokenABI", functionName: "approve", args: [CORE, 10n ** 18n] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "stake", args: [10n ** 18n] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "requestWithdraw", args: [10n ** 18n] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "withdraw", args: [10n ** 18n] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "claimRewards", args: [] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "collectFees", args: [] },
+  { file: "hooks/useStaking.ts", abi: "LaunchPadABI", functionName: "withdrawFees", args: [CORE] },
+  // Uniswap v4: hooks/useUniswap.ts and lib/uniswap/
+  { file: "hooks/useUniswap.ts", abi: "erc20Abi", functionName: "balanceOf", args: [OTHER] },
+  { file: "hooks/useUniswap.ts", abi: "erc20Abi", functionName: "approve", args: [CORE, 2n ** 256n - 1n] },
+  { file: "hooks/useUniswap.ts", abi: "permit2Abi", functionName: "approve", args: [COLLECTION, CORE, 10n ** 18n, 1790000000] },
+  { file: "hooks/useUniswap.ts", abi: "universalRouterAbi", functionName: "execute", args: ["0x0310", ["0x", "0x"], 1790000000n] },
+  { file: "hooks/useUniswap.ts", abi: "positionManagerAbi", functionName: "multicall", args: [["0x"]] },
+  { file: "lib/uniswap/permit2.ts", abi: "erc20Abi", functionName: "allowance", args: [OTHER, CORE] },
+  { file: "lib/uniswap/permit2.ts", abi: "permit2Abi", functionName: "allowance", args: [OTHER, COLLECTION, CORE] },
+  { file: "lib/uniswap/pools.ts", abi: "poolReaderAbi", functionName: "getSlot0", args: [POOL_ID] },
+  { file: "lib/uniswap/pools.ts", abi: "poolReaderAbi", functionName: "getLiquidity", args: [POOL_ID] },
+  { file: "lib/uniswap/pools.ts", abi: "poolReaderAbi", functionName: "getPoolTVL", args: [CORE, POOL_KEY] },
+  { file: "lib/uniswap/pools.ts", abi: "positionManagerAbi", functionName: "poolKeys", args: [POOL_ID.slice(0, 52)] },
+  { file: "lib/uniswap/pools.ts", abi: "poolReaderAbi", functionName: "getPopulatedTicksInWord", args: [CORE, POOL_KEY, -3] },
+  { file: "lib/uniswap/positions.ts", abi: "positionManagerAbi", functionName: "modifyLiquidities", args: ["0x", 1790000000n] },
+  { file: "lib/uniswap/positions.ts", abi: "positionManagerAbi", functionName: "permitBatch", args: [OTHER, { details: [{ token: COLLECTION, amount: 1n, expiration: 1790000000, nonce: 0 }], spender: CORE, sigDeadline: 1790000000n }, "0x"] },
+  { file: "lib/uniswap/positions.ts", abi: "positionManagerAbi", functionName: "initializePool", args: [POOL_KEY, 2n ** 96n] },
+  { file: "lib/uniswap/positions.ts", abi: "positionManagerAbi", functionName: "balanceOf", args: [OTHER] },
+  { file: "lib/uniswap/positions.ts", abi: "positionManagerAbi", functionName: "nextTokenId", args: [] },
+  { file: "lib/uniswap/positions.ts", abi: "positionManagerAbi", functionName: "ownerOf", args: [1n] },
+  { file: "lib/uniswap/positions.ts", abi: "positionManagerAbi", functionName: "getPoolAndPositionInfo", args: [1n] },
+  { file: "lib/uniswap/positions.ts", abi: "poolReaderAbi", functionName: "getPositionInfo", args: [POOL_ID, CORE, -60, 60, POOL_ID] },
+  { file: "lib/uniswap/positions.ts", abi: "poolReaderAbi", functionName: "getFeeGrowthInside", args: [POOL_ID, -60, 60] },
+  { file: "lib/uniswap/swap.ts", abi: "poolReaderAbi", functionName: "quoteExactInput", args: [{ exactCurrency: OTHER, path: [{ intermediateCurrency: COLLECTION, fee: 3000, tickSpacing: 60, hooks: OTHER, hookData: "0x" }], exactAmount: 1n }] },
+  { file: "lib/uniswap/tokens.ts", abi: "erc20Abi", functionName: "symbol", args: [] },
+  { file: "lib/uniswap/tokens.ts", abi: "erc20Abi", functionName: "decimals", args: [] },
+  { file: "lib/uniswap/tokens.ts", abi: "erc20Abi", functionName: "name", args: [] },
 ]
 
 function walk(dir: string, out: string[] = []): string[] {
