@@ -22,7 +22,7 @@
 
 /* Sections must not paint a background of their own: it would hide the smoke.
    Back to front: façade images (-3), their shading and signs (-2), smoke (-1), copy. */
-.facade { --smoke: #051613; --shade: rgb(from var(--bg) r g b / 50%); position: relative; isolation: isolate; overflow: clip; background: var(--smoke) }
+.facade { --smoke: #051613; --shade: rgb(from var(--bg) r g b / 75%); position: relative; isolation: isolate; overflow: clip; background: var(--smoke) }
 .facade > section { position: relative }
 .facade-smoke { position: absolute; inset: 0; z-index: -1; pointer-events: none }
 .facade-smoke canvas { position: sticky; top: 0; display: block; width: 100%; height: 100dvh; max-height: 100% }
@@ -53,7 +53,7 @@
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background: linear-gradient(var(--shade) 55%, rgb(from var(--bg) r g b / 78%));
+  background: linear-gradient(var(--shade) 55%, rgb(from var(--bg) r g b / 88%));
 }
 .patrons-copy {
   display: flex;
@@ -85,7 +85,7 @@
 }
 .guide::before {
   background:
-    linear-gradient(rgb(from var(--bg) r g b / 78%), var(--shade) 22%),
+    linear-gradient(rgb(from var(--bg) r g b / 88%), var(--shade) 22%),
     url(/walls/attic.webp) center top / var(--bay) auto repeat-x,
     url(/walls/bay-panel.webp) center var(--attic) / var(--bay) auto repeat-x;
 }
@@ -106,7 +106,7 @@
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: linear-gradient(rgb(from var(--bg) r g b / 72%), rgb(from var(--bg) r g b / 52%)), url(/walls/attic-plate.webp) center / 100% 100%;
+  background: linear-gradient(rgb(from var(--bg) r g b / 86%), rgb(from var(--bg) r g b / 76%)), url(/walls/attic-plate.webp) center / 100% 100%;
 }
 .steps { display: grid; grid-template-columns: repeat(3, var(--bay)); justify-content: center }
 .steps li {
@@ -160,7 +160,7 @@
   /* One panel per row, cropped from the capitals down to the panel's lower edge. */
   .guide { --bay: min(118vw, 600px) }
   .guide h2 { font-size: calc(var(--bay) * .08) }
-  .guide::before { background: linear-gradient(rgb(from var(--bg) r g b / 78%), var(--shade) 22%), url(/walls/attic.webp) center top / var(--bay) auto repeat-x }
+  .guide::before { background: linear-gradient(rgb(from var(--bg) r g b / 88%), var(--shade) 22%), url(/walls/attic.webp) center top / var(--bay) auto repeat-x }
   .steps { grid-template-columns: 1fr }
   .steps li { position: relative; height: calc(var(--bay) * 1.045); padding: calc(var(--bay) * .123) calc(50% - var(--bay) * .3) calc(var(--bay) * .112) }
   .steps li::before { content: ""; position: absolute; inset: 0; z-index: -2; background: linear-gradient(var(--shade) 0 0), url(/walls/bay-panel.webp) center calc(var(--bay) * -.19) / var(--bay) auto repeat-x }
