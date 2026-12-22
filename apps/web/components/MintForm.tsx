@@ -9,6 +9,7 @@ import { useBalance, useAccount } from "wagmi"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { formatEther } from "viem"
 import ConnectWallet from "./ConnectWallet"
+import { Bone } from "@/components/ui/Skeleton"
 import { useTx } from "@/app/context/TxContext"
 import { waitForTxConfirmation } from "@/lib/tx"
 import { contractErrorMessage, isUserRejection } from "@/lib/contractErrors"
@@ -20,7 +21,12 @@ const numberFmt = new Intl.NumberFormat("en-US")
 /** Minted vs. max supply, with a progress bar when the supply is capped. */
 function SupplyProgress({ minted, max }: { minted: bigint | undefined; max: bigint | undefined }) {
   if (minted === undefined || max === undefined) {
-    return <div className="h-9 w-full rounded bg-(--accent)/10 animate-pulse" aria-hidden />
+    return (
+      <div className="w-full flex flex-col gap-1" aria-hidden>
+        <div className="flex justify-between text-[12px]"><Bone>000 / 0,000 minted</Bone><Bone>00%</Bone></div>
+        <div className="h-1.5 w-full rounded-full bone-box" />
+      </div>
+    )
   }
   const capped = max > BigInt(0)
   // Basis points keep bigint math exact before converting to a CSS width.
@@ -46,7 +52,7 @@ function SupplyProgress({ minted, max }: { minted: bigint | undefined; max: bigi
 /** Mint deadline: countdown, ended date, or open-ended. `mintEndsAt` is epoch seconds (0 = no deadline). */
 function MintWindow({ mintEndsAt }: { mintEndsAt: bigint | undefined }) {
   const now = useNow(30_000)
-  if (mintEndsAt === undefined || now === null) return null
+  if (mintEndsAt === undefined || now === null) return <Bone className="text-[12px]">Mint open, no end date</Bone>
   if (mintEndsAt === BigInt(0)) {
     return <span className="text-[12px] text-(--muted)">Mint open, no end date</span>
   }
@@ -189,8 +195,6 @@ export function MintForm({ contractAddress, name }: props) {
           disabled={status === "loading" || !!error || mintEnded || soldOut}
           className="px-2 py-1 
    font-semibold
-  hover:scale-105 transition
-  shadow-lg shadow-[#6366f1]/30
   w-full rounded  "
         >
           {getBtnMsg()}
@@ -233,6 +237,19 @@ export function MintForm({ contractAddress, name }: props) {
           </motion.div>
         )}
       </AnimatePresence>
+    </div>
+  )
+}
+
+/** Same rows as MintForm, before the collection is known. */
+export function MintFormSkeleton() {
+  return (
+    <div className="mint-form flex flex-col items-center gap-3">
+      <SupplyProgress minted={undefined} max={undefined} />
+      <MintWindow mintEndsAt={undefined} />
+      <div className="bone-box w-full h-[34px] rounded-xl" />
+      <Bone className="text-[12px]">Cost: 0.000 ETH</Bone>
+      <div className="bone-box w-full h-10 rounded-xl" />
     </div>
   )
 }

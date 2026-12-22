@@ -10,6 +10,7 @@ import { TxProvider } from "./context/TxContext"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import Header from "@/components/Header"
 import { WalletDialogContext } from "@/components/ConnectWallet"
+import { RouteTransition } from "@/components/RouteTransition"
 import { NetworkStatus } from "@/components/NetworkStatus"
 import { IndexerStatus } from "@/components/IndexerStatus"
 import { Modal } from "@/components/ui/Modal"
@@ -46,6 +47,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <TxProvider>
+            <RouteTransition />
             <WalletDialogContext.Provider value={setWalletModal}>
               {landing ? (
                 <div className="home-scroll">
@@ -64,7 +66,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
                 id="woc"
                 onClose={() => setWalletModal(false)}
                 title="Connect wallet"
-                titleClassName="text-xl font-bold"
                 headerClassName="!pb-2"
                 backdropClassName="absolute w-full bg-[#0000006b] bottom-0 left-0 h-full flex items-center justify-center z-200"
                 panelClassName="w-[400px] gap-2"

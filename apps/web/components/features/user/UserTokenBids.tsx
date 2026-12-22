@@ -1,8 +1,8 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { FaInbox } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { useTx } from "@/app/context/TxContext"
 import { waitForTxConfirmation } from "@/lib/tx"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
@@ -178,10 +178,7 @@ export default function UserTokenBids({ tokenBids, selectedCollection, batchOps,
               )
             })}
           {!bids.length && (
-            <div className=" flex flex-col items-center justify-center gap-2 p-4">
-              <FaInbox className="text-3xl" />
-              <p>No token bids found </p>
-            </div>
+            <EmptyState art="token-bids">No token bids yet</EmptyState>
           )}
         </div>
       </div>

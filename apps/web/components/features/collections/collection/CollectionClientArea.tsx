@@ -8,7 +8,8 @@ import { IoIosArrowDown } from "react-icons/io"
 import { useAccount } from "wagmi"
 import { erc721Abi, Address } from "viem"
 import { useReadContract } from "wagmi"
-import { NFTCard } from "@/components/features/nft/NftCard"
+import { NFTCard, NftCardSkeletons } from "@/components/features/nft/NftCard"
+import { EmptyState } from "@/components/ui/EmptyState"
 import CollectionBids from "./CollectionBids"
 import { BuyCard } from "./BuyCard"
 import { BidCard } from "./BidCard"
@@ -222,7 +223,7 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
 
   return (
     <div>
-      <div className="flex card rounded-2xl flex-col px-4 border border-white/10">
+      <div className="flex flex-col">
         {/* Tabs */}
         <div className="flex items-center border-b border-(--text)/20">
           {(["items", "bids"] as const).map((tab) => (
@@ -305,7 +306,7 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
         {/* Content */}
         {collectionCard === "items" && (
           <div>
-            {!isLoading && !sortedNFTs.length && <p className="empty mb-4">No items match these filters.</p>}
+            {!isLoading && !sortedNFTs.length && <EmptyState art="search">No items match these filters</EmptyState>}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,165px),1fr))] gap-4 pb-4">
               <AnimatePresence>
                 {sortedNFTs.map((nft) => (
@@ -321,12 +322,11 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
                   />
                 ))}
               </AnimatePresence>
+              {isLoading && (hasMore || !sortedNFTs.length) && <NftCardSkeletons count={12} />}
             </div>
 
             {hasMore && (
-              <div ref={observerRef} className="w-full h-10 flex items-center justify-center">
-                {isLoading && <span>Loading more...</span>}
-              </div>
+              <div ref={observerRef} role="status" className="h-10"><span className="sr-only">{isLoading && "Loading more"}</span></div>
             )}
 
             {!hasMore && nfts.length > 0 && <p className="text-center py-4 opacity-50">No more NFTs to load</p>}

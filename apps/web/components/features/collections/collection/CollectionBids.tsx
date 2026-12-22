@@ -2,8 +2,8 @@
 
 import Link from "next/link"
 import { useMemo, useState } from "react"
-import { FaInbox } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { useAccount } from "wagmi"
 import { Address } from "viem"
 import { UserCollectionBid } from "@/types/user.types"
@@ -92,10 +92,7 @@ export default function CollectionBids({ collectionBids, allBids = true, collect
             )
           })}
           {!sorted.length && (
-            <div className=" flex flex-col items-center justify-center gap-2 p-4">
-              <FaInbox className="text-3xl" />
-              <p>No collection bids found </p>
-            </div>
+            <EmptyState art="collection-bids">No collection bids yet</EmptyState>
           )}
         </div>
       </div>

@@ -55,7 +55,7 @@ export default function UserDashboard({ userAddress, chainId, initialData, profi
   }
 
   return (
-    <div className="flex px-1 gap-2 w-full relative min-h-0 max-h-screen">
+    <div className="flex gap-2 w-full relative min-h-0 max-h-screen">
       <motion.div layout="size" transition={{ layout: { duration: 0.3 } }} className="flex min-w-0 lg:gap-4 relative grow">
         <AnimatePresence>
           {showSidebar && (
@@ -71,8 +71,8 @@ export default function UserDashboard({ userAddress, chainId, initialData, profi
           )}
         </AnimatePresence>
 
-        <motion.div layout="size" transition={{ layout: { duration: 0.3, ease: "easeInOut" } }} className="flex flex-2 flex-col min-w-0 overflow-auto p-5 card rounded-2xl border border-white/10">
-          <motion.div layout="position" className="shrink-0 card z-15">
+        <motion.div layout="size" transition={{ layout: { duration: 0.3, ease: "easeInOut" } }} className="flex flex-2 flex-col min-w-0 overflow-auto">
+          <motion.div layout="position" className="shrink-0 z-15">
             <UserHeader
               userAddress={userAddress}
               selectedCollection={selectedCollection}

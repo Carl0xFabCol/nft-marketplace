@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useState } from "react"
 import { getGatewayCount, getGatewayForIpfsPath, getIpfsPath, reportGatewayFailure, reportGatewaySuccess, resolveIpfsUrl } from "@/lib/resolveIPFS"
 
@@ -31,22 +32,10 @@ export function IpfsImage({ src, alt = "NFT", className = "" }: IpfsImageProps) 
     setFailed(next.failed)
   }
 
-  if (!src || failed || gatewayIndex === null) {
-    return (
-      <div className="w-full h-full flex items-center justify-center">
-        <span className="text-sm opacity-50">No image</span>
-      </div>
-    )
-  }
+  const imageUrl = !src || failed || gatewayIndex === null ? null : resolveIpfsUrl(src, gatewayIndex)
 
-  const imageUrl = resolveIpfsUrl(src, gatewayIndex)
-
-  if (!imageUrl) {
-    return (
-      <div className="w-full h-full flex items-center justify-center">
-        <span className="text-sm opacity-50">No image</span>
-      </div>
-    )
+  if (!src || gatewayIndex === null || !imageUrl) {
+    return <Image src="/art/nft-placeholder.webp" alt="No image" width={800} height={800} unoptimized className="w-full h-full object-cover" />
   }
 
   const ipfsPath = getIpfsPath(src)

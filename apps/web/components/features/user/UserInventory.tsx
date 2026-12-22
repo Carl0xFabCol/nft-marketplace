@@ -1,10 +1,10 @@
 "use client"
 
 import { AnimatePresence } from "framer-motion"
-import { FaInbox } from "react-icons/fa"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { useMemo, useState, useEffect, useCallback, useRef, useSyncExternalStore } from "react"
 import { Address } from "viem"
-import { NFTCard } from "../nft/NftCard"
+import { NFTCard, NftCardSkeletons } from "../nft/NftCard"
 import { UserListCard, ListableItem } from "./UserListCard"
 import { useUserNfts } from "@/hooks/useUserNfts"
 import { useRealtimeListings } from "@/hooks/useRealtimeListings"
@@ -262,7 +262,7 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
 
   return (
     <div className="grow flex flex-col min-h-0">
-      <div className="flex gap-4 items-center flex-wrap">
+      <div className="flex gap-4 items-center flex-wrap mb-4">
         {isOwner && (
           <div className="py-2 flex gap-2 flex-wrap">
             <button
@@ -325,21 +325,11 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
       </div>
 
       {sortedNFTs.length === 0 && !isLoading && (
-        <div className="flex flex-col items-center justify-center gap-2 p-8">
-          <FaInbox className="text-4xl opacity-50" />
-          <p className="text-lg opacity-75">No items found</p>
-        </div>
+        <EmptyState art={searchQuery ? "search" : "inventory"}>{searchQuery ? "No token ID matches your search" : "No NFTs here yet"}</EmptyState>
       )}
 
       <div className="grow min-h-0 overflow-y-auto">
         <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-4 pr-2">
-          {isLoading &&
-            sortedNFTs.length === 0 &&
-            [...Array(6)].map((_, i) => (
-              <div key={i} className="w-full relative flex justify-center aspect-9/12 animate-pulse">
-                <div className="absolute w-full h-full bg-(--accent) opacity-20 rounded" />
-              </div>
-            ))}
           <AnimatePresence>
             {sortedNFTs.map((nft: EnrichedUserNFT) => (
               <NFTCard
@@ -357,10 +347,9 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
               />
             ))}
           </AnimatePresence>
+          {isLoading && (hasMore || !sortedNFTs.length) && <NftCardSkeletons count={12} />}
           {hasMore && (
-            <div ref={observerRef} className="w-full h-10 col-span-full flex items-center justify-center">
-              {isLoading && <span>Loading more...</span>}
-            </div>
+            <div ref={observerRef} role="status" className="h-10 col-span-full"><span className="sr-only">{isLoading && "Loading more"}</span></div>
           )}
         </div>
       </div>

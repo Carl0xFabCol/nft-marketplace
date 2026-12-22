@@ -1,5 +1,5 @@
 "use client"
-import { FaTag } from "react-icons/fa"
+import { EmptyState } from "@/components/ui/EmptyState"
 import { NFTMetadata } from "@/types/user.types"
 
 interface NFTPropertiesProps {
@@ -13,10 +13,7 @@ export function NFTProperties({ nft }: NFTPropertiesProps) {
 
   if (attributes.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-12 opacity-50">
-        <FaTag className="text-4xl mb-2" />
-        <p>No properties available</p>
-      </div>
+      <EmptyState art="properties">No properties available</EmptyState>
     )
   }
 

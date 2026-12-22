@@ -150,7 +150,7 @@ export function NFTActions({ nft, chainId }: NFTActionsProps) {
     <div className="flex flex-col gap-4">
       {/* Current price */}
       {isListed && (
-        <div className="bg-(--bg) rounded-xl p-6 border border-(--text)/20">
+        <div className="border-y border-(--line) py-5">
           <div className="flex flex-col gap-2">
             <span className="text-sm opacity-75">Current Price</span>
             <div className="flex items-center gap-2">
@@ -172,7 +172,7 @@ export function NFTActions({ nft, chainId }: NFTActionsProps) {
       {/* Action buttons */}
       <div className="flex flex-col gap-2">
         {!userAddress ? (
-          <div className="card rounded-xl p-4 text-center opacity-75">
+          <div className="border-y border-(--line) py-4 text-(--muted)">
             <p>Connect your wallet to interact with this NFT</p>
           </div>
         ) : (
@@ -194,7 +194,7 @@ export function NFTActions({ nft, chainId }: NFTActionsProps) {
                     setShowBidModal(true)
                     addToBatch(nftForBatch, "bid")
                   }}
-                  className="flex items-center w-full justify-center gap-2 border-2 border-(--accent) text-(--accent) py-4 px-6 rounded-xl font-bold text-lg hover:bg-(--accent) hover:text-(--bg-secondary) transition-all"
+                  className="flex items-center w-full justify-center gap-2 border border-(--stone) bg-transparent! text-(--text)! py-4 px-6 rounded-xl font-bold text-lg hover:border-(--accent) transition-all"
                 >
                   <FaGavel />
                   <span>Make Offer</span>
@@ -207,7 +207,7 @@ export function NFTActions({ nft, chainId }: NFTActionsProps) {
               <button
                 onClick={handleCancelListing}
                 disabled={isProcessing}
-                className="flex items-center justify-center gap-2 border-2  py-4 px-6 rounded-xl font-bold text-lg hover:bg-red-500 hover:text-white transition-all disabled:opacity-50"
+                className="flex items-center justify-center gap-2 border border-(--stone) bg-transparent! text-(--text)! py-4 px-6 rounded-xl font-bold text-lg hover:bg-red-500/25! hover:border-red-400 transition-all disabled:opacity-50"
               >
                 <MdCancel />
                 <span>{isProcessing ? "Cancelling..." : "Cancel Listing"}</span>
@@ -245,7 +245,7 @@ export function NFTActions({ nft, chainId }: NFTActionsProps) {
                       setShowBidModal(true)
                       addToBatch(nftForBatch, "bid")
                     }}
-                    className="flex items-center w-full justify-center gap-2 border-2 border-(--accent) text-(--accent) py-2 px-6 rounded-xl font-bold hover:bg-(--accent) hover:text-(--bg-secondary)"
+                    className="flex items-center w-full justify-center gap-2 border border-(--stone) bg-transparent! text-(--text)! py-2 px-6 rounded-xl font-bold hover:border-(--accent)"
                   >
                     <FaGavel />
                     <span>Make Offer</span>

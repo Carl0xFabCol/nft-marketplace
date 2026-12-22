@@ -1,14 +1,16 @@
 "use client"
 
 import { FormEvent, useState } from "react"
+import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { LayoutGrid, List, Search, X } from "lucide-react"
 import type { Collection } from "@/types/user.types"
 import { CollectionTiles } from "./CollectionTiles"
-import CollectionsCol from "./CollectionsCol"
+import CollectionsCol, { CollectionsColSkeleton } from "./CollectionsCol"
 
 interface DirectoryProps {
-  collections: Collection[]
+  /** null while they load. */
+  collections: Collection[] | null
   search: string
   offset: number
 }
@@ -17,7 +19,8 @@ export function CollectionDirectory({ collections, search, offset }: DirectoryPr
   const [grid, setGrid] = useState(false)
   return (
     <>
-      <header className="directory-head">
+      <header className="wall-banner directory-head" inert={!collections}>
+        <div className="wall-art"><Image src="/art/collections.webp" alt="" width={1536} height={1024} preload unoptimized /></div>
         <h1>Collections</h1>
         <CollectionsSearch key={search} initialQuery={search} />
         <div className="period layout-switch" role="group" aria-label="Collection layout">
@@ -25,7 +28,7 @@ export function CollectionDirectory({ collections, search, offset }: DirectoryPr
           <button aria-pressed={grid} aria-label="Grid view" onClick={() => setGrid(true)}><LayoutGrid size={17} /></button>
         </div>
       </header>
-      {grid && collections.length
+      {!collections ? <CollectionsColSkeleton /> : grid && collections.length
         ? <CollectionTiles collections={collections} />
         : <CollectionsCol collections={collections} offset={offset} />}
     </>

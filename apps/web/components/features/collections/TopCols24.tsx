@@ -1,13 +1,13 @@
 "use client"
 
 import { useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { ArrowRight, ArrowUpRight } from "lucide-react"
 import type { Collection } from "@/types/user.types"
 import type { CollectionWith24hStats } from "@/services/collections.service"
-import { TopCollectionsSlider } from "./TopColsSlider"
-import { CardOrbit } from "@/components/CardOrbit"
-import CollectionsCol from "./CollectionsCol"
+import { TopCollectionsSlider, TopCollectionsSliderSkeleton } from "./TopColsSlider"
+import CollectionsCol, { CollectionsColSkeleton } from "./CollectionsCol"
 
 interface Props {
   initialCollections: Collection[] | null
@@ -21,24 +21,48 @@ export function TopCols24({ initialCollections, initialCollections24 }: Props) {
     <>
       <div className="showcase">
         <TopCollectionsSlider collections={initialCollections?.length ? initialCollections : initialCollections24 ?? []} />
-        <Link className="launch-link" href="/launchpad">
-          <CardOrbit />
-          <span className="eyebrow">Launchpad</span>
-          <h2>Launch your<br /><em>collection</em></h2>
-          <span className="action secondary">Get started <ArrowUpRight size={17} /></span>
-        </Link>
+        <LaunchLink />
       </div>
-      <div className="ranking-head">
-        <h2>Top collections</h2>
-        <div className="period" role="group" aria-label="Volume period">
-          <button aria-pressed={!daily} onClick={() => setDaily(false)}>All time</button>
-          <button aria-pressed={daily} onClick={() => setDaily(true)}>24h</button>
-        </div>
-        <Link href="/collections">View all <ArrowRight size={16} /></Link>
-      </div>
+      <RankingHead daily={daily} onChange={setDaily} />
       {rows ? <CollectionsCol collections={rows} mode={daily ? "daily" : "top"} /> : (
         <div className="empty" role="alert">Rankings unavailable. <button onClick={() => location.reload()}>Retry</button></div>
       )}
     </>
+  )
+}
+
+export function TopCols24Skeleton() {
+  return (
+    <>
+      <div className="showcase">
+        <TopCollectionsSliderSkeleton />
+        <LaunchLink />
+      </div>
+      <RankingHead daily={false} />
+      <CollectionsColSkeleton mode="top" />
+    </>
+  )
+}
+
+function LaunchLink() {
+  return (
+    <Link className="launch-link" href="/launchpad">
+      <Image src="/art/launch-niche.webp" alt="" fill unoptimized />
+      <h2>Launch your<br />collection</h2>
+      <span className="action secondary">Get started <ArrowUpRight size={17} /></span>
+    </Link>
+  )
+}
+
+function RankingHead({ daily, onChange }: { daily: boolean; onChange?: (daily: boolean) => void }) {
+  return (
+    <div className="ranking-head">
+      <h2>Top collections</h2>
+      <div className="period" role="group" aria-label="Volume period">
+        <button aria-pressed={!daily} onClick={() => onChange?.(false)}>All time</button>
+        <button aria-pressed={daily} onClick={() => onChange?.(true)}>24h</button>
+      </div>
+      <Link href="/collections">View all <ArrowRight size={16} /></Link>
+    </div>
   )
 }

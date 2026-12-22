@@ -1,0 +1,38 @@
+/* Change of page. RouteTransition.tsx sets the attributes on <html>. */
+.route-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 1px;
+  z-index: 300;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  opacity: 0;
+  transition: opacity .45s .15s;
+  pointer-events: none;
+}
+.route-bar[data-on] { opacity: 1; transition: none }
+
+/* Leaving the landing: the copy and the façade sink into the background of the
+   next page first, and then the smoke thins out over it (smoke.ts). */
+.facade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--bg);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-leaving] .facade::after { opacity: 1; transition: opacity .45s ease-in-out }
+/* Fade only what holds no wall image: opacity would lift the image above the smoke. */
+[data-leaving] :is(.patrons-copy,.steps li > *,.section-title .frame,.highlights .tiles,.highlights .empty,.home-footer,.home-mast .navigation,.home-actions) {
+  opacity: 0;
+  transition: opacity .4s ease-out;
+}
+[data-leaving] .guide h2 { color: transparent; transition: color .4s ease-out }
+
+/* No forwards fill: a lasting opacity animation would trap the dialogs' z-index. */
+@keyframes arrive { from { opacity: 0 } }
+/* "filled": the page replaces a skeleton of its own shape (PageLoadingMark.tsx). */
+[data-arriving=""] main > * { animation: arrive .6s ease-out backwards }

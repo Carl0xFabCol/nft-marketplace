@@ -118,11 +118,11 @@ export function FaucetPanel({ faucet, chainId }: Props) {
   else if (waitMs !== null && waitMs > 0) claimLabel = `Next claim in ${formatCooldown(waitMs)}`
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <section className="card rounded-xl border border-(--text)/15 p-6 flex flex-col gap-4">
+    <div className="grid gap-12 md:grid-cols-2">
+      <section className="border-t-6 border-(--stone) pt-6 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <Droplets className="w-5 h-5 text-(--accent)" />
-          <h2 className="text-lg font-bold">Claim test {symbol}</h2>
+          <h2 className="text-2xl">Claim test {symbol}</h2>
         </div>
         <p className="text-sm text-(--muted)">
           Every wallet can claim 0.1 {symbol} once every 7 days. That covers several mints, listings and bids on the demo collection.
@@ -148,10 +148,10 @@ export function FaucetPanel({ faucet, chainId }: Props) {
         </button>
       </section>
 
-      <section className="card rounded-xl border border-(--text)/15 p-6 flex flex-col gap-4">
+      <section className="border-t-6 border-(--stone) pt-6 flex flex-col gap-4">
         <div className="flex items-center gap-2">
           <HandCoins className="w-5 h-5 text-(--accent)" />
-          <h2 className="text-lg font-bold">Refill the faucet</h2>
+          <h2 className="text-2xl">Refill the faucet</h2>
         </div>
         <p className="text-sm text-(--muted)">Anyone can top it up: send {symbol} from here, or transfer it from any wallet to the faucet address.</p>
 

@@ -6,6 +6,7 @@ import Link from "next/link"
 import { ArrowUpRight, ChevronLeft, ChevronRight, BadgeCheck } from "lucide-react"
 import type { Collection } from "@/types/user.types"
 import { formatEtherText, formatWei, toWei } from "@/lib/wei"
+import { Bone } from "@/components/ui/Skeleton"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 
 export function TopCollectionsSlider({ collections }: { collections: Collection[] }) {
@@ -24,7 +25,6 @@ export function TopCollectionsSlider({ collections }: { collections: Collection[
         <Image key={art} alt="" src={art} fill unoptimized loading="eager" className="object-cover" onError={() => setBroken(art)} />
       )}
       <div className="spot-copy" aria-live="polite">
-        <span className="eyebrow">{item ? "Featured collection" : "Marketplace"}</span>
         <h2>{item ? item.name || item.symbol || "Untitled" : "Discover collections"}
           {item?.is_verified && <BadgeCheck aria-label="Verified" className="inline ml-3 text-(--accent)" />}
         </h2>
@@ -46,6 +46,22 @@ export function TopCollectionsSlider({ collections }: { collections: Collection[
           <button aria-label="Next slide" onClick={() => setIndex((position + 1) % count)}><ChevronRight size={19} /></button>
         </div>
       )}
+    </section>
+  )
+}
+
+export function TopCollectionsSliderSkeleton() {
+  return (
+    <section className="spotlight" inert>
+      <div className="spot-copy">
+        <h2><Bone>Collection</Bone></h2>
+        <dl>
+          {["Floor price", "Total volume", "Market cap"].map(label => (
+            <div key={label}><dt>{label}</dt><dd><Bone>0.000 <span>ETH</span></Bone></dd></div>
+          ))}
+        </dl>
+        <span className="action">View collection <ArrowUpRight size={18} /></span>
+      </div>
     </section>
   )
 }

@@ -7,10 +7,10 @@ import { chainLabel } from "@/lib/chainGuard"
 const POLL_MS = 15_000
 
 const HEALTH: Record<IndexerHealth, { label: string; color: string; hint: string }> = {
-  synced: { label: "SYNCED", color: "#44ef44", hint: "The indexer is within its confirmation window of the chain head." },
-  behind: { label: "CATCHING UP", color: "#fbc053", hint: "The indexer is behind the chain head; recent activity may take a few minutes to appear." },
-  stalled: { label: "STALLED", color: "#ff5c5c", hint: "The indexer is far behind the chain head; listings and activity may be out of date." },
-  unknown: { label: "UNKNOWN", color: "#9ca3af", hint: "The indexer or chain status could not be read." },
+  synced: { label: "synced", color: "#91e6cf", hint: "The indexer is within its confirmation window of the chain head." },
+  behind: { label: "catching up", color: "#fbc053", hint: "The indexer is behind the chain head; recent activity may take a few minutes to appear." },
+  stalled: { label: "stalled", color: "#ff5c5c", hint: "The indexer is far behind the chain head; listings and activity may be out of date." },
+  unknown: { label: "unknown", color: "#9ca3af", hint: "The indexer or chain status could not be read." },
 }
 
 const fmt = (n: bigint) => n.toLocaleString("en-US")
@@ -39,7 +39,7 @@ export function IndexerStatus() {
   return (
     <div className="flex items-center gap-2 px-4 py-2 tabular-nums" title={title} aria-live="polite">
       <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ backgroundColor: isPending ? HEALTH.unknown.color : meta.color }} />
-      <span>INDEXER:</span>
+      <span>Indexer:</span>
       <span style={{ color: isPending ? undefined : meta.color }}>{isPending ? "…" : meta.label}</span>
       {view.indexedBlock !== null && view.headBlock !== null && (
         <span className="opacity-60 hidden sm:inline">

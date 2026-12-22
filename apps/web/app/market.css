@@ -1,67 +1,37 @@
-.discover { padding-bottom: 48px; position: relative; isolation: isolate }
-.discover::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 -3% auto;
-  height: 450px;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 34% 50%, #69ffce0b, transparent 40%),
-    radial-gradient(ellipse at 78% 40%, #9fdfd80b, transparent 36%);
-  animation: aurora 14s ease-in-out infinite alternate;
-}
-@keyframes aurora { to { transform: translate(-5%, -17%) scale(1.15); opacity: .7 } }
+.discover { padding-bottom: 48px }
 .sales-strip,.sales-strip strong,.sales-strip div,.sales-strip a,.market-overview,.market-overview dl,.market-overview dt,.spot-copy dl,.slide-controls,.tile-body,.tile h3,.tile dl {
   display: flex;
   align-items: center;
 }
-.sales-strip { padding-block: 9px; gap: 20px; font-size: 12px; white-space: nowrap; border-bottom: 1px solid var(--line) }
+/* Fixed height: the strip holds its place before the sales arrive. */
+.sales-strip { height: 47px; gap: 20px; font-size: 12px; white-space: nowrap; border-bottom: 1px solid var(--line) }
 .sales-strip strong { gap: 8px; color: var(--accent); font-weight: 500 }
 .sales-strip div { gap: 10px; overflow-x: auto }
-.sales-strip a { gap: 8px; border-radius: 6px; background: #d7fff808; padding: 5px 10px; color: #b6cbc7 }
+.sales-strip a { gap: 8px; border-radius: 6px; background: #d7fff808; padding: 5px 10px; color: #b6cbc7; animation: sale-in .5s cubic-bezier(.2,.7,.2,1) backwards }
+@keyframes sale-in { from { opacity: 0; transform: translateX(14px) } }
+.sales-strip div > span { color: var(--muted) }
 .sales-strip a:hover { background: #d7fff819 }
 .sales-strip img { border-radius: 5px }
 .sales-strip b { color: var(--text); font-weight: 600 }
 .market-overview { padding-block: clamp(20px,2vw,40px); justify-content: space-between; gap: 16px }
-.market-overview h1 { font: 400 clamp(44px,4vw,70px)/1 var(--serif); letter-spacing: -.025em }
+.market-overview h1 { font: 400 clamp(44px,4vw,70px)/1 var(--serif); letter-spacing: -.01em }
 .market-overview p { color: var(--muted); font-size: 14px; margin-top: 6px }
 .market-overview dl { width: 65%; justify-content: space-between }
-.floaters { display: flex; align-items: center; justify-content: space-evenly; flex: 1; height: 74px }
-.floaters a {
-  position: relative;
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  overflow: hidden;
-  box-shadow: 0 0 0 1px #91fce6aa,0 0 12px #76ffe91f;
-  animation: rise 6s ease-in-out infinite alternate;
-}
-.floaters img { object-fit: cover }
-.floaters a:nth-child(2) { width: 32px; height: 32px; animation-delay: -5s; box-shadow: 0 0 0 1px #91fce677,0 0 12px #76ffe922 }
-.floaters a:last-child:nth-child(3) { width: 28px; height: 28px; animation-delay: -2s }
-.floaters a:is(:hover,:focus-visible) { animation-play-state: paused; box-shadow: 0 0 15px #91ffe771 }
-@keyframes rise {
-  from { transform: translate(-4px,13px) rotate(-8deg) }
-  to { transform: translate(4px,-12px) rotate(7deg) }
-}
-@media (max-width: 1050px) { .floaters { display: none } }
 .market-overview dl div { flex: 1; padding-inline: 3vw; border-left: 1px solid var(--line) }
-.market-overview dt { font-size: 13px; gap: 8px; color: #b3c9c4 }
-.market-overview dt svg { color: var(--accent) }
-.market-overview dd { font-size: clamp(23px,2vw,35px); font-weight: 600; letter-spacing: -.04em; margin-top: 2px }
+.market-overview dt { font-size: 13px; color: #b3c9c4 }
+.market-overview dd { font-size: clamp(23px,2vw,35px); font-weight: 500; letter-spacing: -.02em; margin-top: 2px }
 .showcase { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 18px }
-.spotlight,.launch-link,.launch-banner {
+.spotlight,.launch-link {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  border-radius: 18px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: start;
   background: #091e1c;
   padding: clamp(24px,2.4vw,48px);
-  border: 1px solid #b6ffed33;
+  border-bottom: var(--ledge);
 }
 .spotlight,.launch-link { min-height: clamp(282px,22vw,375px) }
 .spotlight::after {
@@ -73,7 +43,7 @@
 }
 .spotlight > img { z-index: -2 }
 .spot-copy { width: min(94%,760px) }
-.spot-copy h2,.launch-link h2 { font: 400 clamp(40px,3.8vw,72px)/1.02 var(--serif); letter-spacing: -.025em; margin: 14px 0 20px; overflow-wrap: anywhere }
+.spot-copy h2,.launch-link h2 { font: 400 clamp(40px,3.8vw,72px)/1.02 var(--serif); letter-spacing: -.01em; margin: 0 0 20px; overflow-wrap: anywhere }
 .spot-copy dl { gap: 2vw; margin-bottom: 26px }
 .spot-copy dl div + div { border-left: 1px solid #ffffff42; padding-left: 2vw }
 .spot-copy dt,.tile dt { font-size: 12px; color: #c4d2d0 }
@@ -81,70 +51,74 @@
 .spot-copy dd span,.tile dd span { font-size: .75em; opacity: .85 }
 .showcase .action { min-height: 40px; font-size: 13px; padding: 0 16px; gap: 10px }
 .slide-controls { position: absolute; right: 18px; bottom: 20px; gap: 7px }
-.slide-controls span { background: #00100ec9; padding: 7px 12px; border-radius: 20px; font: 11px var(--mono) }
+.slide-controls span { background: #00100ec9; padding: 7px 12px; border-radius: 20px; font-size: 12px }
 .slide-controls button { width: 34px; height: 34px; background: #00100ec9 }
-.launch-link {
-  container-type: inline-size;
-  padding-inline: clamp(16px,1.9vw,36px);
-  transition: border-color .25s;
-  background: radial-gradient(ellipse at 74% 50%, #10322e 0%, transparent 58%), #081c1b;
-}
-.card-orbit {
-  position: absolute;
-  pointer-events: none;
-  inset: 0 0 auto auto;
-  width: 56%;
-  height: 100%;
-  z-index: -1;
-}
-.launch-link:hover { border-color: #96fce46b }
-.launch-link h2 { margin: 18px 0 auto; font-size: clamp(26px,11.4cqw,65px) }
-.launch-link .action { margin-top: 20px }
-.launch-banner {
-  isolation: auto;
-  overflow: visible;
-  margin-bottom: 32px;
-  min-height: clamp(270px,24vw,420px);
-  gap: 26px;
-  padding: clamp(24px,4vw,60px);
-}
-.launch-rocket {
+.launch-link { background: #1c3a30 }
+.launch-link::before {
+  content: "";
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(rgb(from var(--bg) r g b / 85%), transparent 55%, rgb(from var(--bg) r g b / 60%));
 }
-.launch-banner > div { position: relative; max-width: 46% }
-.launch-banner :is(h1, p) { text-shadow: 0 1px 5px #031312, 0 0 12px #031312 }
-.launch-banner h1 { letter-spacing: -.025em }
-.mint-heading,.collection-view header h1 { font: 400 clamp(32px,3vw,48px)/1.12 var(--serif); letter-spacing: -.025em }
+.launch-link img { z-index: -2; object-fit: cover; object-position: 50% 62% }
+.launch-link h2 { margin: 0 0 auto; font-size: clamp(26px,2.6vw,46px) }
+.launch-link .action { margin-top: 20px }
+/* The launch dialogs render inside a banner, so it must not isolate or clip. */
+.wall-banner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: clamp(220px,18vw,300px);
+  padding: clamp(24px,3vw,48px);
+  margin-bottom: clamp(28px,3vw,48px);
+  border-bottom: var(--ledge);
+}
+.launch-banner { gap: 22px; min-height: clamp(300px,27vw,460px); margin-bottom: clamp(36px,4vw,64px) }
+.wall-banner.directory-head { flex-flow: row wrap; align-content: flex-end; justify-content: start; gap: 18px 24px; margin-top: 0 }
+.wall-banner > :not(.wall-art) { position: relative }
+.wall-banner.directory-head h1 { width: 100% }
+.wall-banner.directory-head form { margin-left: 0 }
+.wall-banner.directory-head input { background: rgb(from var(--bg) r g b / 82%) }
+/* Each page has its own relief: it comes out of the dark on the right, and the copy
+   sits on the left. --zoom is its height against the banner's. */
+.wall-art { position: absolute; inset: 0; overflow: hidden }
+.wall-art img {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: auto;
+  max-width: none;
+  height: var(--zoom, 150%);
+  mask-image: linear-gradient(90deg, transparent, #000 55%);
+}
+.faucet .wall-art { --zoom: 116% }
+/* The panels below bring their own ledges. */
+.faucet .wall-banner { border: 0; margin-bottom: 0 }
+.mint-heading,.collection-view header h1,.token h1 { font: 400 clamp(32px,3vw,48px)/1.12 var(--serif); letter-spacing: -.01em }
 .mint-heading { margin-bottom: 20px }
-.mint-form > button { border-radius: 9px; min-height: 40px; font-size: 14px; font-weight: 600 }
+.mint-form > button { border-radius: 8px; min-height: 40px; font-size: 14px; font-weight: 600 }
 .mint-form > div:has(input) { border-radius: 8px; height: 34px }
 .mint-form > div:has(input) button { background: #96fce414; color: var(--accent) }
 @media (min-width: 1000px) {
   .mint-grid:has(> article:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .mint-grid:has(> article:nth-child(2):last-child) > article { display: grid; grid-template-columns: 41% minmax(0,1fr) }
+  .mint-grid:has(> article:nth-child(2):last-child) > article { display: grid; grid-template-columns: 41% minmax(0,1fr); column-gap: 24px }
   .mint-grid:has(> article:nth-child(2):last-child) > article > :first-child { height: 100%; aspect-ratio: auto }
 }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr)); gap: 20px }
-.tile { display: block; container-type: inline-size; min-width: 0; overflow: hidden; border-radius: 17px; background: #0a1e1c; border: 1px solid var(--line); transition: border-color .25s }
-.tile-art { position: relative; overflow: hidden; height: clamp(158px,14vw,270px); background: linear-gradient(125deg,#0d322e,#061917) }
+/* Collections stand in niches: an arch over a stone ledge. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,250px),1fr)); gap: clamp(24px,3vw,56px) }
+.tile { display: block; min-width: 0 }
+.tile-art { position: relative; overflow: hidden; aspect-ratio: 5 / 6; border-radius: 999px 999px 0 0; background: #12493c url(/art/collection-placeholder.webp) center / cover }
 .tile-art img { object-fit: cover; transition: transform .6s }
-.tile-art > span { position: absolute; right: 15px; top: 15px; border: 1px solid #ffffff50; background: #00120fcc; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; transition: background .2s }
-.tile:hover { border-color: #96fce48c }
+.tile:hover h3 { color: var(--accent) }
 .tile:hover img { transform: scale(1.045) }
-.tile:hover .tile-art > span { background: var(--accent); color: var(--bg) }
-.tile-body { justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 19px 22px }
-.tile h3 { font-weight: 550; font-size: 20px; letter-spacing: -.035em; min-width: 0; gap: 6px }
+.tile-body { flex-direction: column; gap: 12px; padding-top: 18px; border-top: var(--ledge) }
+.tile .tile-body { align-items: stretch }
+.tile h3 { font: 400 22px/1.2 var(--serif); min-width: 0; gap: 6px }
 .tile h3 svg { color: var(--accent) }
-.tile dl { gap: 24px }
-@container (max-width: 470px) {
-  .tile-body { flex-direction: column; align-items: stretch }
-  .tile dl { justify-content: space-between }
-}
+.tile dl { gap: 24px; justify-content: space-between }
 .tile dt { color: var(--muted) }
 .tile dd { font-size: 14px }
 @media (max-width: 960px) {
@@ -160,26 +134,39 @@
   .market-overview dl { width: 100% }
   .market-overview dl div { padding: 0; text-align: center }
   .market-overview dt { font-size: 12px; justify-content: center }
-  .market-overview dt svg { display: none }
   .market-overview dl div:first-child { border: 0; text-align: left }
   .market-overview dl div:first-child dt { justify-content: start }
   .sales-strip { gap: 10px; font-size: 11px }
   .showcase { grid-template-columns: 1fr }
-  .spotlight { min-height: 315px; padding: 22px 18px; justify-content: end; border-radius: 16px }
+  .spotlight { min-height: 315px; padding: 22px 18px; justify-content: end }
   .spotlight::after { background: linear-gradient(0deg,#020f0f 0%,#020f0fcb 46%,transparent 100%) }
   .spot-copy { width: 100% }
-  .spot-copy h2 { margin: 12px 0 18px; font-size: 39px }
+  .spot-copy h2 { margin: 0 0 18px; font-size: 39px }
   .spot-copy dl { gap: 10px; justify-content: space-between; margin-bottom: 22px }
   .spot-copy dl div { min-width: 0; overflow-wrap: anywhere }
   .spot-copy dd { font-size: 14px }
   .spot-copy dt { font-size: 11px }
   .slide-controls { inset: 12px 12px auto auto }
-  .launch-link { min-height: clamp(185px,53vw,235px); padding: 18px }
-  .launch-link h2 { font-size: clamp(28px,10.6cqw,42px); margin: 11px 0 auto }
-  .launch-link .action { margin-top: 15px; min-height: 34px; font-size: 12px }
-  .launch-banner { padding: clamp(165px,48vw,246px) 18px 22px; justify-content: end }
-  .launch-banner > div { max-width: 100% }
-  .launch-rocket { height: clamp(160px,47vw,240px) }
-  .tile-body { padding: 16px }
-  .tiles { gap: 14px }
+  .launch-link { min-height: 250px; padding: 18px }
+  .launch-link h2 { font-size: 30px }
+  .wall-banner { min-height: 330px; padding: 20px 18px }
+  .launch-banner { min-height: 430px }
+  .wall-art { bottom: 40%; mask-image: linear-gradient(#000 55%, transparent) }
 }
+.slide-controls button {
+  width: 39px; height: 39px; border: 1px solid #c4fff345; color: white; border-radius: 50%; display: grid;
+  place-items: center; background: #02141480; backdrop-filter: blur(15px); transition: background .2s, color .2s;
+}
+.slide-controls button:hover { color: var(--accent); background: #103f38bf; border-color: currentColor }
+
+/* Portraits stand in a niche. A token's art stays whole, on its ledge. */
+.niche { border-radius: 99px 99px 0 0; border-bottom: var(--ledge) }
+.nft { border: 1px solid transparent; border-radius: 6px; overflow: hidden }
+.nft-art { border-bottom: 4px solid var(--stone); background: var(--bg-secondary) }
+.token-art { border-bottom: 10px solid var(--stone) }
+
+/* Nothing to show: a carved medallion over the message. */
+.empty-state { display: grid; justify-items: center; gap: 16px; padding: 36px 12px; text-align: center; color: var(--muted) }
+.empty-state img { border-radius: 50% }
+.notice { padding-block: clamp(32px,6vh,72px) 48px; text-align: center }
+.notice img { width: min(100%,560px); height: auto; margin: 0 auto 32px; border-bottom: var(--ledge) }
