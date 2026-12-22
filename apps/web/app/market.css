@@ -3,10 +3,13 @@
   display: flex;
   align-items: center;
 }
-.sales-strip { padding-block: 9px; gap: 20px; font-size: 12px; white-space: nowrap; border-bottom: 1px solid var(--line) }
+/* Fixed height: the strip holds its place before the sales arrive. */
+.sales-strip { height: 47px; gap: 20px; font-size: 12px; white-space: nowrap; border-bottom: 1px solid var(--line) }
 .sales-strip strong { gap: 8px; color: var(--accent); font-weight: 500 }
 .sales-strip div { gap: 10px; overflow-x: auto }
-.sales-strip a { gap: 8px; border-radius: 6px; background: #d7fff808; padding: 5px 10px; color: #b6cbc7 }
+.sales-strip a { gap: 8px; border-radius: 6px; background: #d7fff808; padding: 5px 10px; color: #b6cbc7; animation: sale-in .5s cubic-bezier(.2,.7,.2,1) backwards }
+@keyframes sale-in { from { opacity: 0; transform: translateX(14px) } }
+.sales-strip div > span { color: var(--muted) }
 .sales-strip a:hover { background: #d7fff819 }
 .sales-strip img { border-radius: 5px }
 .sales-strip b { color: var(--text); font-weight: 600 }
