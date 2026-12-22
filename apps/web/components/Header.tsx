@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useState, useSyncExternalStore } from "react"
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import { ArrowUpRight, Menu, Search, X } from "lucide-react"
 import { useConnection } from "wagmi"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
@@ -11,7 +11,37 @@ import ConnectWallet from "./ConnectWallet"
 
 const subscribe = () => () => {}
 
+// The landing and the app each mount their own header. The one that leaves notes
+// where its logo was, and the next one glides its logo from there.
+let lastLogo: { x: number; y: number; landing: boolean } | null = null
+
+function useLogoGlide(landing: boolean) {
+  const header = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const element = header.current
+    const logo = element?.querySelector<HTMLElement>(".brand")
+    if (!element || !logo) return
+    const from = lastLogo
+    const box = logo.getBoundingClientRect()
+    if (from && from.landing !== landing && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // A header scrolled out of sight slides in from just above the page.
+      const y = Math.max(from.y, -box.height * 2) - box.y
+      logo.animate([{ transform: `translate(${from.x - box.x}px, ${y}px)` }, { transform: "none" }],
+        { duration: 700, easing: "cubic-bezier(.3,0,.1,1)" })
+      for (const other of element.querySelectorAll(".mast-inner > :not(.brand)")) {
+        other.animate([{ opacity: 0 }, { opacity: 0, offset: .25 }, { opacity: 1 }], { duration: 700, easing: "ease-out" })
+      }
+    }
+    return () => {
+      const { x, y } = logo.getBoundingClientRect()
+      lastLogo = { x, y, landing }
+    }
+  }, [landing])
+  return header
+}
+
 export default function Header({ landing }: { landing: boolean }) {
+  const header = useLogoGlide(landing)
   const mounted = useSyncExternalStore(subscribe, () => true, () => false)
   const { address } = useConnection()
   const pathname = usePathname()
@@ -30,7 +60,7 @@ export default function Header({ landing }: { landing: boolean }) {
   const close = () => setOpen(false)
 
   return (
-    <header className={landing ? "mast home-mast" : "mast"} onKeyDown={e => { if (e.key === "Escape") close() }}>
+    <header ref={header} className={landing ? "mast home-mast" : "mast"} onKeyDown={e => { if (e.key === "Escape") close() }}>
       <div className="frame mast-inner">
         <Brand onClick={close} />
         <div id="navigation" className="navigation" data-open={open}>

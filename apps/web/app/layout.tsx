@@ -1,6 +1,7 @@
 import "./globals.css"
 import "./landing.css"
 import "./market.css"
+import "./transition.css"
 import { Providers } from "./providers"
 import { ThemeProvider } from "next-themes"
 import type { Metadata } from "next"

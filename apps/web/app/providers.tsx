@@ -10,6 +10,7 @@ import { TxProvider } from "./context/TxContext"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import Header from "@/components/Header"
 import { WalletDialogContext } from "@/components/ConnectWallet"
+import { RouteTransition } from "@/components/RouteTransition"
 import { NetworkStatus } from "@/components/NetworkStatus"
 import { IndexerStatus } from "@/components/IndexerStatus"
 import { Modal } from "@/components/ui/Modal"
@@ -46,6 +47,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <TxProvider>
+            <RouteTransition />
             <WalletDialogContext.Provider value={setWalletModal}>
               {landing ? (
                 <div className="home-scroll">

@@ -89,6 +89,7 @@ const programs = {
     color = s;
   }`,
   draw: `uniform vec2 viewAt, viewSize;
+  uniform float thin;
   float fbm(vec2 p) {
     float sum = 0., size = .5;
     for (int i = 0; i < 3; i++) {
@@ -105,7 +106,8 @@ const programs = {
     vec2 q = p * 1.9 + vec2(time * .02, -time * .035);
     vec2 warp = vec2(fbm(q + vec2(0., time * .03)), fbm(q + vec2(5.2, 1.3 - time * .025)));
     float n = fbm(q * 1.15 + 2.3 * warp);
-    float cover = smoothstep(.12, .8, s.r + (n - .48) * .6 * (1.25 - s.r));
+    float cover = smoothstep(.12, .8, s.r + (n - .48) * .6 * (1.25 - s.r) - thin * (.6 + 1.2 * (1. - n)));
+    cover *= 1. - smoothstep(.75, 1., thin);
     // The same tone as --smoke in landing.css, with visible folds.
     vec3 tint = vec3(.018, .086, .074) * (1. + 1.32 * (n - .48));
     tint += (hash(gl_FragCoord.xy + fract(time)) - .5) / 255.;
@@ -117,7 +119,10 @@ type Point = { x: number; y: number }
 type Target = { texture: WebGLTexture; buffer: WebGLFramebuffer; width: number; height: number }
 type Program = { id: WebGLProgram; uniforms: Map<string, WebGLUniformLocation> }
 
-/** Starts the smoke. Returns a cleanup function, or null when the browser cannot run it. */
+/**
+ * Starts the smoke. Returns a cleanup function, or null when the browser cannot
+ * run it. onLost reports a later failure: shaders that do not link, or a lost context.
+ */
 export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady: () => void, onLost: () => void) {
   const context = canvas.getContext("webgl2", { alpha: true, antialias: false, depth: false, powerPreference: "low-power" })
   if (!context || context.isContextLost()) return null
@@ -127,7 +132,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
   const vertexArray = gl.createVertexArray()
   gl.bindVertexArray(vertexArray)
 
-  function compile(source: string): Program | null {
+  function link(source: string) {
     const id = gl.createProgram()
     for (const [type, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, head + source]] as const) {
       const shader = gl.createShader(type)
@@ -138,6 +143,9 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
       gl.deleteShader(shader)
     }
     gl.linkProgram(id)
+    return id
+  }
+  function inspect(id: WebGLProgram): Program | null {
     if (!gl.getProgramParameter(id, gl.LINK_STATUS)) return null
     const uniforms = new Map<string, WebGLUniformLocation>()
     const count = gl.getProgramParameter(id, gl.ACTIVE_UNIFORMS) as number
@@ -148,12 +156,13 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
     }
     return { id, uniforms }
   }
+  // The driver compiles in the background; asking for a result too early would
+  // freeze the page, right when it is animating in.
+  const names = Object.keys(programs) as (keyof typeof programs)[]
+  const linked = names.map(name => link(programs[name]))
+  if (linked.includes(null)) return null
+  const parallel = gl.getExtension("KHR_parallel_shader_compile")
   const compiled = {} as Record<keyof typeof programs, Program>
-  for (const name of Object.keys(programs) as (keyof typeof programs)[]) {
-    const program = compile(programs[name])
-    if (!program) return null
-    compiled[name] = program
-  }
 
   let targets: Target[] = []
   function target(width: number, height: number): Target {
@@ -291,15 +300,21 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
   let frame = 0
   let last = 0
   let visible = true
+  let begun = false
   let ready = false
+  // 0 to 1 while the page is being left: the smoke thins out until it is gone.
+  let thin = 0
   function tick(now: number) {
     frame = requestAnimationFrame(tick)
+    // Real time, not the capped step, so it ends with the rest of the dissolve.
+    const leaving = "leaving" in document.documentElement.dataset
+    thin = Math.min(1, Math.max(0, thin + (leaving ? 1 : -1) * (now - last) / 800))
     const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000))
     last = now
     clock += dt
     step(dt)
     const { y, height } = view()
-    pass("draw", null, { field: smoke[0], time: clock, viewAt: { x: 0, y }, viewSize: { x: size.x, y: height } })
+    pass("draw", null, { field: smoke[0], time: clock, thin, viewAt: { x: 0, y }, viewSize: { x: size.x, y: height } })
     if (!ready) {
       ready = true
       onReady()
@@ -307,7 +322,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
   }
   function run() {
     cancelAnimationFrame(frame)
-    if (!visible || document.hidden || gl.isContextLost()) return
+    if (!begun || !visible || document.hidden || gl.isContextLost()) return
     last = performance.now()
     frame = requestAnimationFrame(tick)
   }
@@ -335,19 +350,29 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
     onLost()
   }
 
-  resize()
-  if (!targets.length || gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) {
-    release()
-    return null
-  }
   const sizes = new ResizeObserver(resize)
-  sizes.observe(area)
-  sizes.observe(canvas)
   const sight = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
     run()
   })
-  sight.observe(area)
+  function begin() {
+    if (parallel && !linked.every(id => gl.getProgramParameter(id!, parallel.COMPLETION_STATUS_KHR))) {
+      frame = requestAnimationFrame(begin)
+      return
+    }
+    for (const [i, name] of names.entries()) {
+      const program = inspect(linked[i]!)
+      if (!program) return onLost()
+      compiled[name] = program
+    }
+    resize()
+    if (!targets.length || gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) return onLost()
+    begun = true
+    sizes.observe(area)
+    sizes.observe(canvas)
+    sight.observe(area)
+    run()
+  }
   const listeners = new AbortController()
   const { signal } = listeners
   window.addEventListener("pointermove", move, { signal, passive: true })
@@ -357,7 +382,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
   document.documentElement.addEventListener("pointerleave", leave, { signal })
   document.addEventListener("visibilitychange", run, { signal })
   canvas.addEventListener("webglcontextlost", lost, { signal })
-  run()
+  frame = requestAnimationFrame(begin)
 
   return () => {
     cancelAnimationFrame(frame)
@@ -365,7 +390,9 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
     sizes.disconnect()
     sight.disconnect()
     release()
-    for (const { id } of Object.values(compiled)) gl.deleteProgram(id)
+    for (const id of linked) gl.deleteProgram(id)
     gl.deleteVertexArray(vertexArray)
+    // Free the context once the canvas is really gone (React may reuse it at once).
+    setTimeout(() => { if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext() })
   }
 }

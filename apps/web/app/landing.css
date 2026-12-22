@@ -22,7 +22,7 @@
 
 /* Sections must not paint a background of their own: it would hide the smoke.
    Back to front: façade images (-3), their shading and signs (-2), smoke (-1), copy. */
-.facade { --smoke: #051613; --shade: rgb(from var(--bg) r g b / 75%); position: relative; isolation: isolate; overflow: clip; background: var(--smoke) }
+.facade { --smoke: #051613; --shade: rgb(from var(--bg) r g b / 85%); position: relative; isolation: isolate; overflow: clip; background: var(--smoke) }
 .facade > section { position: relative }
 .facade-smoke { position: absolute; inset: 0; z-index: -1; pointer-events: none }
 .facade-smoke canvas { position: sticky; top: 0; display: block; width: 100%; height: 100dvh; max-height: 100% }
