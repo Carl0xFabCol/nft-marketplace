@@ -35,9 +35,10 @@
 /* The menu words change letter by letter from one header to the other (navMorph.ts). */
 [data-morphing] .mast nav { opacity: 0 }
 .nav-morph { position: fixed; inset: 0; overflow: hidden; z-index: 21; pointer-events: none; font-family: var(--font-greek), var(--font-sans-ui), "Segoe UI", sans-serif; font-weight: 500 }
-.nav-morph span { position: absolute; top: 0; left: 0; white-space: pre; will-change: transform }
-/* Painted like the main menu (globals.css), or the strokes would get thinner at the end. */
-.nav-morph[data-settling] span { color: transparent !important; background-clip: text }
+.nav-morph span { position: absolute; top: 0; left: 0; white-space: pre; will-change: transform; color: var(--ink) }
+/* Painted like the menu on each side, or the strokes would change at the end. */
+.nav-morph:not([data-app]) { text-shadow: 0 1px 5px #021110 }
+.nav-morph[data-app] span { color: transparent; background: var(--ink); background-clip: text }
 
 /* No forwards fill: a lasting opacity animation would trap the dialogs' z-index. */
 @keyframes arrive { from { opacity: 0 } }

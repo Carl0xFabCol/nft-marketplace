@@ -8,7 +8,7 @@ import { useConnection } from "wagmi"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { Brand } from "./Brand"
 import ConnectWallet from "./ConnectWallet"
-import { cancelNavMorph, loadNavLetters, scrambleNav, settleNav } from "./navMorph"
+import { loadNavLetters, scrambleNav, settleNav, stayNav } from "./navMorph"
 import { useNavBar } from "./useNavBar"
 
 const subscribe = () => () => {}
@@ -42,21 +42,20 @@ function useLogoGlide(landing: boolean) {
   return header
 }
 
-/** Leaving the landing, its menu turns into the one of the app, letter by letter. */
+/** Between the landing and the app, one menu turns into the other, letter by letter. */
 function useNavMorph(landing: boolean, nav: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const element = nav.current
     if (!element) return
-    if (!landing) return settleNav(element)
-    cancelNavMorph()
+    settleNav(element, landing)
     loadNavLetters()
-    const leave = () => scrambleNav(element)
-    window.addEventListener("landing-leave", leave)
-    window.addEventListener("landing-stay", cancelNavMorph)
+    const leave = () => scrambleNav(element, landing)
+    window.addEventListener("menu-leave", leave)
+    window.addEventListener("menu-stay", stayNav)
     return () => {
-      window.removeEventListener("landing-leave", leave)
-      window.removeEventListener("landing-stay", cancelNavMorph)
-      // Without a click, as with the Forward button, the change starts here.
+      window.removeEventListener("menu-leave", leave)
+      window.removeEventListener("menu-stay", stayNav)
+      // Without a click, as with the Back button, the change starts here.
       leave()
     }
   }, [landing, nav])

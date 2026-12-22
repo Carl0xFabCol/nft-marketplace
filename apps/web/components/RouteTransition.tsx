@@ -55,7 +55,7 @@ export function RouteTransition() {
     const stop = () => {
       phase = "idle"
       delete element.dataset.on
-      if ("leaving" in root().dataset) window.dispatchEvent(new Event("landing-stay"))
+      window.dispatchEvent(new Event("menu-stay"))
       delete root().dataset.leaving
     }
     const tick = (now: number) => {
@@ -91,11 +91,12 @@ export function RouteTransition() {
       if (!href) return
       clearTimeout(push)
       start()
+      // The menus of the landing and the app turn into each other (navMorph.ts).
+      if (location.pathname === "/" || href.split(/[?#]/)[0] === "/") window.dispatchEvent(new Event("menu-leave"))
       if (location.pathname !== "/" || reduced.matches) return
       // Next's Link leaves prevented clicks alone, so the push waits for the dissolve.
       event.preventDefault()
       root().dataset.leaving = ""
-      window.dispatchEvent(new Event("landing-leave"))
       router.prefetch(href, { kind: "full" as PrefetchKind })
       push = window.setTimeout(() => router.push(href), LEAVE_MS)
     }
@@ -103,6 +104,7 @@ export function RouteTransition() {
       clearTimeout(push)
       delete root().dataset.leaving
       root().dataset.arriving = ""
+      window.dispatchEvent(new Event("menu-stay"))
       if (phase !== "waiting") return
       phase = "arriving"
       since = performance.now()

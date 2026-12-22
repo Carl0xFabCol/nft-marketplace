@@ -16,7 +16,7 @@ const sans = localFont({
   weight: "100 900",
   variable: "--font-sans-ui",
 })
-// For the menu words as they change (navMorph.ts), which asks for the file on the landing.
+// For the menu words as they change (navMorph.ts), which asks for the file once the header is up.
 const greek = localFont({
   src: "../public/fonts/commissioner/files/commissioner-greek-flar-normal.woff2",
   weight: "100 900",
