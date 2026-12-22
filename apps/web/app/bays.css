@@ -1,0 +1,133 @@
+/* Swap, pools, staking and airdrop. What you hold stands in bays of the façade: an emblem
+   carved in the arch, its figure below, and a ledge under everything. */
+.bay {
+  --frame: 9px;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 8px;
+  min-height: 410px;
+  padding: 34px clamp(18px,2vw,30px) 26px;
+  text-align: center;
+  border: var(--frame) solid #1d4137;
+  border-bottom: 0;
+  border-radius: 999px 999px 0 0;
+  background:
+    radial-gradient(90% 46% at 50% 0, #010a09f2, transparent),
+    linear-gradient(90deg, #010a09a8, transparent 24% 76%, #010a0966),
+    linear-gradient(#0b2823, #1b4338);
+  box-shadow: inset 0 0 0 2px #2f5b4d, inset 0 0 0 4px #0a231f, 0 0 0 1px #0a211d;
+}
+.bay::after { content: ""; position: absolute; inset: 100% calc(-1*var(--frame) - 8px) auto; height: 10px; background: linear-gradient(#7d9d8e 2px, var(--stone) 2px 7px, #3d5a4d) }
+.bay h2,.bay h3 { font: 400 24px/1.2 var(--serif) }
+.bay > p:not(.figure) { color: #b9cdc8; font-size: 13px; min-height: 20px }
+.emblem { width: 116px; height: 116px; overflow: visible; fill: #7fa594 }
+.emblem-letter { font-family: var(--serif); stroke: #7fa594; stroke-width: 2.2px }
+.token-mark .emblem-letter { stroke: currentColor; stroke-width: 1px }
+.figure { font-size: clamp(30px,2.7vw,40px); font-weight: 500; line-height: 1.15; letter-spacing: -.02em; max-width: 100%; overflow-wrap: anywhere }
+.figure small { font-size: .45em; font-weight: 400; letter-spacing: 0; color: #b9cdc8; margin-left: .3em }
+
+.token-mark { display: inline-grid; place-items: center; flex: none; width: 32px; height: 38px; border-radius: 99px 99px 0 0; background: #1f4a3f; border-bottom: 3px solid var(--stone); color: #cfe9e0 }
+.token-mark svg { width: 78%; fill: currentColor }
+.pair-mark { display: inline-flex; flex: none }
+.pair-mark > :last-child { margin-left: -9px; background: #2a5c4e; box-shadow: 0 0 0 2px var(--bg) }
+
+/* Plain text buttons over stone. */
+.quiet { background: none; color: var(--accent); font-weight: 600 }
+.quiet:enabled:hover { filter: none; text-decoration: underline; text-underline-offset: 3px }
+.wide { width: 100%; justify-content: center; display: flex; align-items: center; min-height: 52px; font-size: 16px }
+.action:disabled { opacity: 1; background: #1a3a33; color: #8fada6 }
+.action:disabled:hover { background: #1a3a33 }
+.field { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border: 1px solid #bcffef38; border-radius: 9px; background: var(--bg) }
+.field:focus-within { border-color: var(--accent) }
+.field input { width: 100%; background: none; outline: none }
+.note { font-size: 13px; line-height: 1.5; color: var(--muted) }
+.warning { color: #f0c37a }
+.failure { color: #ff9c93 }
+.choices { display: flex; flex-wrap: wrap; gap: 6px }
+.choices button { min-height: 34px; padding: 0 13px; border-radius: 7px; border: 1px solid var(--line); background: none; color: var(--muted); font-size: 13px; font-weight: 600 }
+.choices button:enabled:hover { color: var(--text); filter: none; border-color: #bcffef55 }
+.choices button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); background: #96fce414 }
+
+/* A list of facts under a ledge, and the button they lead to. */
+.receipt { border-top: var(--ledge); padding-top: 20px; display: grid; gap: 18px; align-content: start }
+.facts { display: grid; gap: 11px; font-size: 14px }
+.facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 18px }
+.facts dt { color: var(--muted) }
+.facts dd { font-weight: 600; text-align: right; overflow-wrap: anywhere }
+
+/* ─── Swap ─────────────────────────────────────────────────────────────────── */
+.swap { max-width: 1360px }
+.swap > header { margin-bottom: 26px }
+.swap > header p { color: var(--muted); margin-top: 4px }
+.swap-stand { display: grid; grid-template-columns: minmax(0,1fr) 58px minmax(0,1fr) minmax(270px,.92fr); align-items: end; column-gap: clamp(8px,1.4vw,22px) }
+.swap-stand .receipt { margin-left: clamp(10px,2.4vw,42px); align-self: stretch }
+.flip { justify-self: center; align-self: center; width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: #1d4137; color: var(--accent); border: 1px solid #3f6b5c }
+.flip:enabled:hover { background: #28564a; filter: none }
+.flip svg { transition: rotate .35s cubic-bezier(.3,0,.1,1) }
+.token-choice { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 8px; background: none; color: var(--text); font: 400 24px/1.3 var(--serif); border: 1px solid transparent }
+.token-choice:enabled:hover { filter: none; border-color: #bcffef40; background: #02141440 }
+.token-choice svg { color: var(--accent) }
+.bay input { width: 100%; background: none; text-align: center; outline: none; border-bottom: 1px solid #bcffef38 }
+.bay input:focus { border-color: var(--accent) }
+.bay input::placeholder { color: #f3fcf959 }
+.bay [data-stale] { opacity: .5 }
+
+/* ─── Choosing a token ─────────────────────────────────────────────────────── */
+.token-list { display: grid; max-height: min(420px,52dvh); overflow-y: auto }
+.token-list button { display: flex; align-items: center; gap: 13px; width: 100%; padding: 10px; border-radius: 8px; background: none; color: var(--text); text-align: left }
+.token-list button:enabled:hover { background: #ffffff0a; filter: none }
+.token-list small { display: block; color: var(--muted); font-size: 12px }
+.token-list b { margin-left: auto; font-weight: 500; color: var(--text-secondary) }
+
+@media (max-width: 1080px) {
+  .swap-stand { grid-template-columns: minmax(0,1fr) 58px minmax(0,1fr) }
+  .swap-stand .receipt { grid-column: 1 / -1; margin: 40px 0 0 }
+}
+@media (max-width: 680px) {
+  .bay { min-height: 0; padding: 30px 18px 18px; border-radius: 50% 50% 0 0 / 120px 120px 0 0 }
+  .emblem { width: 84px; height: 84px }
+  .figure { font-size: 34px }
+  .swap-stand { grid-template-columns: minmax(0,1fr) }
+  .swap-stand .bay { margin-inline: 8px }
+  .flip { margin: 26px 0 16px; rotate: 90deg }
+}
+.connect-wide .w-full,.connect-wide button { width: 100%; min-height: 52px; border-radius: 10px; font-size: 16px; font-weight: 600 }
+
+/* ─── Staking and airdrop ──────────────────────────────────────────────────── */
+.with-details dd small { display: block; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 5px }
+.market-overview dl.with-details { align-items: stretch }
+/* Three bays, like those of the patrons: what is in, what is on its way out and what it earns. */
+.triptych { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(26px,3.4vw,60px); align-items: start }
+.triptych .bay { min-height: 420px }
+.triptych .emblem { width: 148px; height: 148px; margin-bottom: 6px }
+.bay-foot { display: grid; gap: 12px; padding: 30px clamp(4px,1vw,14px) 0 }
+.sources { margin-top: 60px }
+.sources > h2,.airdrop h2:first-child { font: 400 clamp(28px,2.5vw,40px)/1.15 var(--serif); margin-bottom: 22px }
+.sources > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(26px,3.4vw,60px) }
+.sources article { display: grid; gap: 12px; align-content: start; justify-items: start; padding-top: 18px; border-top: 3px solid var(--stone); font-size: 14px }
+.sources h3,.airdrop h3 { font: 400 21px/1.25 var(--serif) }
+.sources article > p { color: var(--muted); line-height: 1.55 }
+.sources article > .amount { color: var(--text); font-size: 22px; font-weight: 500 }
+.amount span { font-size: 13px; font-weight: 400; color: var(--muted) }
+.links { display: flex; flex-wrap: wrap; gap: 6px 20px }
+.links a { color: var(--accent); font-weight: 600 }
+.links a:hover { text-decoration: underline; text-underline-offset: 3px }
+.airdrop { display: grid; grid-template-columns: minmax(0,430px) minmax(0,1fr); gap: clamp(36px,7vw,120px); align-items: start }
+.airdrop > section:last-child { padding-top: clamp(0px,3vw,46px) }
+.airdrop a:has(h3) { display: block; max-width: 620px; padding: 20px 4px; border-top: 3px solid var(--stone) }
+.airdrop a:has(h3):hover h3 { color: var(--accent) }
+.airdrop a:has(h3) h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+.airdrop a:has(h3) p { color: var(--muted); font-size: 14px; margin-top: 4px }
+@media (max-width: 960px) {
+  .triptych,.sources > div,.airdrop { grid-template-columns: minmax(0,1fr); max-width: 520px; margin-inline: auto }
+  .triptych .bay { min-height: 330px }
+}
+@media (max-width: 680px) {
+  .triptych .bay { min-height: 0 }
+  .bay-foot .period { order: 0 }
+  .amount .unit { display: inline; font-size: 13px }
+  .with-details dd { font-size: 19px }
+  .triptych .emblem { width: 96px; height: 96px }
+}
