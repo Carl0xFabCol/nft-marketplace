@@ -8,3 +8,4 @@ export * from "./addresses";
 export * from "./demo";
 export * from "./faucet";
 export * from "./launchpad";
+export * from "./market";
