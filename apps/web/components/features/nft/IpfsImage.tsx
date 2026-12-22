@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { getGatewayCount, getGatewayForIpfsPath, getIpfsPath, reportGatewayFailure, reportGatewaySuccess, resolveIpfsUrl } from "@/lib/resolveIPFS"
 
 interface Attempt {
@@ -35,6 +35,13 @@ export function IpfsImage({ src, alt = "NFT", className = "", sizes = "(max-widt
   const attempts = ipfsPath ? getGatewayCount() : 1
   const imageUrl = !src || gateway === null || failures >= attempts ? null : resolveIpfsUrl(src, gateway)
 
+  // An image in the HTML can fail before React listens to it. Load it again, to hear of it this time.
+  const image = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    const element = image.current
+    if (element && imageUrl && element.complete && !element.naturalWidth) element.src = imageUrl
+  }, [imageUrl])
+
   if (!imageUrl || gateway === null) {
     return <Image src="/art/nft-placeholder.webp" alt="No image" width={900} height={900} sizes={sizes} className="w-full h-full object-cover" />
   }
@@ -44,6 +51,7 @@ export function IpfsImage({ src, alt = "NFT", className = "", sizes = "(max-widt
     // cannot optimize them; this <img> is the gateway-failover implementation.
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={image}
       src={imageUrl}
       alt={alt}
       className={className}
