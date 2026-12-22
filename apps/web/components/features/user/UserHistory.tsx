@@ -9,7 +9,7 @@ import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { useAccount } from "wagmi"
 import { RiNftFill } from "react-icons/ri"
-import Link from "next/link"
+import { HoverLink } from "@/components/ui/HoverLink"
 import { Address } from "viem"
 import { explorerTxUrl } from "@/lib/chains"
 import { UserService } from "@/services/user.service"
@@ -53,7 +53,7 @@ const dateFormatter = new Intl.DateTimeFormat("en-US", {
 function AddressCell({ addr, self }: { addr: string | null; self: string | undefined }) {
   if (!addr) return <span>-</span>
   if (addr === self?.toLowerCase()) return <span>You</span>
-  return <Link href={`/user/${addr}`}>{addr.slice(-6)}</Link>
+  return <HoverLink href={`/user/${addr}`}>{addr.slice(-6)}</HoverLink>
 }
 
 interface ActivityRow {

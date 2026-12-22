@@ -1,6 +1,6 @@
 "use client"
 
-import Link from "next/link"
+import { HoverLink } from "@/components/ui/HoverLink"
 import { useMemo, useState } from "react"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { EmptyState } from "@/components/ui/EmptyState"
@@ -84,9 +84,9 @@ export default function CollectionBids({ collectionBids, allBids = true, collect
               <div key={c.id} className=" relative flex  ">
                 <span className="p-2 flex-1  relative z-3 ">{formatWei(c.price, 18)}</span>
                 <span className="p-2 flex-1 relative z-3">{c.quantity}</span>
-                <Link href={`/user/${c.bidder_wallet}`} className="p-2 flex-1 relative z-3 hover:opacity-50">
+                <HoverLink href={`/user/${c.bidder_wallet}`} className="p-2 flex-1 relative z-3 hover:opacity-50">
                   {c.bidder_wallet.slice(-6)}
-                </Link>
+                </HoverLink>
                 <div className="absolute  left-0 top-0 h-full bg-[#50ff5017] z-2 " style={{ width: `${percent}%` }} />
               </div>
             )

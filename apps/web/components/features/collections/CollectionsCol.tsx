@@ -1,10 +1,10 @@
 "use client"
 
-import Link from "next/link"
 import Image from "next/image"
 import { BadgeCheck, ChevronRight } from "lucide-react"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { HoverLink } from "@/components/ui/HoverLink"
 import { Bone, COLLECTION_PLACEHOLDERS } from "@/components/ui/Skeleton"
 import type { Collection } from "@/types/user.types"
 import type { CollectionWith24hStats } from "@/services/collections.service"
@@ -68,7 +68,7 @@ export default function CollectionsCol({ collections, mode = "directory", offset
         const name = item.name || item.symbol || "Untitled"
         const stats = "volume_24h" in item ? item : null
         return (
-          <Link className="market-row" key={item.contract_address} href={"/collection/" + item.contract_address}>
+          <HoverLink className="market-row" key={item.contract_address} href={"/collection/" + item.contract_address}>
             <span>{index + offset + 1}</span>
             <span className="collection-id">
               <span className="avatar">{name.slice(0, 1)}
@@ -83,7 +83,7 @@ export default function CollectionsCol({ collections, mode = "directory", offset
             <span>{item.royalty_fee == null ? "—" : item.royalty_fee / 100 + "%"}</span>
             <span>{item.nft_count?.toLocaleString("en-US") ?? "—"}</span>
             <ChevronRight size={16} />
-          </Link>
+          </HoverLink>
         )
       })}
     </div>

@@ -3,10 +3,12 @@ import "./landing.css"
 import "./market.css"
 import "./transition.css"
 import "./skeleton.css"
-import { Providers } from "./providers"
 import { ThemeProvider } from "next-themes"
+import { Suspense } from "react"
 import type { Metadata } from "next"
 import localFont from "next/font/local"
+import { RouteTransition } from "@/components/RouteTransition"
+import { TxProvider } from "./context/TxContext"
 import { APP_NAME } from "@/lib/site"
 
 // Marcellus follows Roman inscription lettering, like the names carved on the
@@ -37,13 +39,23 @@ export const metadata: Metadata = {
   description: "An NFT marketplace: mint, list, bid and buy.",
 }
 
+/**
+ * Only what the landing and the app share. The wallet, login and query code
+ * belongs to the layout of the app, so the landing does not download it.
+ */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sans.variable} ${greek.variable} ${display.variable}`} suppressHydrationWarning>
       <body className="h-dvh">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
           <div className="h-dvh w-full flex flex-col relative overflow-hidden transition-colors duration-300">
-            <Providers>{children}</Providers>
+            {/* Here, so that a transaction stays on screen when its page is left. */}
+            <TxProvider>
+              <RouteTransition />
+              {/* Hydrates on its own. Without this, React retries the whole page nonstop
+                  until the code of the nested layout arrives. */}
+              <Suspense>{children}</Suspense>
+            </TxProvider>
           </div>
         </ThemeProvider>
       </body>

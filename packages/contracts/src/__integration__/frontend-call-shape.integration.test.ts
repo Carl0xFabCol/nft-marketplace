@@ -95,17 +95,12 @@ const CALL_SITES: readonly CallSite[] = [
   { file: "hooks/useMarketplaceReads.ts", abi: "MiColeccionABI", functionName: "isMintActive", args: [] },
   { file: "hooks/useMarketplaceReads.ts", abi: "MarketplaceABI", functionName: "owner", args: [] },
   { file: "hooks/useMarketplaceReads.ts", abi: "MarketplaceABI", functionName: "marketplaceFee", args: [] },
-  { file: "hooks/useMarketplaceReads.ts", abi: "MarketplaceABI", functionName: "feeReceiver", args: [] },
-  { file: "hooks/useMarketplaceReads.ts", abi: "MarketplaceABI", functionName: "totalListings", args: [] },
-  { file: "hooks/useMarketplaceReads.ts", abi: "MarketplaceABI", functionName: "totalSales", args: [] },
-  { file: "hooks/useMarketplaceReads.ts", abi: "MarketplaceABI", functionName: "totalVolume", args: [] },
   // hooks/useMintActions.ts: args: [to, BigInt(amount)]
   { file: "hooks/useMintActions.ts", abi: "MiColeccionABI", functionName: "batchMint", args: [OTHER, BigInt(3)] },
   // hooks/useUserNfts.ts (viem erc721Abi)
   { file: "hooks/useUserNfts.ts", abi: "erc721Abi", functionName: "isApprovedForAll", args: [OTHER, CORE] },
   { file: "hooks/useUserNfts.ts", abi: "erc721Abi", functionName: "setApprovalForAll", args: [CORE, true] },
   // components/features/user/UserListCard.tsx
-  { file: "components/features/user/UserListCard.tsx", abi: "erc721Abi", functionName: "name", args: [] },
   { file: "components/features/user/UserListCard.tsx", abi: "MarketplaceABI", functionName: "collections", args: [COLLECTION] },
   // args: [collections, tokenIds.map(BigInt), prices.map(BigInt), expiresAts.map(BigInt)]
   { file: "components/features/user/UserListCard.tsx", abi: "MarketplaceABI", functionName: "createListingBatch", args: [[COLLECTION], ["1"].map(BigInt), ["1000"].map(BigInt), ["1790000000"].map(BigInt)] },
@@ -121,8 +116,6 @@ const CALL_SITES: readonly CallSite[] = [
   { file: "components/faucet/FaucetPanel.tsx", abi: "FaucetABI", functionName: "nextClaimAt", args: [OTHER] },
   { file: "components/faucet/FaucetPanel.tsx", abi: "FaucetABI", functionName: "totalClaimed", args: [OTHER] },
   { file: "components/faucet/FaucetPanel.tsx", abi: "FaucetABI", functionName: "claim", args: [] },
-  // components/features/collections/collection/CollectionClientArea.tsx
-  { file: "components/features/collections/collection/CollectionClientArea.tsx", abi: "erc721Abi", functionName: "name", args: [] },
 ]
 
 function walk(dir: string, out: string[] = []): string[] {

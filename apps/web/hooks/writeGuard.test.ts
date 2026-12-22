@@ -19,7 +19,7 @@ vi.mock("wagmi", () => ({
   usePublicClient: () => undefined,
 }))
 vi.mock("wagmi/actions", () => ({ getConnection: () => ({ chainId: wallet.chainId }) }))
-vi.mock("@marketplace/contracts", async (orig) => {
+vi.mock("@marketplace/contracts/addresses", async (orig) => {
   const actual = await orig<typeof import("@marketplace/contracts")>()
   return {
     ...actual,

@@ -4,41 +4,40 @@ import Image from "next/image"
 import { useState } from "react"
 import { getGatewayCount, getGatewayForIpfsPath, getIpfsPath, reportGatewayFailure, reportGatewaySuccess, resolveIpfsUrl } from "@/lib/resolveIPFS"
 
-function initialState(src: string | null | undefined): { gatewayIndex: number | null; failed: boolean } {
-  if (!src) return { gatewayIndex: null, failed: true }
+interface Attempt {
+  src: string | null | undefined
+  gateway: number | null
+  /** Failed loads of this source, so that a missing image stops after trying each gateway once. */
+  failures: number
+}
 
-  const ipfsPath = getIpfsPath(src)
-  if (!ipfsPath) return { gatewayIndex: 0, failed: false }
-
-  const gateway = getGatewayForIpfsPath(ipfsPath)
-  return { gatewayIndex: gateway, failed: gateway === null }
+function firstAttempt(src: string | null | undefined): Attempt {
+  const ipfsPath = src ? getIpfsPath(src) : null
+  return { src, gateway: ipfsPath ? getGatewayForIpfsPath(ipfsPath) : 0, failures: 0 }
 }
 
 interface IpfsImageProps {
   src: string | null | undefined
   alt?: string
   className?: string
+  /** Rendered width, for the placeholder. */
+  sizes?: string
+  /** For the main image of a page: loads at once, ahead of the others. */
+  priority?: boolean
 }
 
-export function IpfsImage({ src, alt = "NFT", className = "" }: IpfsImageProps) {
-  const [gatewayIndex, setGatewayIndex] = useState<number | null>(() => initialState(src).gatewayIndex)
-  const [failed, setFailed] = useState(() => initialState(src).failed)
-  const [prevSrc, setPrevSrc] = useState(src)
+export function IpfsImage({ src, alt = "NFT", className = "", sizes = "(max-width: 680px) 46vw, 240px", priority = false }: IpfsImageProps) {
+  const [attempt, setAttempt] = useState(() => firstAttempt(src))
+  if (src !== attempt.src) setAttempt(firstAttempt(src))
+  const { gateway, failures } = attempt
 
-  if (src !== prevSrc) {
-    const next = initialState(src)
-    setPrevSrc(src)
-    setGatewayIndex(next.gatewayIndex)
-    setFailed(next.failed)
+  const ipfsPath = src ? getIpfsPath(src) : null
+  const attempts = ipfsPath ? getGatewayCount() : 1
+  const imageUrl = !src || gateway === null || failures >= attempts ? null : resolveIpfsUrl(src, gateway)
+
+  if (!imageUrl || gateway === null) {
+    return <Image src="/art/nft-placeholder.webp" alt="No image" width={900} height={900} sizes={sizes} className="w-full h-full object-cover" />
   }
-
-  const imageUrl = !src || failed || gatewayIndex === null ? null : resolveIpfsUrl(src, gatewayIndex)
-
-  if (!src || gatewayIndex === null || !imageUrl) {
-    return <Image src="/art/nft-placeholder.webp" alt="No image" width={800} height={800} unoptimized className="w-full h-full object-cover" />
-  }
-
-  const ipfsPath = getIpfsPath(src)
 
   return (
     // IPFS gateways are dynamic and not known at build time, so next/image
@@ -48,37 +47,18 @@ export function IpfsImage({ src, alt = "NFT", className = "" }: IpfsImageProps) 
       src={imageUrl}
       alt={alt}
       className={className}
-      loading="lazy"
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
       decoding="async"
       referrerPolicy="no-referrer"
       onLoad={() => {
-        if (ipfsPath) {
-          reportGatewaySuccess(ipfsPath, gatewayIndex)
-        }
+        if (ipfsPath) reportGatewaySuccess(ipfsPath, gateway)
       }}
       onError={() => {
-        reportGatewayFailure(gatewayIndex)
-
-        if (!ipfsPath) {
-          setFailed(true)
-          return
-        }
-
-        const nextGateway = getGatewayForIpfsPath(ipfsPath)
-
-        if (nextGateway !== null && nextGateway !== gatewayIndex) {
-          setGatewayIndex(nextGateway)
-          return
-        }
-
-        for (let i = 0; i < getGatewayCount(); i++) {
-          if (i !== gatewayIndex) {
-            setGatewayIndex(i)
-            return
-          }
-        }
-
-        setFailed(true)
+        if (ipfsPath) reportGatewayFailure(gateway)
+        const next = ipfsPath ? getGatewayForIpfsPath(ipfsPath) : null
+        // With every gateway in its cooldown, go on to the one after this.
+        setAttempt({ src, gateway: next !== null && next !== gateway ? next : (gateway + 1) % getGatewayCount(), failures: failures + 1 })
       }}
     />
   )

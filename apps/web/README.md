@@ -27,12 +27,22 @@ The user-facing marketplace. Reads marketplace data from Supabase (populated by 
 
 ## Key files
 
-- `app/layout.tsx` — root layout with providers
-- `app/providers.tsx` — Wagmi, QueryClient, Auth providers
+- `app/layout.tsx` — root layout: only what the landing and the app share
+- `app/(landing)/`, `app/(app)/` — the landing, without wallet code, and every other page
+- `components/AppShell.tsx` — Wagmi, QueryClient and Auth providers, header and footer of the app
 - `hooks/` — contract reads/writes and realtime subscriptions
 - `services/` — Supabase data-fetching layer
 - `actions/listings/` — server actions for optimistic listing creation
 - `lib/supabase/` — Supabase client factory (browser/server/admin)
+
+## Performance rules
+
+- `/`, `/explore` and `/launchpad` are prerendered (`revalidate`). They read through `lib/supabase/public.ts`; reading cookies there would make them dynamic again.
+- The server renders those pages again only after serving the stored version, which on a quiet day can be hours old. `RefreshWhenOld` brings the new one into Explore and Launchpad. Do not set `expireTime` for this: the visitor would wait for the database, and get an empty error page if it is down.
+- Nothing under `app/layout.tsx` or `app/not-found.tsx` may import wallet code directly: Next.js sends both with every route.
+- Use `HoverLink` in menus and lists. A plain `Link` prefetches everything on screen.
+- Dialogs are loaded with `next/dynamic` when they open, inside `Presence` for the closing animation.
+- Pictures in `public/` are cached for a week. Give a changed picture a new name.
 
 ## Environment variables (`apps/web/.env.local`)
 

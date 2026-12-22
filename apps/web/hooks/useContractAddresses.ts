@@ -1,6 +1,6 @@
 "use client"
 
-import { getContractAddresses } from "@marketplace/contracts"
+import { getContractAddresses } from "@marketplace/contracts/addresses"
 
 /**
  * Contract addresses for an explicit chain (never the wallet's: pages pass the

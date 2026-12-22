@@ -1,18 +1,21 @@
 "use client"
 
 import { useState } from "react"
+import { flushSync } from "react-dom"
+import dynamic from "next/dynamic"
 import { Address } from "viem"
 import { useAccount } from "wagmi"
 import { useBatchOperations } from "@/hooks/useBatchOperations"
-import { ProfileNftOption, UserPageData, UserProfile } from "@/types/user.types"
+import { UserPageData, UserProfile } from "@/types/user.types"
 import UserHeader from "./UserHeader"
-import { UserProfileEditor } from "./UserProfileEditor"
 import UserSidebar from "./UserSidebar"
 import UserInventory from "./UserInventory"
 import UserCollectionBids from "./UserCollectionBids"
 import UserTokenBids from "./UserTokenBids"
 import UserHistory from "./UserHistory"
-import { AnimatePresence, motion } from "framer-motion"
+import { Presence } from "@/components/ui/Presence"
+
+const UserProfileEditor = dynamic(() => import("./UserProfileEditor").then((m) => m.UserProfileEditor), { ssr: false })
 
 export type ViewType = "inventory" | "colBids" | "tokenBids" | "history"
 
@@ -23,10 +26,12 @@ const VIEW_ORDER: Record<ViewType, number> = {
   history: 4,
 }
 
-const slideVariants = {
-  enter: (dir: number) => ({ opacity: 0, x: dir > 0 ? 60 : -60 }),
-  center: { opacity: 1, x: 0 },
-  exit: (dir: number) => ({ opacity: 0, x: dir < 0 ? 60 : -60 }),
+/** Slides the old view out and the new one in, where the browser can (.user-view in market.css). */
+function slide(forward: boolean, update: () => void) {
+  if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return update()
+  const { dataset } = document.documentElement
+  dataset.slide = forward ? "forward" : "back"
+  document.startViewTransition(() => flushSync(update)).finished.finally(() => delete dataset.slide)
 }
 
 interface UserDashboardProps {
@@ -34,15 +39,13 @@ interface UserDashboardProps {
   chainId: number
   initialData: UserPageData
   profile: UserProfile | null
-  avatarOptions: ProfileNftOption[]
 }
 
-export default function UserDashboard({ userAddress, chainId, initialData, profile, avatarOptions }: UserDashboardProps) {
+export default function UserDashboard({ userAddress, chainId, initialData, profile }: UserDashboardProps) {
   const [currentView, setCurrentView] = useState<ViewType>("inventory")
   const [selectedCollection, setSelectedCollection] = useState<Address | "">("")
   const [showSidebar, setShowSidebar] = useState(false)
   const [showProfileEditor, setShowProfileEditor] = useState(false)
-  const [direction, setDirection] = useState(0)
 
   const { address } = useAccount()
   const isOwner = address?.toLowerCase() === userAddress.toLowerCase()
@@ -50,16 +53,15 @@ export default function UserDashboard({ userAddress, chainId, initialData, profi
   const batchOps = useBatchOperations()
 
   const handleViewChange = (view: ViewType) => {
-    setDirection(VIEW_ORDER[view] - VIEW_ORDER[currentView])
-    setCurrentView(view)
+    if (view !== currentView) slide(VIEW_ORDER[view] > VIEW_ORDER[currentView], () => setCurrentView(view))
   }
 
   return (
     <div className="flex gap-2 w-full relative min-h-0 max-h-screen">
-      <motion.div layout="size" transition={{ layout: { duration: 0.3 } }} className="flex min-w-0 lg:gap-4 relative grow">
-        <AnimatePresence>
+      <div className="flex min-w-0 lg:gap-4 relative grow">
+        <Presence>
           {showSidebar && (
-            <motion.div layout="position" initial={{ width: 0 }} animate={{ width: 280 }} exit={{ width: 0 }} transition={{ duration: 0.3, ease: "easeInOut" }} className="overflow-hidden">
+            <div className="user-sidebar overflow-hidden">
               <UserSidebar
                 collections={initialData.collections}
                 nfts={initialData.nfts}
@@ -67,12 +69,12 @@ export default function UserDashboard({ userAddress, chainId, initialData, profi
                 selectedCollection={selectedCollection}
                 onSelectCollection={(address: Address | "") => setSelectedCollection(address)}
               />
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
+        </Presence>
 
-        <motion.div layout="size" transition={{ layout: { duration: 0.3, ease: "easeInOut" } }} className="flex flex-2 flex-col min-w-0 overflow-auto">
-          <motion.div layout="position" className="shrink-0 z-15">
+        <div className="flex flex-2 flex-col min-w-0 overflow-auto">
+          <div className="shrink-0 z-15">
             <UserHeader
               userAddress={userAddress}
               selectedCollection={selectedCollection}
@@ -85,60 +87,48 @@ export default function UserDashboard({ userAddress, chainId, initialData, profi
               isOwner={isOwner}
               onEditProfile={() => setShowProfileEditor(true)}
             />
-          </motion.div>
+          </div>
 
           <div>
-            <motion.div layout="position" className="relative min-h-0 grow">
-              <AnimatePresence mode="popLayout" custom={direction}>
-                <motion.div
-                  layout="position"
-                  key={currentView}
-                  custom={direction}
-                  variants={slideVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.25, ease: "easeOut" }}
-                  className="flex flex-col min-h-0 grow"
-                >
-                  {currentView === "inventory" && (
-                    <UserInventory
-                      userAddress={userAddress}
-                      chainId={chainId}
-                      initialNfts={initialData.nfts}
-                      collectionAddress={selectedCollection}
-                      listings={initialData.listings}
-                      hasMoreNfts={initialData.hasMore}
-                      collections={initialData.collections}
-                      batchOps={batchOps}
-                    />
-                  )}
-                  {currentView === "colBids" && (
-                    <UserCollectionBids collections={initialData.collections} collectionBids={initialData.collectionBids} batchOps={batchOps} userAddress={userAddress} chainId={chainId} />
-                  )}
-                  {currentView === "tokenBids" && (
-                    <UserTokenBids
-                      collections={initialData.collections}
-                      tokenBids={initialData.tokenBids}
-                      selectedCollection={selectedCollection}
-                      batchOps={batchOps}
-                      userAddress={userAddress}
-                      chainId={chainId}
-                    />
-                  )}
-                  {currentView === "history" && <UserHistory activity={initialData.activity} userAddress={userAddress} chainId={chainId} totalPages={initialData.activityTotalPages ?? 1} />}
-                </motion.div>
-              </AnimatePresence>
-            </motion.div>
+            <div className="relative min-h-0 grow">
+              <div className="user-view flex flex-col min-h-0 grow">
+                {currentView === "inventory" && (
+                  <UserInventory
+                    userAddress={userAddress}
+                    chainId={chainId}
+                    initialNfts={initialData.nfts}
+                    collectionAddress={selectedCollection}
+                    listings={initialData.listings}
+                    hasMoreNfts={initialData.hasMore}
+                    collections={initialData.collections}
+                    batchOps={batchOps}
+                  />
+                )}
+                {currentView === "colBids" && (
+                  <UserCollectionBids collections={initialData.collections} collectionBids={initialData.collectionBids} batchOps={batchOps} userAddress={userAddress} chainId={chainId} />
+                )}
+                {currentView === "tokenBids" && (
+                  <UserTokenBids
+                    collections={initialData.collections}
+                    tokenBids={initialData.tokenBids}
+                    selectedCollection={selectedCollection}
+                    batchOps={batchOps}
+                    userAddress={userAddress}
+                    chainId={chainId}
+                  />
+                )}
+                {currentView === "history" && <UserHistory activity={initialData.activity} userAddress={userAddress} chainId={chainId} totalPages={initialData.activityTotalPages ?? 1} />}
+              </div>
+            </div>
           </div>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
 
-      <AnimatePresence>
+      <Presence>
         {showProfileEditor && (
-          <UserProfileEditor userAddress={userAddress} profile={profile} avatarOptions={avatarOptions} onClose={() => setShowProfileEditor(false)} />
+          <UserProfileEditor userAddress={userAddress} chainId={chainId} profile={profile} onClose={() => setShowProfileEditor(false)} />
         )}
-      </AnimatePresence>
+      </Presence>
     </div>
   )
 }

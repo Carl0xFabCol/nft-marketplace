@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useNftStats } from "@/hooks/useMarketplaceReads"
 import { useMint } from "@/hooks/useMintActions"
 import { explorerTxUrl, nativeCurrency } from "@/lib/chains"
-import { motion, AnimatePresence } from "framer-motion"
+import { Presence } from "@/components/ui/Presence"
 import { useBalance, useAccount } from "wagmi"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { formatEther } from "viem"
@@ -203,9 +203,9 @@ export function MintForm({ contractAddress, name }: props) {
 
       {error && <p className="text-red-400 text-sm">{error}</p>}
 
-      <AnimatePresence>
+      <Presence>
         {txHash && (
-          <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="absolute bottom-[-50%]">
+          <div className="mint-tx absolute bottom-[-50%]">
             <div className="absolute w-full h-full rounded bg-(--accent) opacity-20 -z-10"></div>
             <div className=" flex flex-row gap-2 items-center  rounded p-2">
               {(status == "loading" || status === "waiting") && (
@@ -234,9 +234,9 @@ export function MintForm({ contractAddress, name }: props) {
                 </span>
               </a>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </Presence>
     </div>
   )
 }

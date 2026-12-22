@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useContext, useState, ReactNode } from "react"
+import { createContext, useContext, useMemo, useState, ReactNode } from "react"
 import { FaTimes } from "react-icons/fa"
 import { explorerTxUrl } from "@/lib/chains"
 import { RxCrossCircled } from "react-icons/rx"
@@ -12,8 +12,8 @@ export interface TxItem {
   label: string
 }
 
+/** The actions never change, so using them does not re-render on every transaction. */
 interface TxContextType {
-  txs: TxItem[]
   addTx: (tx: TxItem) => void
   updateTx: (hash: string, update: Partial<Omit<TxItem, "hash">>) => void
   removeTx: (hash: `0x${string}`) => void
@@ -24,20 +24,14 @@ const TxContext = createContext<TxContextType | undefined>(undefined)
 export function TxProvider({ children }: { children: ReactNode }) {
   const [txs, setTxs] = useState<TxItem[]>([])
 
-  const addTx = (tx: TxItem) => {
-    setTxs((prev) => [...prev, tx])
-  }
-
-  const updateTx = (hash: string, update: Partial<Omit<TxItem, "hash">>) => {
-    setTxs((prev) => prev.map((tx) => (tx.hash === hash ? { ...tx, ...update } : tx)))
-  }
-
-  const removeTx = (hash: `0x${string}`) => {
-    setTxs((prev) => prev.filter((tx) => tx.hash !== hash))
-  }
+  const actions = useMemo<TxContextType>(() => ({
+    addTx: (tx) => setTxs((prev) => [...prev, tx]),
+    updateTx: (hash, update) => setTxs((prev) => prev.map((tx) => (tx.hash === hash ? { ...tx, ...update } : tx))),
+    removeTx: (hash) => setTxs((prev) => prev.filter((tx) => tx.hash !== hash)),
+  }), [])
 
   return (
-    <TxContext.Provider value={{ txs, addTx, updateTx, removeTx }}>
+    <TxContext.Provider value={actions}>
       {children}
       {txs.length > 0 && (
         <div className="fixed flex flex-col gap-2 right-3 bottom-11 z-50">
@@ -46,7 +40,7 @@ export function TxProvider({ children }: { children: ReactNode }) {
               <div key={tx.hash} className="rounded-xl text-xs! lg:text-sm! flex flex-col gap-2 border border-(--text)/20 card p-4 overflow-hidden">
                 <div className="flex items-center gap-4  w-full justify-between  text-(--text)">
                   <span className="font-bold ">{tx.label}</span>
-                  <button onClick={() => removeTx(tx.hash)} className="bg-transparent! text-(--text)!">
+                  <button onClick={() => actions.removeTx(tx.hash)} className="bg-transparent! text-(--text)!">
                     <FaTimes />
                   </button>
                 </div>

@@ -1,5 +1,5 @@
 // hooks/useBatchOperations.ts
-import { useState, useCallback } from "react"
+import { useState, useCallback, useMemo } from "react"
 import { Address } from "viem"
 import { BatchNFT, UserCollectionBid, UserTokenBid } from "@/types/user.types"
 
@@ -162,18 +162,21 @@ export function useBatchOperations(): UseBatchOperationsReturn {
     setBidBatch([])
   }, [])
 
-  return {
-    cancelCollectionBidBatch,
-    listTokensBatch,
-    delistBatch,
-    approveBatch,
-    cancelTokenBidBatch,
-    buyBatch,
-    bidBatch,
-    addToBatch,
-    removeFromBatch,
-    isInBatch,
-    clearBatch,
-    clearAllBatches,
-  }
+  return useMemo(
+    () => ({
+      cancelCollectionBidBatch,
+      listTokensBatch,
+      delistBatch,
+      approveBatch,
+      cancelTokenBidBatch,
+      buyBatch,
+      bidBatch,
+      addToBatch,
+      removeFromBatch,
+      isInBatch,
+      clearBatch,
+      clearAllBatches,
+    }),
+    [cancelCollectionBidBatch, listTokensBatch, delistBatch, approveBatch, cancelTokenBidBatch, buyBatch, bidBatch, addToBatch, removeFromBatch, isInBatch, clearBatch, clearAllBatches],
+  )
 }

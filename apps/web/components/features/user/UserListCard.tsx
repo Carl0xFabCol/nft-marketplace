@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useMemo } from "react"
-import { Address, erc721Abi, parseEther } from "viem"
+import { Address, parseEther } from "viem"
 import { useConnection, useWriteContract, useReadContracts, usePublicClient } from "wagmi"
 import { FaTrash } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
@@ -14,7 +14,7 @@ import { MarketplaceABI } from "@/lib/abi"
 import { chainGuardErrorMessage } from "@/lib/chainGuard"
 import { EnrichedUserNFT, UserListing, Collection, UserNFT } from "@/types/user.types"
 import { BatchType } from "@/hooks/useBatchOperations"
-import { useMarketplaceInfo } from "@/hooks/useMarketplaceReads"
+import { useMarketplaceFee } from "@/hooks/useMarketplaceReads"
 import { useTx } from "@/app/context/TxContext"
 import { saveBatchListingToDB } from "@/actions/listings/createBatch"
 import { NOT_INDEXED_FINAL_MESSAGE, NOT_INDEXED_MESSAGE, retryOptimisticListing } from "@/lib/optimisticListing"
@@ -58,7 +58,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
   const [listItems, setListItems] = useState<ListItemWithPrice[]>(items)
   const [formError, setFormError] = useState<string | null>(null)
   const { addTx, removeTx, updateTx } = useTx()
-  const info = useMarketplaceInfo(chainId)
+  const marketplaceFeeBps = useMarketplaceFee(chainId)
   const { address } = useConnection()
   const { MARKETPLACE_CONTRACT_ADDRESS } = useContractAddresses(chainId)
   const guardWrite = useWriteGuard(chainId)
@@ -71,18 +71,6 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
 
   const { writeContractAsync } = useWriteContract()
   const publicClient = usePublicClient({ chainId })
-
-  const { data: names } = useReadContracts({
-    contracts: collections.map((col) => ({
-      address: col.contract_address,
-      abi: erc721Abi,
-      functionName: "name",
-    })),
-    chainId,
-    query: {
-      enabled: Boolean(collections.length),
-    },
-  })
 
   const { data: colsData } = useReadContracts({
     contracts: collections.map((col) => ({
@@ -130,7 +118,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
     let royaltyFee = BigInt(0)
     let estimated = BigInt(0)
 
-    if (colsData && info) {
+    if (colsData) {
       listItems.forEach((item) => {
         if (!item.price || item.price === BigInt(0)) return
 
@@ -140,7 +128,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
         const colData = colsData[colIndex].result as unknown as CollectionInfo
         const price = item.price
         const itemRoyalty = (price * BigInt(colData.royaltyFee)) / BigInt(10000)
-        const itemMarketplaceFee = info.marketplaceFee === undefined ? BigInt(0) : (price * BigInt(info.marketplaceFee)) / BigInt(10000)
+        const itemMarketplaceFee = marketplaceFeeBps === undefined ? BigInt(0) : (price * BigInt(marketplaceFeeBps)) / BigInt(10000)
 
         marketplaceFee += itemMarketplaceFee
         royaltyFee += itemRoyalty
@@ -149,7 +137,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
     }
 
     return { totalEstimated: estimated, totalMarketplaceFee: marketplaceFee, totalRoyalties: royaltyFee }
-  }, [colsData, listItems, info, collections])
+  }, [colsData, listItems, marketplaceFeeBps, collections])
 
   const handleList = async () => {
     const validItems = listItems.filter((i) => i.price && i.price > BigInt(0))
@@ -273,11 +261,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
   }
 
   const getCollectionName = (collectionAddress: string): string => {
-    const colIndex = collections.findIndex((col) => col.contract_address.toLowerCase() === collectionAddress.toLowerCase())
-
-    if (colIndex === -1 || !names?.[colIndex]) return "Unknown"
-
-    return String(names[colIndex].result) || "Unknown"
+    return collections.find((col) => col.contract_address.toLowerCase() === collectionAddress.toLowerCase())?.name || "Unknown"
   }
 
   const getCollectionData = (collectionAddress: string): CollectionInfo | null => {

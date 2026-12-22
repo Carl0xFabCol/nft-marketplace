@@ -19,8 +19,9 @@ function requireSupportedChain(chainId: number): number {
 }
 
 type CollectionRow = CollectionRowText
-type CollectionRowWithCount = CollectionRow & { nfts?: Array<{ count: number }> }
 type CollectionBidRow = Pick<CollectionBidRowText, "collection_address" | "price" | "bidder_wallet" | "created_at">
+type CollectionRowWithCount = CollectionRow & { nfts?: Array<{ count: number }>; collection_bids?: CollectionBidRow[] }
+export type RecentSale = { id: string; collection_address: string | null; token_id: string | null; price: string | null }
 type Sale24hRow = { collection_address: string | null; price: string | null }
 
 /** Upper bound of SALE rows read for the 24h ranking (one query, no pagination). */
@@ -51,9 +52,10 @@ export type CollectionWith24hStats = Collection & {
   rank: number
 }
 
-function toCollection({ nfts, ...row }: CollectionRowWithCount): Collection {
+function toCollection({ nfts, collection_bids, ...row }: CollectionRowWithCount): Collection {
   return {
     ...row,
+    ...(collection_bids && { top_bid: collection_bids[0] }),
     contract_address: row.contract_address as Address,
     nft_count: nfts?.[0]?.count ?? 0,
   }
@@ -63,8 +65,7 @@ function toCollection({ nfts, ...row }: CollectionRowWithCount): Collection {
 
 export class CollectionService {
   /**
-   * Collections with pagination.
-   * Resolves the nft_count N+1 with an aggregated COUNT in a single query.
+   * Collections with pagination, each with its NFT count and top bid.
    */
   static async getCollections(
     supabase: SupabaseClient,
@@ -86,8 +87,15 @@ export class CollectionService {
     const from = (page - 1) * limit
     const to = from + limit - 1
 
-    // Single query — nft_count comes from Supabase's aggregate count.
-    let query = supabase.from("collections").select(`${COLLECTION_COLUMNS}, nfts(count)`, { count: "exact" }).eq("chain_id", chainId).neq("nfts.owner_wallet", ZERO)
+    // Single query: the NFT count and the best active bid come with each row.
+    let query = supabase
+      .from("collections")
+      .select(`${COLLECTION_COLUMNS}, nfts(count), collection_bids(collection_address, price::text, bidder_wallet, created_at)`, { count: "exact" })
+      .eq("chain_id", chainId)
+      .neq("nfts.owner_wallet", ZERO)
+      .eq("collection_bids.is_active", true)
+      .order("price", { referencedTable: "collection_bids", ascending: false })
+      .limit(1, { referencedTable: "collection_bids" })
 
     if (verified !== undefined) query = query.eq("is_verified", verified)
 
@@ -108,7 +116,7 @@ export class CollectionService {
     if (error) throw error
 
     return {
-      collections: ((data ?? []) as CollectionRowWithCount[]).map(toCollection),
+      collections: ((data ?? []) as unknown as CollectionRowWithCount[]).map(toCollection),
       total: count ?? 0,
       page,
       limit,
@@ -136,52 +144,26 @@ export class CollectionService {
   }
 
   /**
-   * Collections with their top bid included.
-   * Resolves the N+1 by fetching all top bids in a single query.
+   * Totals of the marketplace and its latest sales, for the top of Explore.
    */
-  static async getCollectionsWithTopBids(
-    supabase: SupabaseClient,
-    options: { chainId: number; page?: number; limit?: number; search?: string },
-  ): Promise<{ collections: Collection[]; total: number; page: number; limit: number; totalPages: number }> {
-    const { search } = options
-    const chainId = requireSupportedChain(options.chainId)
-    const page = clampInt(options?.page, 1, 1, 100_000)
-    const limit = clampInt(options?.limit, 20, 1, 100)
-
-    const collectionsResult = await this.getCollections(supabase, {
-      page,
-      limit,
-      chainId,
-      sortBy: "volume",
-      search,
-    })
-    if (collectionsResult.collections.length === 0) return { ...collectionsResult, collections: [] }
-
-    const addresses = collectionsResult.collections.map((collection) => collection.contract_address.toLowerCase())
-
-    // Single fetch for all top bids
-    const { data: bids } = await supabase
-      .from("collection_bids")
-      .select("collection_address, price::text, bidder_wallet, created_at")
-      .eq("is_active", true)
-      .eq("chain_id", chainId)
-      .in("collection_address", addresses)
-      .order("price", { ascending: false })
-
-    // Build a map: only the highest bid per collection
-    const topBidMap = new Map<string, CollectionBidRow>()
-    for (const bid of bids ?? []) {
-      const key = String(bid.collection_address).toLowerCase()
-      if (!topBidMap.has(key)) topBidMap.set(key, bid as CollectionBidRow)
-    }
-
-    return {
-      ...collectionsResult,
-      collections: collectionsResult.collections.map((collection) => ({
-        ...collection,
-        top_bid: topBidMap.get(collection.contract_address.toLowerCase()) ?? undefined,
-      })),
-    }
+  static async getOverview(supabase: SupabaseClient, chainId: number) {
+    chainId = requireSupportedChain(chainId)
+    const counts = { count: "exact", head: true } as const
+    const [collections, supply, listings, sales] = await Promise.all([
+      supabase.from("collections").select("contract_address", counts).eq("chain_id", chainId),
+      supabase.from("nfts").select("token_id", counts).eq("chain_id", chainId).neq("owner_wallet", ZERO),
+      supabase.from("listings").select("listing_id", counts).eq("chain_id", chainId).eq("is_active", true),
+      supabase
+        .from("activity")
+        .select("id, collection_address, token_id, price::text", { count: "exact" })
+        .eq("chain_id", chainId)
+        .eq("event", "SALE")
+        .order("created_at", { ascending: false })
+        .limit(10),
+    ])
+    const error = collections.error ?? supply.error ?? listings.error ?? sales.error
+    if (error) throw error
+    return { totals: [collections.count, supply.count, listings.count, sales.count], sales: (sales.data ?? []) as RecentSale[] }
   }
 
   /**

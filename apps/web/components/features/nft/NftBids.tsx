@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useTx } from "@/app/context/TxContext"
 import { useAcceptTokenBid } from "@/hooks/useBidActions"
 import { useEnsureApproval } from "@/hooks/useEnsureApproval"
-import Link from "next/link"
+import { HoverLink } from "@/components/ui/HoverLink"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { EmptyState } from "@/components/ui/EmptyState"
 import { useAccount, useConnection, usePublicClient } from "wagmi"
@@ -149,9 +149,9 @@ export default function NFTBids({ bids, chainId, owner = false, collectionAddres
 
                 {/* From */}
                 <div className="col-span-3 flex items-center">
-                  <Link href={`/user/${bid.bidder_wallet}`} className="font-mono text-sm hover:text-(--accent) transition-colors" onClick={(e) => e.stopPropagation()}>
+                  <HoverLink href={`/user/${bid.bidder_wallet}`} className="font-mono text-sm hover:text-(--accent) transition-colors" onClick={(e) => e.stopPropagation()}>
                     {bid.bidder_wallet?.slice(-7)}
-                  </Link>
+                  </HoverLink>
                 </div>
 
                 <div className="col-span-3">

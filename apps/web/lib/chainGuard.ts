@@ -6,7 +6,7 @@
 // page's data belongs to. Pages pass the server-resolved chain ID down; these
 // helpers fail closed before any chain-dependent write.
 
-import { getContractAddresses, type ContractAddresses } from "@marketplace/contracts"
+import { getContractAddresses, type ContractAddresses } from "@marketplace/contracts/addresses"
 import { DEFAULT_CHAIN_ID } from "@marketplace/shared"
 import { SUPPORTED_CHAIN_IDS } from "@/lib/chains"
 

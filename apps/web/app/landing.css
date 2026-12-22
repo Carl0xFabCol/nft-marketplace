@@ -10,7 +10,7 @@
 .home-mast nav a { color: #d3e2e0; font-size: 15px }
 .home-mast nav a:hover,.home-footer nav a:hover { color: var(--accent) }
 .home-mast .navigation { justify-content: center }
-/* The façade slides under the bar, unless a network notice sits between them. */
+/* The façade slides under the bar. */
 .home-mast + main .facade { margin-top: calc(-1 * var(--mast-height)) }
 .home-actions,.network,.hero-buttons,.home-footer,.home-footer nav {
   display: flex;

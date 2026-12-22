@@ -1,13 +1,15 @@
-import { Suspense } from "react"
-import Link from "next/link"
+import { HoverLink } from "@/components/ui/HoverLink"
 import { Brand } from "@/components/Brand"
 import { Facade } from "@/components/Facade"
 import { PatronsHero } from "@/components/PatronsHero"
-import { CollectionTiles, CollectionTilesSkeleton } from "@/components/features/collections/CollectionTiles"
+import { CollectionTiles } from "@/components/features/collections/CollectionTiles"
 import { CollectionService } from "@/services/collections.service"
-import { getServerSupabase } from "@/lib/supabase/server"
+import { orNullInBuild, publicSupabase } from "@/lib/supabase/public"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
+
+// Prerendered, and rendered again in the background at most once a minute.
+export const revalidate = 60
 
 const chain = chainLabel(DATA_CHAIN_ID)
 
@@ -30,12 +32,11 @@ const steps = [
 ]
 
 async function Highlights() {
-  const supabase = await getServerSupabase()
-  const top = await CollectionService.getTopCollectionsByVolume(supabase, DATA_CHAIN_ID, 4).catch(() => null)
+  const top = await orNullInBuild(CollectionService.getTopCollectionsByVolume(publicSupabase, DATA_CHAIN_ID, 4))
   if (!top?.length) return (
     <p className="frame empty">
       {top ? "No collections have traded yet." : "Collection highlights are unavailable."}{" "}
-      <Link href="/launchpad">Open the launchpad</Link>
+      <HoverLink href="/launchpad">Open the launchpad</HoverLink>
     </p>
   )
   return <CollectionTiles collections={top} />
@@ -53,7 +54,7 @@ export default function Home() {
               <li key={title}>
                 <h3>{title}</h3>
                 <p>{text}</p>
-                <Link href={href}>{action}</Link>
+                <HoverLink href={href}>{action}</HoverLink>
               </li>
             ))}
           </ul>
@@ -62,20 +63,18 @@ export default function Home() {
           <div className="section-title">
             <div className="frame">
               <h2>Featured collections</h2>
-              <Link href="/collections">View all collections</Link>
+              <HoverLink href="/collections">View all collections</HoverLink>
             </div>
           </div>
-          <Suspense fallback={<CollectionTilesSkeleton />}>
-            <Highlights />
-          </Suspense>
+          <Highlights />
         </section>
       </Facade>
       <footer className="frame home-footer">
         <Brand />
         <nav aria-label="Footer">
-          <Link href="/explore">Marketplace</Link>
-          <Link href="/launchpad">Launchpad</Link>
-          <Link href="/faucet">Faucet</Link>
+          <HoverLink href="/explore">Marketplace</HoverLink>
+          <HoverLink href="/launchpad">Launchpad</HoverLink>
+          <HoverLink href="/faucet">Faucet</HoverLink>
         </nav>
       </footer>
     </>

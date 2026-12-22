@@ -1,19 +1,16 @@
 "use client"
 
 import { useState, useMemo, useEffect, useCallback, useRef } from "react"
-import { AnimatePresence } from "framer-motion"
+import dynamic from "next/dynamic"
 import { FaGavel, FaSearch } from "react-icons/fa"
 import { HiOutlineCollection } from "react-icons/hi"
 import { IoIosArrowDown } from "react-icons/io"
 import { useAccount } from "wagmi"
-import { erc721Abi, Address } from "viem"
-import { useReadContract } from "wagmi"
-import { NFTCard, NftCardSkeletons } from "@/components/features/nft/NftCard"
+import type { Address } from "viem"
+import { cardBadge, NFTCard, NftCardSkeletons, useCardToggle } from "@/components/features/nft/NftCard"
 import { EmptyState } from "@/components/ui/EmptyState"
+import { Presence } from "@/components/ui/Presence"
 import CollectionBids from "./CollectionBids"
-import { BuyCard } from "./BuyCard"
-import { BidCard } from "./BidCard"
-import { ColBidCard } from "./ColBidCard"
 import { useBatchOperations } from "@/hooks/useBatchOperations"
 import { useRealtimeListings } from "@/hooks/useRealtimeListings"
 import { upsertListingIntoNfts, deactivateListingInNfts } from "@/lib/listingMerge"
@@ -21,9 +18,14 @@ import { SortBy, SortDir } from "@/lib/constants"
 import { NFTService } from "@/services/nft.service"
 import { EnrichedUserNFT, UserCollectionBid, UserListing } from "@/types/user.types"
 
+const BuyCard = dynamic(() => import("./BuyCard").then((m) => m.BuyCard), { ssr: false })
+const BidCard = dynamic(() => import("./BidCard").then((m) => m.BidCard), { ssr: false })
+const ColBidCard = dynamic(() => import("./ColBidCard").then((m) => m.ColBidCard), { ssr: false })
+
 interface CollectionClientAreaProps {
   colAddress: Address
   chainId: number
+  name: string | null
   collectionBids: UserCollectionBid[]
   initialNftsData: {
     nfts: EnrichedUserNFT[]
@@ -36,7 +38,7 @@ interface CollectionClientAreaProps {
   initialFloorPrice: string
 }
 
-export default function CollectionClientArea({ colAddress, chainId, collectionBids, initialNftsData, initialFloorPrice }: CollectionClientAreaProps) {
+export default function CollectionClientArea({ colAddress, chainId, name, collectionBids, initialNftsData, initialFloorPrice }: CollectionClientAreaProps) {
   const [showColBidCard, setShowColBidCard] = useState(false)
   const [showBidCard, setShowBidCard] = useState(false)
   const [showBuyCard, setShowBuyCard] = useState(false)
@@ -49,6 +51,8 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
   const [currentPage, setCurrentPage] = useState(initialNftsData.page)
   const [isLoading, setIsLoading] = useState(false)
   const [hasMore, setHasMore] = useState(initialNftsData.hasMore)
+  // Stops the infinite scroll after an error, which would otherwise ask again at once, forever.
+  const [loadFailed, setLoadFailed] = useState(false)
 
   // ─── Realtime: reflect indexer writes (sale, delist, price change) live ───
   const handleUpsertListing = useCallback((listing: UserListing) => {
@@ -68,18 +72,15 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
 
   // Use useAccount instead of useConnection (the correct wagmi v2 hook)
   const { address } = useAccount()
-  const abortControllerRef = useRef<AbortController | null>(null)
+  // Each fetch takes a ticket; a response whose ticket is stale (the filter or
+  // sort changed meanwhile) is dropped instead of overwriting newer data.
+  const requestIdRef = useRef(0)
   const observerRef = useRef<HTMLDivElement | null>(null)
   const isFirstRender = useRef(true)
 
   const batchOps = useBatchOperations()
-
-  const { data: colName } = useReadContract({
-    address: colAddress,
-    abi: erc721Abi,
-    functionName: "name",
-    chainId,
-  })
+  const { clearAllBatches } = batchOps
+  const toggleCard = useCardToggle(batchOps)
 
   // floor_price comes from the server — only recompute when filters change and
   // the server doesn't have the updated value yet (edge case). For the normal
@@ -95,16 +96,16 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
 
   const updateNFTAfterBuy = useCallback(
     (tokenIds: string[]) => {
-      batchOps.clearAllBatches()
+      clearAllBatches()
       setNfts((prev) => prev.map((nft) => (tokenIds.includes(nft.token_id.toString()) ? { ...nft, active_listing: null, owner_wallet: address ?? nft.owner_wallet } : nft)))
     },
-    [address, batchOps],
+    [address, clearAllBatches],
   )
 
   // First page load — only when filters change, NOT on the initial mount,
   // because initialNftsData already carries the first page from the server.
   const loadFirstPage = useCallback(async () => {
-    abortControllerRef.current?.abort()
+    const requestId = ++requestIdRef.current
     setIsLoading(true)
 
     try {
@@ -117,14 +118,15 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
         sortDir,
       })
 
+      if (requestId !== requestIdRef.current) return
       setNfts(data.nfts)
       setCurrentPage(1)
+      setLoadFailed(false)
       setHasMore(data.hasMore)
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return
-      console.error("Error loading first page:", error)
+      if (requestId === requestIdRef.current) console.error("Error loading first page:", error)
     } finally {
-      setIsLoading(false)
+      if (requestId === requestIdRef.current) setIsLoading(false)
     }
   }, [colAddress, chainId, onlyListed, sortBy, sortDir])
 
@@ -140,8 +142,7 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
   const loadMore = useCallback(async () => {
     if (isLoading || !hasMore) return
 
-    abortControllerRef.current?.abort()
-    abortControllerRef.current = new AbortController()
+    const requestId = ++requestIdRef.current
     setIsLoading(true)
 
     try {
@@ -155,6 +156,7 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
         sortDir,
       })
 
+      if (requestId !== requestIdRef.current) return
       setNfts((prev) => {
         const existingIds = new Set(prev.map((nft) => `${nft.chain_id}:${nft.collection_address.toLowerCase()}-${nft.token_id}`))
         const newNfts = data.nfts.filter((nft) => !existingIds.has(`${nft.chain_id}:${nft.collection_address.toLowerCase()}-${nft.token_id}`))
@@ -164,11 +166,11 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
       setCurrentPage(nextPage)
       setHasMore(data.hasMore)
     } catch (error) {
-      if (error instanceof Error && error.name === "AbortError") return
+      if (requestId !== requestIdRef.current) return
       console.error("Error loading more NFTs:", error)
+      setLoadFailed(true)
     } finally {
-      setIsLoading(false)
-      abortControllerRef.current = null
+      if (requestId === requestIdRef.current) setIsLoading(false)
     }
   }, [colAddress, chainId, currentPage, isLoading, hasMore, onlyListed, sortBy, sortDir])
 
@@ -179,19 +181,22 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !isLoading && hasMore) loadMore()
+        if (entry.isIntersecting && !isLoading && hasMore && !loadFailed) loadMore()
       },
       { rootMargin: "200px", threshold: 0.1 },
     )
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [loadMore, isLoading, hasMore])
+  }, [loadMore, isLoading, hasMore, loadFailed])
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => abortControllerRef.current?.abort()
-  }, [])
+  // Invalidate any in-flight fetch on unmount so it can't set state.
+  useEffect(
+    () => () => {
+      requestIdRef.current++
+    },
+    [],
+  )
 
   // Local search filter (over the NFTs already loaded)
   const filteredNFTs = useMemo(() => {
@@ -308,25 +313,23 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
           <div>
             {!isLoading && !sortedNFTs.length && <EmptyState art="search">No items match these filters</EmptyState>}
             <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,165px),1fr))] gap-4 pb-4">
-              <AnimatePresence>
-                {sortedNFTs.map((nft) => (
-                  <NFTCard
-                    key={`${nft.chain_id}-${nft.collection_address}-${nft.token_id}`}
-                    token={{
-                      ...nft,
-                      price: nft.active_listing?.price,
-                      seller_wallet: nft.active_listing?.seller_wallet,
-                      topBid: nft.topBid,
-                    }}
-                    batchOps={batchOps}
-                  />
-                ))}
-              </AnimatePresence>
+              {sortedNFTs.map((nft) => (
+                <NFTCard
+                  key={`${nft.chain_id}-${nft.collection_address}-${nft.token_id}`}
+                  token={nft}
+                  badge={cardBadge(nft, batchOps)}
+                  onToggle={toggleCard}
+                  isOwner={address?.toLowerCase() === nft.owner_wallet}
+                />
+              ))}
               {isLoading && (hasMore || !sortedNFTs.length) && <NftCardSkeletons count={12} />}
             </div>
 
             {hasMore && (
-              <div ref={observerRef} role="status" className="h-10"><span className="sr-only">{isLoading && "Loading more"}</span></div>
+              <div ref={observerRef} role="status" className="h-10 text-center">
+                <span className="sr-only">{isLoading && "Loading more"}</span>
+                {loadFailed && !isLoading && <button onClick={() => { setLoadFailed(false); loadMore() }} className="px-4 py-1 rounded">Could not load more. Try again</button>}
+              </div>
             )}
 
             {!hasMore && nfts.length > 0 && <p className="text-center py-4 opacity-50">No more NFTs to load</p>}
@@ -339,32 +342,34 @@ export default function CollectionClientArea({ colAddress, chainId, collectionBi
       </div>
 
       {/* Modals */}
-      <AnimatePresence>
+      <Presence>
         {showBuyCard && (
           <BuyCard
             items={batchOps.buyBatch}
             chainId={chainId}
-            collectionName={colName as string}
+            collectionName={name}
             onClose={() => setShowBuyCard(false)}
             onSuccess={(tokenIds: string[]) => updateNFTAfterBuy(tokenIds)}
             onRemoveItem={(item) => batchOps.removeFromBatch(item, "buy")}
           />
         )}
-
+      </Presence>
+      <Presence>
         {showBidCard && (
           <BidCard
             items={batchOps.bidBatch}
             collectionAddress={colAddress}
             chainId={chainId}
-            collectionName={colName as string}
+            collectionName={name}
             onClose={() => setShowBidCard(false)}
             onSuccess={() => batchOps.clearBatch("bid")}
             onRemoveItem={(item) => batchOps.removeFromBatch(item, "bid")}
           />
         )}
-
+      </Presence>
+      <Presence>
         {showColBidCard && <ColBidCard collectionAddress={colAddress} chainId={chainId} floorPrice={floorPrice} onClose={() => setShowColBidCard(false)} />}
-      </AnimatePresence>
+      </Presence>
     </div>
   )
 }

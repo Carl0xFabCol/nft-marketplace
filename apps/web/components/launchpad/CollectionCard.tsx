@@ -1,4 +1,4 @@
-import Link from "next/link"
+import { HoverLink } from "@/components/ui/HoverLink"
 import Image from "next/image"
 import { Collection } from "@/types/user.types"
 import { Bone, COLLECTION_PLACEHOLDERS } from "@/components/ui/Skeleton"
@@ -20,7 +20,8 @@ export function CollectionCard({ collection }: Props) {
           src={image_url || "/art/collection-placeholder.webp"}
           alt={name ?? "Collection"}
           fill
-          unoptimized
+          // Collection images come from any host; only our placeholder can be resized.
+          unoptimized={Boolean(image_url)}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -35,7 +36,7 @@ export function CollectionCard({ collection }: Props) {
       {/* Info */}
       <div className="py-4 flex flex-col gap-3 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <Link className="font-(family-name:--serif) text-xl truncate hover:text-(--accent)" href={"/collection/" + contract_address}>{name || "Untitled"}</Link>
+          <HoverLink className="font-(family-name:--serif) text-xl truncate hover:text-(--accent)" href={"/collection/" + contract_address}>{name || "Untitled"}</HoverLink>
           <span className="text-xs text-(--muted) shrink-0">{symbol}</span>
         </div>
 

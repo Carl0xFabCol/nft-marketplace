@@ -1,17 +1,16 @@
 import { CollectionDirectory } from "@/components/features/collections/CollectionsSearch"
 import { CollectionService } from "@/services/collections.service"
 import { Pagination } from "@/components/ui/ServerPagination"
-import { getServerSupabase } from "@/lib/supabase/server"
+import { publicSupabase } from "@/lib/supabase/public"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { clampInt, sanitizePostgrestSearch } from "@/lib/validation"
 
 export default async function CollectionsPage({ searchParams }: { searchParams: Promise<{ page?: string; q?: string }> }) {
-  const supabase = await getServerSupabase()
   const { page: pageStr, q } = await searchParams
   const page = clampInt(pageStr, 1, 1, 100_000)
   const search = (typeof q === "string" ? q : "").trim().slice(0, 64)
 
-  const { collections, totalPages } = await CollectionService.getCollectionsWithTopBids(supabase, {
+  const { collections, totalPages } = await CollectionService.getCollections(publicSupabase, {
     chainId: DATA_CHAIN_ID,
     page,
     limit: 20,
