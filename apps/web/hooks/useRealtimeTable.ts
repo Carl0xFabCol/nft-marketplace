@@ -1,6 +1,6 @@
 "use client"
 
-import { supabase } from "@/lib/supabase/client"
+import { loadSupabase } from "@/lib/supabase/browser"
 import { useEffect, useRef } from "react"
 import { REALTIME_COLUMNS, realtimeChangeMatchesChain, toExactChange, type ExactRowFetcher, type RealtimeChange, type RealtimeTableName } from "@/lib/realtimeChain"
 
@@ -27,6 +27,7 @@ import { REALTIME_COLUMNS, realtimeChangeMatchesChain, toExactChange, type Exact
 export type { RealtimeChange, RealtimeTableName } from "@/lib/realtimeChain"
 
 const fetchExactRow: ExactRowFetcher = async (table, id, chainId) => {
+  const supabase = await loadSupabase()
   const { data, error } = await supabase.from(table).select(REALTIME_COLUMNS[table]).eq("id", id).eq("chain_id", chainId).maybeSingle()
   if (error) {
     console.warn(`realtime: exact re-read of ${table} ${id} failed`, error)
@@ -63,32 +64,39 @@ export function useRealtimeTable<T>({ table, chainId, filter, enabled = true, on
     const f = filter?.trim() || undefined
     const key = channelKey ?? `realtime-${table}-${f ? f.replace(/[^a-z0-9]/gi, "") : "all"}`
 
-    const channel = supabase
-      .channel(key)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table,
-          ...(f ? { filter: f } : {}),
-        },
-        (payload) => {
-          const change: RealtimeChange<T> = {
-            eventType: payload.eventType,
-            new: payload.new as T | undefined,
-            old: payload.old as T | undefined,
-          }
-          if (!realtimeChangeMatchesChain(change, chainId)) return
-          void toExactChange(change, table, chainId, fetchExactRow).then((exact) => {
-            if (exact) onChangeRef.current(exact)
-          })
-        },
-      )
-      .subscribe()
+    let stopped = false
+    let unsubscribe = () => {}
+    void loadSupabase().then((supabase) => {
+      if (stopped) return
+      const channel = supabase
+        .channel(key)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table,
+            ...(f ? { filter: f } : {}),
+          },
+          (payload) => {
+            const change: RealtimeChange<T> = {
+              eventType: payload.eventType,
+              new: payload.new as T | undefined,
+              old: payload.old as T | undefined,
+            }
+            if (!realtimeChangeMatchesChain(change, chainId)) return
+            void toExactChange(change, table, chainId, fetchExactRow).then((exact) => {
+              if (exact) onChangeRef.current(exact)
+            })
+          },
+        )
+        .subscribe()
+      unsubscribe = () => { void supabase.removeChannel(channel) }
+    }, (error) => console.warn("realtime: could not start", error))
 
     return () => {
-      supabase.removeChannel(channel)
+      stopped = true
+      unsubscribe()
     }
   }, [table, chainId, filter, enabled, channelKey])
 }

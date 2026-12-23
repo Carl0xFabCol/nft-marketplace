@@ -4,12 +4,10 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { useRouter } from "next/navigation"
 import { Session } from "@supabase/supabase-js"
 import { useConnection } from "wagmi"
-import { getBrowserSupabase } from "@/lib/supabase/client"
+import { hasSavedLogin, loadSupabase, whenSupabaseLoads } from "@/lib/supabase/browser"
 import { isSessionExpired, sessionExpiresAt } from "@/lib/authSession"
 import { clearVault, getEntry, removeEntry, saveSession, sessionWallet, type VaultStorage } from "@/lib/sessionVault"
 import { formatDuration } from "@/lib/dates"
-
-const supabase = getBrowserSupabase()
 
 const NOTICE_MS = 6000
 
@@ -96,49 +94,63 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (reason === "signed-out") clearVault(vaultStorage())
     else if (wallet) removeEntry(vaultStorage(), wallet)
     // "local" revokes this browser's active session only; other devices stay signed in.
-    supabase.auth.signOut({ scope: "local" }).then(() => setActiveSession(null))
+    loadSupabase().then((supabase) => supabase.auth.signOut({ scope: "local" })).then(() => setActiveSession(null), console.error)
   }, [])
 
   useEffect(() => {
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, next) => {
-      // Keep the vault on each wallet's latest tokens: refresh tokens rotate.
-      if (next) saveSession(vaultStorage(), next)
+    let unsubscribe = () => {}
+    const listen = whenSupabaseLoads((supabase) => {
+      const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
+        // Keep the vault on each wallet's latest tokens: refresh tokens rotate.
+        if (next) saveSession(vaultStorage(), next)
 
-      const prevWallet = sessionWallet(sessionRef.current)
-      const nextWallet = sessionWallet(next)
+        const prevWallet = sessionWallet(sessionRef.current)
+        const nextWallet = sessionWallet(next)
 
-      if (event === "INITIAL_SESSION") {
-        setIsLoading(false)
-        if (next && isSessionExpired(next.user.last_sign_in_at)) {
-          // Never call supabase.auth from inside this callback (it can deadlock).
-          setTimeout(() => signOut("expired"), 0)
-          return
-        }
-        if (next && !restoredShown) setNotice({ kind: "restored", message: `Session restored, ${remainingText(next)} left` })
-        restoredShown = true
-      } else if (event === "SIGNED_IN") {
-        // Supabase also emits SIGNED_IN when a tab regains focus; only announce
-        // a sign-in that changed the active wallet.
-        if (next && nextWallet !== prevWallet) {
-          if (restoringRef.current && restoringRef.current === nextWallet) {
-            setNotice({ kind: "switched", message: `Switched to ${short(nextWallet!)}, session ${remainingText(next)} left` })
-          } else {
-            setNotice({ kind: "signed-in", message: `Signed in, session valid for ${remainingText(next)}` })
+        if (event === "INITIAL_SESSION") {
+          setIsLoading(false)
+          if (next && isSessionExpired(next.user.last_sign_in_at)) {
+            // Never call supabase.auth from inside this callback (it can deadlock).
+            setTimeout(() => signOut("expired"), 0)
+            return
           }
+          if (next && !restoredShown) setNotice({ kind: "restored", message: `Session restored, ${remainingText(next)} left` })
+          restoredShown = true
+        } else if (event === "SIGNED_IN") {
+          // Supabase also emits SIGNED_IN when a tab regains focus; only announce
+          // a sign-in that changed the active wallet.
+          if (next && nextWallet !== prevWallet) {
+            if (restoringRef.current && restoringRef.current === nextWallet) {
+              setNotice({ kind: "switched", message: `Switched to ${short(nextWallet!)}, session ${remainingText(next)} left` })
+            } else {
+              setNotice({ kind: "signed-in", message: `Signed in, session valid for ${remainingText(next)}` })
+            }
+          }
+        } else if (event === "SIGNED_OUT") {
+          const reason = signOutReason.current
+          signOutReason.current = null
+          if (reason === "expired") setNotice({ kind: "expired", message: "Your session expired. Sign the login message again to continue." })
+          else if (reason === "signed-out") setNotice({ kind: "signed-out", message: "Signed out of every wallet: the wallet was disconnected." })
         }
-      } else if (event === "SIGNED_OUT") {
-        const reason = signOutReason.current
-        signOutReason.current = null
-        if (reason === "expired") setNotice({ kind: "expired", message: "Your session expired. Sign the login message again to continue." })
-        else if (reason === "signed-out") setNotice({ kind: "signed-out", message: "Signed out of every wallet: the wallet was disconnected." })
-      }
-      sessionRef.current = next
-      setActiveSession(next)
+        sessionRef.current = next
+        setActiveSession(next)
+      })
+      unsubscribe = () => subscription.unsubscribe()
     })
 
-    return () => subscription.unsubscribe()
+    const restore = () => { if (hasSavedLogin()) loadSupabase().catch(() => setIsLoading(false)) }
+    restore()
+    // Nobody to restore. On the next tick, not synchronously in the effect body.
+    const nobody = hasSavedLogin() ? undefined : setTimeout(() => setIsLoading(false), 0)
+    // Another tab may have signed in meanwhile.
+    document.addEventListener("visibilitychange", restore)
+
+    return () => {
+      clearTimeout(nobody)
+      document.removeEventListener("visibilitychange", restore)
+      listen()
+      unsubscribe()
+    }
   }, [signOut])
 
   const activeWallet = sessionWallet(activeSession)
@@ -199,8 +211,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     restoringRef.current = connectedWallet
-    supabase.auth
-      .setSession({ access_token: entry.accessToken, refresh_token: entry.refreshToken })
+    loadSupabase()
+      .then((supabase) => supabase.auth.setSession({ access_token: entry.accessToken, refresh_token: entry.refreshToken }))
       .then(({ error }) => {
         if (error) {
           // Revoked or rotated elsewhere: drop it and ask for a fresh signature.
@@ -213,6 +225,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Re-render server components with the swapped auth cookies.
         router.refresh()
       })
+      .catch(console.error)
       .finally(() => {
         if (restoringRef.current === connectedWallet) restoringRef.current = null
       })

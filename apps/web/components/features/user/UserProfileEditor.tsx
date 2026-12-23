@@ -12,7 +12,7 @@ import { IpfsImage } from "@/components/features/nft/IpfsImage"
 import { updateProfile } from "@/actions/profile/updateProfile"
 import { UserProfile } from "@/types/user.types"
 import { UserService } from "@/services/user.service"
-import { supabase } from "@/lib/supabase/client"
+import { loadSupabase } from "@/lib/supabase/browser"
 
 interface UserProfileEditorProps {
   userAddress: Address
@@ -24,7 +24,7 @@ interface UserProfileEditorProps {
 export function UserProfileEditor({ userAddress, chainId, profile, onClose }: UserProfileEditorProps) {
   const { data: avatarOptions, isError } = useQuery({
     queryKey: ["avatar-options", chainId, userAddress.toLowerCase()],
-    queryFn: () => UserService.getProfileAvatarOptions(supabase, userAddress, chainId),
+    queryFn: async () => UserService.getProfileAvatarOptions(await loadSupabase(), userAddress, chainId),
   })
   const router = useRouter()
   const [username, setUsername] = useState(profile?.username ?? "")

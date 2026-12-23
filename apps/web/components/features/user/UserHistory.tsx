@@ -13,7 +13,7 @@ import { HoverLink } from "@/components/ui/HoverLink"
 import { Address } from "viem"
 import { explorerTxUrl } from "@/lib/chains"
 import { UserService } from "@/services/user.service"
-import { getBrowserSupabase } from "@/lib/supabase/client"
+import { loadSupabase } from "@/lib/supabase/browser"
 import { Pagination } from "@/components/ui/ServerPagination"
 import { formatWei } from "@/lib/wei"
 
@@ -88,7 +88,7 @@ export default function UserHistory({ activity: initialActivity, userAddress, ch
 
     setLoading(true)
     try {
-      const result = await UserService.getUserActivityPaginated(getBrowserSupabase(), userAddress, {
+      const result = await UserService.getUserActivityPaginated(await loadSupabase(), userAddress, {
         chainId,
         page: nextPage,
         limit: PAGE_SIZE,
