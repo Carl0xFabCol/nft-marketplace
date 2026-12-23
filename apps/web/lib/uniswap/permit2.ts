@@ -3,8 +3,9 @@
 // Uniswap takes tokens through Permit2. A token is approved there once, and from then on a
 // signature, which costs no gas, says which contract may take how much and until when.
 
-import { erc20Abi, type Address, type Hex, type PublicClient } from "viem"
+import { erc20Abi, type Address, type Hex } from "viem"
 import { permit2Abi, UNISWAP } from "./contracts"
+import type { ChainReader } from "@/lib/tx"
 
 export interface Spend {
   token: Address
@@ -46,7 +47,7 @@ export const permitTypedData = (permit: Permit, chainId: number) => ({
 }) as const
 
 /** Tokens that Permit2 cannot move yet, because their owner never approved them. */
-export async function tokensToApprove(client: PublicClient, owner: Address, spends: readonly Spend[]): Promise<Address[]> {
+export async function tokensToApprove(client: ChainReader, owner: Address, spends: readonly Spend[]): Promise<Address[]> {
   const allowances = await Promise.all(spends.map(({ token }) =>
     client.readContract({ address: token, abi: erc20Abi, functionName: "allowance", args: [owner, UNISWAP.permit2] }),
   ))
@@ -57,7 +58,7 @@ export async function tokensToApprove(client: PublicClient, owner: Address, spen
  * What is left to sign so that `spender` can take `spends`: exact amounts, and only until
  * `deadline`. Undefined when nothing is.
  */
-export async function permitToSign(client: PublicClient, owner: Address, spender: Address, spends: readonly Spend[], deadline: number): Promise<Permit | undefined> {
+export async function permitToSign(client: ChainReader, owner: Address, spender: Address, spends: readonly Spend[], deadline: number): Promise<Permit | undefined> {
   const granted = await Promise.all(spends.map(({ token }) =>
     client.readContract({ address: UNISWAP.permit2, abi: permit2Abi, functionName: "allowance", args: [owner, token, spender] }),
   ))

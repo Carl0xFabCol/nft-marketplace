@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query"
 import type { Hash, TransactionReceipt } from "viem"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { useTx } from "@/app/context/TxContext"
 import { useWriteGuard } from "@/hooks/useWriteGuard"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
@@ -20,7 +20,7 @@ export interface TransactionLabels {
  * transaction fails, for the caller to explain.
  */
 export function useTransaction() {
-  const publicClient = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const publicClient = useChainReader({ chainId: DATA_CHAIN_ID })
   const guardWrite = useWriteGuard(DATA_CHAIN_ID)
   const { addTx, updateTx, removeTx } = useTx()
   const queries = useQueryClient()

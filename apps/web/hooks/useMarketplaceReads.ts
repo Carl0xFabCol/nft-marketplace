@@ -1,7 +1,8 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import { useReadContract, usePublicClient } from "wagmi"
+import { useReadContract } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { useWallet } from "@/hooks/useWallet"
 import { MiColeccionABI, MarketplaceABI } from "@/lib/abi"
 import { useContractAddresses } from "@/hooks/useContractAddresses"
@@ -12,7 +13,7 @@ import { useContractAddresses } from "@/hooks/useContractAddresses"
  * these functions, which then stay undefined.
  */
 export function useNftStats(NFT_CONTRACT_ADDRESS: `0x${string}`, chainId: number) {
-  const client = usePublicClient({ chainId })
+  const client = useChainReader({ chainId })
   const { data, refetch } = useQuery({
     queryKey: ["nft-stats", chainId, NFT_CONTRACT_ADDRESS],
     enabled: !!client,

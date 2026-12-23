@@ -3,11 +3,12 @@
 // Finding the best way from one token to another through v4 pools, and turning it into a call to
 // the Universal Router.
 
-import { encodeAbiParameters, type Address, type Hex, type PublicClient } from "viem"
+import { encodeAbiParameters, type Address, type Hex } from "viem"
 import { quoterAbi, UNISWAP } from "./contracts"
 import { permitAbi, type SignedPermit } from "./permit2"
 import { packActions, pairsOf, poolKeysOf, type PoolState } from "./pools"
 import { isNative, NATIVE, sameAddress, TOKENS, type Token } from "./tokens"
+import type { ChainReader } from "@/lib/tx"
 
 export interface Route {
   /** One pool per hop. */
@@ -79,7 +80,7 @@ function amountAtSpot({ pools, tokens }: Route, amountIn: bigint): { amount: num
 }
 
 /** Asks the chain what each route would pay and keeps the best. Null when no pool can take the amount. */
-export async function bestQuote(client: PublicClient, routes: readonly Route[], amountIn: bigint): Promise<Quote | null> {
+export async function bestQuote(client: ChainReader, routes: readonly Route[], amountIn: bigint): Promise<Quote | null> {
   const results = await Promise.allSettled(routes.map((route) =>
     client.readContract({
       address: UNISWAP.quoter, abi: quoterAbi, functionName: "quoteExactInput",

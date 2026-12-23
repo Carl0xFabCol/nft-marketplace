@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { erc20Abi, maxUint256, type Address } from "viem"
-import { usePublicClient, useSignTypedData, useWriteContract } from "wagmi"
+import { useSignTypedData, useWriteContract } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { useTransaction, type TransactionLabels } from "@/hooks/useTransaction"
 import { useWallet } from "@/hooks/useWallet"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
@@ -23,7 +24,7 @@ export const newDeadline = () => Math.floor(Date.now() / 1000) + VALID_SECONDS
 /** What the wallet has of each token, by lowercase address. */
 export function useBalances(tokens: readonly Token[]) {
   const { address: owner } = useWallet()
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const { data } = useQuery({
     queryKey: ["token-balances", owner, tokens.map((token) => token.address).join()],
     enabled: !!owner && !!client,
@@ -41,7 +42,7 @@ export function useBalances(tokens: readonly Token[]) {
 /** Every position of the wallet. */
 export function usePositions() {
   const { address: owner } = useWallet()
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   // Finding them can take many calls, so only what they are worth is read every so often.
   const { data: ids, isError, refetch } = useQuery({
     queryKey: [UNISWAP_KEY, "position-ids", owner],
@@ -72,7 +73,7 @@ interface TokenAmount {
  * token is used, and a signature, which it returns. `onStep` hears what the wallet is asking for.
  */
 export function useSpending() {
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const { address: owner } = useWallet()
   const { writeContractAsync } = useWriteContract()
   const { signTypedDataAsync } = useSignTypedData()
@@ -112,7 +113,7 @@ export function useSpending() {
 
 /** Sends a swap to the Universal Router. */
 export function useSendSwap() {
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const { address: account } = useWallet()
   const { writeContractAsync } = useWriteContract()
   const transact = useTransaction()
@@ -128,7 +129,7 @@ export function useSendSwap() {
 
 /** Sends calls to the PositionManager, all in one transaction. */
 export function useSendPosition() {
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const { address: account } = useWallet()
   const { writeContractAsync } = useWriteContract()
   const transact = useTransaction()

@@ -7,7 +7,7 @@ import { useEnsureApproval } from "@/hooks/useEnsureApproval"
 import { HoverLink } from "@/components/ui/HoverLink"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { EmptyState } from "@/components/ui/EmptyState"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { useWallet } from "@/hooks/useWallet"
 import { Address } from "viem"
 import { UserTokenBid } from "@/types/user.types"
@@ -36,7 +36,7 @@ export default function NFTBids({ bids, chainId, owner = false, collectionAddres
   const [accepting, setAccepting] = useState(false)
   const { ensureApproval } = useEnsureApproval(chainId)
   const { addTx, updateTx, removeTx } = useTx()
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const { address, chainId: connectedChainId } = useWallet()
 
   // Sync when the server re-delivers fresh bids (e.g. router.refresh()).

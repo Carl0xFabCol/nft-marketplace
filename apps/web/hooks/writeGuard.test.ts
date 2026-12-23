@@ -16,7 +16,7 @@ vi.mock("react", async (orig) => ({ ...(await orig<typeof import("react")>()), u
 vi.mock("wagmi", () => ({
   useConfig: () => ({}),
   useWriteContract: () => ({ writeContractAsync }),
-  usePublicClient: () => undefined,
+  useClient: () => undefined,
 }))
 vi.mock("wagmi/actions", () => ({ getConnection: () => ({ chainId: wallet.chainId }) }))
 vi.mock("@marketplace/contracts/addresses", async (orig) => {

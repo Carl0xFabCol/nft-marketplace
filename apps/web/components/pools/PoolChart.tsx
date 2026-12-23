@@ -3,7 +3,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Minus, Plus } from "lucide-react"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { Change } from "@/components/ui/Change"
 import { UNISWAP_KEY } from "@/hooks/useUniswap"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
@@ -62,7 +62,7 @@ function averages(steps: readonly LiquidityStep[], from: number, height: number)
  * stone. The range is a band across both, with an edge to drag above and below.
  */
 export function PoolChart({ pool, tokens, inverted, range, onRange, line }: Props) {
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const { tickSpacing } = pool.key
   const [view, setView] = useState(() => viewOf(pool, range, line))
   const [seen, setSeen] = useState(range)

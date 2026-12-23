@@ -1,8 +1,9 @@
 // lib/uniswap/tokens.ts
-import { erc20Abi, getAddress, isAddress, zeroAddress, type Address, type PublicClient } from "viem"
+import { erc20Abi, getAddress, isAddress, zeroAddress, type Address } from "viem"
 import { getMarketContracts } from "@marketplace/contracts"
 import { nativeCurrency } from "@/lib/chains"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
+import type { ChainReader } from "@/lib/tx"
 
 export interface Token {
   address: Address
@@ -51,7 +52,7 @@ export function sortTokens<T extends { address: Address }>(a: T, b: T): [T, T] {
 const clean = (text: string, limit: number) => text.replace(/[^\x20-\x7e]/g, "").trim().slice(0, limit)
 
 /** Reads tokens by address. Those that are not ERC-20 are missing from the result. */
-export async function readTokens(client: PublicClient, addresses: readonly string[]): Promise<Token[]> {
+export async function readTokens(client: ChainReader, addresses: readonly string[]): Promise<Token[]> {
   const found = await Promise.all(addresses.map(async (text): Promise<Token | null> => {
     if (!isAddress(text)) return null
     const listed = listedToken(text)

@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/EmptyState"
 import { useTx } from "@/app/context/TxContext"
 import { waitForTxConfirmation } from "@/lib/tx"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { useWallet } from "@/hooks/useWallet"
 import { Address } from "viem"
 import { Collection, UserTokenBid } from "@/types/user.types"
@@ -31,7 +31,7 @@ interface UserTokenBidsProps {
 export default function UserTokenBids({ tokenBids, selectedCollection, batchOps, collections, userAddress, chainId }: UserTokenBidsProps) {
   const [bids, setBids] = useState(tokenBids)
   const { addTx, removeTx, updateTx } = useTx()
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const { address, chainId: connectedChainId } = useWallet()
 
   const { cancelTokenBidBatch, addToBatch, removeFromBatch, isInBatch, clearBatch } = batchOps

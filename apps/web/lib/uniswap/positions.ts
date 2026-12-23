@@ -3,12 +3,13 @@
 // Liquidity positions: NFTs of the PositionManager. It takes a list of actions and settles what
 // they add up to at the end.
 
-import { encodeAbiParameters, encodeFunctionData, type Address, type Hex, type PublicClient } from "viem"
+import { encodeAbiParameters, encodeFunctionData, type Address, type Hex } from "viem"
 import { positionManagerAbi, stateViewAbi, UNISWAP } from "./contracts"
 import { amountsForLiquidity, feesOwed, maxDeposit, minWithdrawal, type Range } from "./math"
 import { packActions, poolKeyAbi, positionSalt, readPools, type PoolKey, type PoolState } from "./pools"
 import type { SignedPermit } from "./permit2"
 import { isNative, sameAddress } from "./tokens"
+import type { ChainReader } from "@/lib/tx"
 
 export interface Position extends Range {
   id: bigint
@@ -140,7 +141,7 @@ const MAX_IDS = 1000n
  * The positions of a wallet. The contract says how many there are but not which ones, so the
  * owners are read from the newest id back until all of them are found.
  */
-export async function readPositionIds(client: PublicClient, owner: Address): Promise<bigint[]> {
+export async function readPositionIds(client: ChainReader, owner: Address): Promise<bigint[]> {
   const manager = { address: UNISWAP.positionManager, abi: positionManagerAbi } as const
   const [count, nextId] = await Promise.all([
     client.readContract({ ...manager, functionName: "balanceOf", args: [owner] }),
@@ -163,7 +164,7 @@ export async function readPositionIds(client: PublicClient, owner: Address): Pro
   return found
 }
 
-export async function readPositions(client: PublicClient, ids: readonly bigint[]): Promise<Position[]> {
+export async function readPositions(client: ChainReader, ids: readonly bigint[]): Promise<Position[]> {
   const infos = await Promise.all(ids.map((id) =>
     client.readContract({ address: UNISWAP.positionManager, abi: positionManagerAbi, functionName: "getPoolAndPositionInfo", args: [id] }),
   ))

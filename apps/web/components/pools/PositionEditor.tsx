@@ -5,14 +5,14 @@ import dynamic from "next/dynamic"
 import { usePathname, useRouter } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowRightLeft } from "lucide-react"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import ConnectWallet from "@/components/ConnectWallet"
 import { Slippage } from "@/components/swap/Slippage"
 import { Fact } from "@/components/ui/Fact"
 import { newDeadline, UNISWAP_KEY, useSendPosition, useSlippage, useSpending } from "@/hooks/useUniswap"
 import { useWallet } from "@/hooks/useWallet"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
-import { isUserRejection } from "@/lib/contractErrors"
+import { isUserRejection } from "@/lib/userRejection"
 import { UNISWAP } from "@/lib/uniswap/contracts"
 import { uniswapErrorMessage } from "@/lib/uniswap/errors"
 import { formatAmount, formatNumber, formatPercent } from "@/lib/uniswap/format"
@@ -52,7 +52,7 @@ const Q192 = 1n << 192n
 
 /** Opens a position in a pool, and creates the pool if there is none. Give it a new `key` for another pool. */
 export function PositionEditor({ tokens, tier, known, children, after }: Props) {
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const router = useRouter()
   const pathname = usePathname()
   const { address: owner, isConnected, chainId } = useWallet()
@@ -118,7 +118,7 @@ export function PositionEditor({ tokens, tier, known, children, after }: Props) 
       if (pathname === `/pools/${id}`) router.refresh()
       else router.push(`/pools/${id}`)
     } catch (reason) {
-      if (!isUserRejection(reason)) setError(uniswapErrorMessage(reason, "The deposit could not be sent. Try again."))
+      if (!isUserRejection(reason)) setError(await uniswapErrorMessage(reason, "The deposit could not be sent. Try again."))
       // The price may be what changed.
       void reading.refetch()
     } finally {

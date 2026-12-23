@@ -7,12 +7,15 @@
 // generated ABIs: a new or renamed contract error fails the typecheck until it
 // gets a message here.
 
-import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError, decodeErrorResult, type Hex } from "viem"
+import { BaseError, ContractFunctionRevertedError, decodeErrorResult, type Hex } from "viem"
 import { HypercAbi, LaunchPadAbi, MarketplaceBidsAbi, MarketplaceCoreAbi, MarketplaceRouterAbi } from "@marketplace/contracts/abis/web"
 import { FaucetAbi } from "@marketplace/contracts/abis/generated/faucet"
 import { MarketAirdropAbi, MarketTokenAbi, StakingAbi } from "@marketplace/contracts/abis/generated/market"
 import { BidAcceptanceError } from "@/lib/bidAcceptance"
 import { chainGuardErrorMessage } from "@/lib/chainGuard"
+import { isUserRejection } from "@/lib/userRejection"
+
+export { isUserRejection }
 
 type ErrorNames<T extends readonly unknown[]> = Extract<T[number], { type: "error" }> extends { name: infer N } ? N : never
 
@@ -162,7 +165,7 @@ export function contractErrorMessage(error: unknown, fallback = "The transaction
   if (error instanceof BidAcceptanceError) return error.message
 
   if (error instanceof BaseError) {
-    if (error.walk((e) => e instanceof UserRejectedRequestError)) return "You rejected the request in your wallet."
+    if (isUserRejection(error)) return "You rejected the request in your wallet."
     const name = contractErrorName(error)
     if (name) return isKnown(name) ? CONTRACT_ERROR_MESSAGES[name] : `The contract rejected the transaction (${name}).`
     if (/insufficient funds/i.test(error.details ?? error.shortMessage)) return "Your wallet balance is too low for this transaction (amount + gas)."
@@ -173,7 +176,3 @@ export function contractErrorMessage(error: unknown, fallback = "The transaction
   return fallback
 }
 
-/** True when the user cancelled in the wallet (no message needed). */
-export function isUserRejection(error: unknown): boolean {
-  return error instanceof BaseError && !!error.walk((e) => e instanceof UserRejectedRequestError)
-}

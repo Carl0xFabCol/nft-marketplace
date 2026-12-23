@@ -5,7 +5,7 @@ import dynamic from "next/dynamic"
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 import { ArrowDownUp } from "lucide-react"
 import { parseEther } from "viem"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import ConnectWallet from "@/components/ConnectWallet"
 import { TokenMark } from "@/components/ui/Emblem"
 import { Fact } from "@/components/ui/Fact"
@@ -15,7 +15,7 @@ import { rememberTokens } from "@/hooks/useRecentTokens"
 import { newDeadline, UNISWAP_KEY, useBalances, useSendSwap, useSlippage, useSpending } from "@/hooks/useUniswap"
 import { useWallet } from "@/hooks/useWallet"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
-import { isUserRejection } from "@/lib/contractErrors"
+import { isUserRejection } from "@/lib/userRejection"
 import { UNISWAP } from "@/lib/uniswap/contracts"
 import { uniswapErrorMessage } from "@/lib/uniswap/errors"
 import { formatAmount, formatNumber, formatPercent, parseAmount, toField } from "@/lib/uniswap/format"
@@ -59,7 +59,7 @@ export function SwapForm({ pair, onPair }: { pair: Pair; onPair: (pair: Pair) =>
   const [error, setError] = useState<string | null>(null)
   const [slippage] = useSlippage()
 
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const { isConnected, chainId } = useWallet()
   const balanceOf = useBalances(pair)
   const spend = useSpending()
@@ -124,7 +124,7 @@ export function SwapForm({ pair, onPair }: { pair: Pair; onPair: (pair: Pair) =>
       rememberTokens(pair)
       setText("")
     } catch (reason) {
-      if (!isUserRejection(reason)) setError(uniswapErrorMessage(reason, "The swap could not be sent. Try again."))
+      if (!isUserRejection(reason)) setError(await uniswapErrorMessage(reason, "The swap could not be sent. Try again."))
       // The price may be what changed.
       void pools.refetch()
     } finally {

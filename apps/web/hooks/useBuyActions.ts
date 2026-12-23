@@ -1,9 +1,10 @@
 "use client"
 
-import { useWriteContract, usePublicClient } from "wagmi"
-import type { PublicClient } from "viem"
+import { useWriteContract } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { MarketplaceABI } from "@/lib/abi"
 import { useWriteGuard } from "@/hooks/useWriteGuard"
+import type { ChainReader } from "@/lib/tx"
 
 export function useBuy(chainId: number) {
   const { writeContractAsync } = useWriteContract()
@@ -26,12 +27,12 @@ export function useBuy(chainId: number) {
 
 export interface UseBuyBatchResult {
   buyBatch: (collection: `0x${string}`, tokenIds: bigint[], value: bigint) => Promise<`0x${string}`>
-  publicClient: PublicClient | undefined
+  publicClient: ChainReader | undefined
 }
 
 export function useBuyBatch(chainId: number): UseBuyBatchResult {
   const { writeContractAsync } = useWriteContract()
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const guardWrite = useWriteGuard(chainId)
 
   const buyBatch = async (_collection: `0x${string}`, _tokenIds: bigint[], value: bigint) => {

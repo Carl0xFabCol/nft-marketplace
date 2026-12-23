@@ -4,9 +4,10 @@
 // reads and creates pools without hooks, in the four usual fees. A hook is code of a third party
 // that runs inside every swap, so pools with one are left out.
 
-import { concat, encodeAbiParameters, keccak256, pad, zeroAddress, type Address, type Hex, type PublicClient } from "viem"
+import { concat, encodeAbiParameters, keccak256, pad, zeroAddress, type Address, type Hex } from "viem"
 import { reservesLensAbi, positionManagerAbi, stateViewAbi, UNISWAP } from "./contracts"
 import { sameAddress, sortTokens, type Token } from "./tokens"
+import type { ChainReader } from "@/lib/tx"
 
 export interface PoolKey {
   currency0: Address
@@ -64,7 +65,7 @@ export function pairsOf(tokens: readonly Token[]): [Token, Token][] {
 }
 
 /** Reads pools by key. Those nobody has created yet are missing from the result. */
-export async function readPools(client: PublicClient, keys: readonly PoolKey[]): Promise<PoolState[]> {
+export async function readPools(client: ChainReader, keys: readonly PoolKey[]): Promise<PoolState[]> {
   const states = await Promise.all(keys.map(async (key): Promise<PoolState> => {
     const id = poolId(key)
     const [[sqrtPriceX96, tick], liquidity] = await Promise.all([
@@ -77,7 +78,7 @@ export async function readPools(client: PublicClient, keys: readonly PoolKey[]):
 }
 
 /** All the tokens a pool holds, at any price, without the fees nobody has collected. */
-export async function readReserves(client: PublicClient, key: PoolKey): Promise<[bigint, bigint]> {
+export async function readReserves(client: ChainReader, key: PoolKey): Promise<[bigint, bigint]> {
   const { coreAmount0, coreAmount1 } = await client.readContract({
     address: UNISWAP.reservesLens, abi: reservesLensAbi, functionName: "getPoolTVL", args: [UNISWAP.poolManager, key],
   })
@@ -85,7 +86,7 @@ export async function readReserves(client: PublicClient, key: PoolKey): Promise<
 }
 
 /** The key behind an id, or null if no position was ever opened in that pool. */
-export async function readPoolKey(client: PublicClient, id: Hex): Promise<PoolKey | null> {
+export async function readPoolKey(client: ChainReader, id: Hex): Promise<PoolKey | null> {
   const [currency0, currency1, fee, tickSpacing, hooks] = await client.readContract({
     address: UNISWAP.positionManager, abi: positionManagerAbi, functionName: "poolKeys", args: [id.slice(0, 52) as Hex],
   })
@@ -103,7 +104,7 @@ export interface LiquidityStep {
  * How liquidity is spread around the current price, as steps of constant liquidity.
  * `words` is how many groups of 256 usable ticks to read on each side.
  */
-export async function readLiquiditySteps(client: PublicClient, pool: PoolState, words: number): Promise<LiquidityStep[]> {
+export async function readLiquiditySteps(client: ChainReader, pool: PoolState, words: number): Promise<LiquidityStep[]> {
   const { tickSpacing } = pool.key
   const center = Math.floor(Math.floor(pool.tick / tickSpacing) / 256)
   const last = Math.floor(887272 / tickSpacing / 256)

@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from "react"
 import { Address, parseEther } from "viem"
-import { useWriteContract, useReadContracts, usePublicClient } from "wagmi"
+import { useWriteContract, useReadContracts } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { useWallet } from "@/hooks/useWallet"
 import { FaTrash } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
@@ -71,7 +72,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
   }
 
   const { writeContractAsync } = useWriteContract()
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
 
   const { data: colsData } = useReadContracts({
     contracts: collections.map((col) => ({

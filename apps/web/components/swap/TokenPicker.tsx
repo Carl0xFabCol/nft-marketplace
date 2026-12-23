@@ -4,7 +4,7 @@ import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Search } from "lucide-react"
 import { isAddress } from "viem"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { TokenMark } from "@/components/ui/Emblem"
 import { Modal } from "@/components/ui/Modal"
 import { useBalances } from "@/hooks/useUniswap"
@@ -20,7 +20,7 @@ interface Props {
 /** Loaded with next/dynamic when it opens. */
 export default function TokenPicker({ onPick, onClose }: Props) {
   const [text, setText] = useState("")
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const query = text.trim()
   const byAddress = isAddress(query, { strict: false }) && !listedToken(query)
   const { data: found, isFetching } = useQuery({

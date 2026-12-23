@@ -4,7 +4,8 @@ import { useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowUpRight } from "lucide-react"
 import { getMarketContracts } from "@marketplace/contracts"
-import { usePublicClient, useWriteContract } from "wagmi"
+import { useWriteContract } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import ConnectWallet from "@/components/ConnectWallet"
 import { Carving, TokenEmblem } from "@/components/ui/Emblem"
 import { HoverLink } from "@/components/ui/HoverLink"
@@ -26,7 +27,7 @@ const NEXT_STEPS = [
 ]
 
 export function AirdropPanel() {
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const { address: user, isConnected, chainId } = useWallet()
   const { writeContractAsync } = useWriteContract()
   const transact = useTransaction()

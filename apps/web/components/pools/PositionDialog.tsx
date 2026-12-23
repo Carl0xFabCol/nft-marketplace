@@ -6,7 +6,7 @@ import { Fact } from "@/components/ui/Fact"
 import { Modal } from "@/components/ui/Modal"
 import { newDeadline, UNISWAP_KEY, useSendPosition, useSlippage, useSpending } from "@/hooks/useUniswap"
 import { useWallet } from "@/hooks/useWallet"
-import { isUserRejection } from "@/lib/contractErrors"
+import { isUserRejection } from "@/lib/userRejection"
 import { UNISWAP } from "@/lib/uniswap/contracts"
 import { uniswapErrorMessage } from "@/lib/uniswap/errors"
 import { formatAmount } from "@/lib/uniswap/format"
@@ -35,7 +35,7 @@ export default function PositionDialog({ position, tokens, action, onClose }: Pr
       await work()
       onClose()
     } catch (reason) {
-      if (!isUserRejection(reason)) setError(uniswapErrorMessage(reason, failed))
+      if (!isUserRejection(reason)) setError(await uniswapErrorMessage(reason, failed))
       // The price may be what changed.
       void queries.invalidateQueries({ queryKey: [UNISWAP_KEY] })
     } finally {

@@ -4,7 +4,7 @@ import { useState } from "react"
 import dynamic from "next/dynamic"
 import { useQuery } from "@tanstack/react-query"
 import type { Hex } from "viem"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { PairMark } from "@/components/ui/Emblem"
 import { HoverLink } from "@/components/ui/HoverLink"
 import { Presence } from "@/components/ui/Presence"
@@ -12,7 +12,7 @@ import { Bone } from "@/components/ui/Skeleton"
 import { newDeadline, usePositions, useSendPosition } from "@/hooks/useUniswap"
 import { useWallet } from "@/hooks/useWallet"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
-import { isUserRejection } from "@/lib/contractErrors"
+import { isUserRejection } from "@/lib/userRejection"
 import { uniswapErrorMessage } from "@/lib/uniswap/errors"
 import { formatAmount, formatNumber } from "@/lib/uniswap/format"
 import { fullRange, priceAtTick, priceFromSqrt } from "@/lib/uniswap/math"
@@ -57,7 +57,7 @@ interface Props {
 
 /** The positions of the wallet, all of them or those of one pool. Nothing without a wallet. */
 export function Positions({ poolId, prices }: Props) {
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const { isConnected } = useWallet()
   const { data, isError, refetch } = usePositions()
   const [open, setOpen] = useState<{ id: bigint; action: "add" | "remove" } | null>(null)
@@ -123,7 +123,7 @@ function PositionRow({ position, tokens, linked, onOpen }: { position: Position;
     try {
       await send(encodeCollect(position, BigInt(newDeadline())), { pending: "Collecting your fees…", done: "Fees collected", failed: "The fees were not collected" })
     } catch (reason) {
-      if (!isUserRejection(reason)) setError(uniswapErrorMessage(reason, "The fees could not be collected. Try again."))
+      if (!isUserRejection(reason)) setError(await uniswapErrorMessage(reason, "The fees could not be collected. Try again."))
     } finally {
       setBusy(false)
     }

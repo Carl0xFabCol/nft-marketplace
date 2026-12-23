@@ -1,5 +1,8 @@
 import type { PublicClient, TransactionReceipt } from "viem"
 
+/** The reads of the chain that the app makes. Both the client of the browser and those of the server do them. */
+export type ChainReader = Pick<PublicClient, "call" | "getBalance" | "getCode" | "multicall" | "readContract" | "simulateContract" | "waitForTransactionReceipt">
+
 /**
  * Waits until a transaction is mined and verifies it did not revert.
  *
@@ -9,7 +12,7 @@ import type { PublicClient, TransactionReceipt } from "viem"
  * its success/error state instead of hanging on "loading".
  */
 export async function waitForTxConfirmation(
-  publicClient: PublicClient | undefined,
+  publicClient: ChainReader | undefined,
   hash: `0x${string}`,
 ): Promise<TransactionReceipt> {
   if (!publicClient) throw new Error("Public client is not available")

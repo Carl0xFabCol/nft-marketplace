@@ -1,9 +1,10 @@
 "use client"
 
-import { useWriteContract, usePublicClient } from "wagmi"
-import type { PublicClient } from "viem"
+import { useWriteContract } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { MarketplaceABI } from "@/lib/abi"
 import { useWriteGuard } from "@/hooks/useWriteGuard"
+import type { ChainReader } from "@/lib/tx"
 
 export function useCancelList(chainId: number) {
   const { writeContractAsync } = useWriteContract()
@@ -25,12 +26,12 @@ export function useCancelList(chainId: number) {
 
 export interface UseCancelListBatchResult {
   cancelListBatch: (collections: `0x${string}`[], tokenIds: bigint[]) => Promise<`0x${string}`>
-  publicClient: PublicClient | undefined
+  publicClient: ChainReader | undefined
 }
 
 export function useCancelListBatch(chainId: number): UseCancelListBatchResult {
   const { writeContractAsync } = useWriteContract()
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const guardWrite = useWriteGuard(chainId)
 
   const cancelListBatch = async (_collections: `0x${string}`[], _tokenIds: bigint[]) => {

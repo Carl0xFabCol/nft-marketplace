@@ -4,7 +4,7 @@ import { useState } from "react"
 import dynamic from "next/dynamic"
 import { useQuery } from "@tanstack/react-query"
 import { ChevronDown } from "lucide-react"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { TokenMark } from "@/components/ui/Emblem"
 import { Presence } from "@/components/ui/Presence"
 import { UNISWAP_KEY } from "@/hooks/useUniswap"
@@ -20,7 +20,7 @@ export function NewPosition({ a = NATIVE, b = MARKET }: { a?: Token; b?: Token }
   const [pair, setPair] = useState<[Token, Token | undefined]>([a, b && sameAddress(a.address, b.address) ? undefined : b])
   const [tier, setTier] = useState<(typeof FEE_TIERS)[number]>(FEE_TIERS[2])
   const [picking, setPicking] = useState<0 | 1 | null>(null)
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
 
   const tokens = pair[1] ? sortTokens(pair[0], pair[1]) : null
   const { data: existing } = useQuery({

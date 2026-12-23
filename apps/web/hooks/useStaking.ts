@@ -3,7 +3,8 @@
 import { useQuery } from "@tanstack/react-query"
 import type { Address } from "viem"
 import { getMarketContracts } from "@marketplace/contracts"
-import { useConfig, usePublicClient, useWriteContract } from "wagmi"
+import { useConfig, useWriteContract } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { getConnection } from "wagmi/actions"
 import { useContractAddresses } from "@/hooks/useContractAddresses"
 import { useTransaction } from "@/hooks/useTransaction"
@@ -17,7 +18,7 @@ const TOKEN_ADDRESS = getMarketContracts(DATA_CHAIN_ID)?.token
 
 /** The staking contract, the fees on their way to it and what the wallet has in it. */
 export function useStaking() {
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const { address: user } = useWallet()
   const { MARKETPLACE_CONTRACT_ADDRESS: router, LAUNCHPAD_CONTRACT_ADDRESS: launchpad } = useContractAddresses(DATA_CHAIN_ID)
 
@@ -65,7 +66,7 @@ export type StakingState = NonNullable<ReturnType<typeof useStaking>["data"]>
 
 /** Everything that can be done in the staking contract. Each one ends when it is mined. */
 export function useStakingActions() {
-  const client = usePublicClient({ chainId: DATA_CHAIN_ID })
+  const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const config = useConfig()
   const { writeContractAsync } = useWriteContract()
   const { LAUNCHPAD_CONTRACT_ADDRESS: launchpad } = useContractAddresses(DATA_CHAIN_ID)
