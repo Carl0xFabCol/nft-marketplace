@@ -26,8 +26,8 @@ The contracts are already deployed and verified (see the README). No secret is c
    | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API → URL |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the `anon` key |
    | `SUPABASE_SERVICE_ROLE_KEY` | the `service_role` key (server-only; never prefix it with `NEXT_PUBLIC_`) |
-   | `RPC_URL` | a Sepolia RPC for the footer's chain-head read, e.g. `https://sepolia.gateway.tenderly.co` (optional; defaults to the public RPC) |
-   | `NEXT_PUBLIC_PINATA_GATEWAY`, `NEXT_PUBLIC_PINATA_GATEWAY_KEY` | optional; a dedicated IPFS gateway |
+   | `RPC_URL` | a Sepolia RPC for the reads of the server: the footer, swap and pools, e.g. `https://sepolia.gateway.tenderly.co` (optional; defaults to the public ones) |
+   | `NEXT_PUBLIC_PINATA_GATEWAY`, `NEXT_PUBLIC_PINATA_GATEWAY_KEY` | optional; a dedicated IPFS gateway. The image optimizer reads from it, so set them before the build |
 
 4. Deploy. Then check:
    ```bash
