@@ -174,7 +174,7 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
 @media (max-width: 680px) {
   .frame { width: 92% }
   .brand { font-size: 15px; gap: 8px }
-  .brand svg { width: 23px; height: 25px }
+  .brand svg { width: 24px; height: 24px }
   .mast-inner { gap: 10px }
   .wallet button { padding-inline: 11px; font-size: 12px; min-height: 37px }
   .wallet button svg { display: none }

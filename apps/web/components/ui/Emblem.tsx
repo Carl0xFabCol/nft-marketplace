@@ -1,11 +1,13 @@
 import type { ReactNode } from "react"
+import { LOGO_DETAILED, LOGO_SMALL } from "@/lib/logo"
 import type { Token } from "@/lib/uniswap/tokens"
+
+const logo = (d: string) => <path fillRule="evenodd" transform="translate(23.800 21.500) scale(.82)" d={d} />
 
 /** Drawn in a box of 100 x 100, in one color: the light does the rest. */
 const GLYPHS: Record<string, ReactNode> = {
   ETH: <path d="M50 16 72 52 50 65 28 52ZM50 71 72 58 50 88 28 58Z" />,
-  // The logo, as in Brand.tsx.
-  MARKET: <path transform="translate(25.4 21) scale(.82)" d="M30 0 60 15V21H0V15ZM5 26H21V34H39V26H55V57H59V64H39V51A9 9 0 0 0 21 51V64H1V57H5Z" />,
+  MARKET: logo(LOGO_SMALL),
   LINK: <path fillRule="evenodd" d="M50 18 78 34V66L50 82 22 66V34ZM50 31 33.500 40.500V59.500L50 69 66.500 59.500V40.500Z" />,
   USDC: <Letter>$</Letter>,
   EURC: <Letter>€</Letter>,
@@ -60,7 +62,9 @@ function Carved({ children, coin = false }: { children: ReactNode; coin?: boolea
 }
 
 /** A token as a carved coin. */
-export const TokenEmblem = ({ token }: { token: Pick<Token, "symbol"> }) => <Carved coin>{glyphOf(token)}</Carved>
+export const TokenEmblem = ({ token }: { token: Pick<Token, "symbol"> }) => (
+  <Carved coin>{token.symbol === "MARKET" ? logo(LOGO_DETAILED) : glyphOf(token)}</Carved>
+)
 
 export const Emblem = ({ name }: { name: keyof typeof EMBLEMS }) => <Carved>{EMBLEMS[name]}</Carved>
 
