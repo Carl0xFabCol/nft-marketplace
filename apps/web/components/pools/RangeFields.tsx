@@ -2,16 +2,21 @@
 
 import { useState } from "react"
 import { Minus, Plus } from "lucide-react"
-import { formatNumber } from "@/lib/uniswap/format"
+import { formatNumber, formatPercent } from "@/lib/uniswap/format"
 import { fullRange, priceAtTick, tickAtPrice, usableTick, type Range } from "@/lib/uniswap/math"
 import type { Token } from "@/lib/uniswap/tokens"
+import { priceUnit } from "./price"
 
-const PRESETS = [
-  { label: "±5%", part: 0.05 },
-  { label: "±10%", part: 0.1 },
-  { label: "±25%", part: 0.25 },
-  { label: "±50%", part: 0.5 },
-]
+export type Preset = "whole" | "wide" | "balanced" | "narrow"
+
+/** How far each range goes from the price, by tick spacing: the lower the fee, the steadier the pair should be. */
+const REACH: Record<number, Record<Exclude<Preset, "whole">, number> | undefined> = {
+  1: { wide: .1, balanced: .05, narrow: .01 },
+  10: { wide: .2, balanced: .1, narrow: .03 },
+  60: { wide: .5, balanced: .25, narrow: .1 },
+  200: { wide: .75, balanced: .5, narrow: .2 },
+}
+const reachOf = (tickSpacing: number) => REACH[tickSpacing] ?? REACH[60]!
 
 /** The range that goes `part` below and above the current price, read the way round it is shown. */
 export function rangeAround(tick: number, part: number, tickSpacing: number, inverted: boolean): Range {
@@ -23,15 +28,48 @@ export function rangeAround(tick: number, part: number, tickSpacing: number, inv
   return tickLower < tickUpper ? { tickLower, tickUpper } : { tickLower: tickLower - tickSpacing, tickUpper: tickUpper + tickSpacing }
 }
 
-export function wholeRange(tickSpacing: number): Range {
+export function presetRange(preset: Preset, tick: number, tickSpacing: number, inverted: boolean): Range {
+  if (preset !== "whole") return rangeAround(tick, reachOf(tickSpacing)[preset], tickSpacing, inverted)
   const [tickLower, tickUpper] = fullRange(tickSpacing)
   return { tickLower, tickUpper }
 }
 
-const same = (a: Range, b: Range) => a.tickLower === b.tickLower && a.tickUpper === b.tickUpper
+interface PresetsProps {
+  tickSpacing: number
+  /** Null for a range of one's own. */
+  chosen: Preset | null
+  onChoose: (preset: Preset) => void
+  /** What the range would earn in a year, or null when it is not known. */
+  aprOf: (preset: Preset) => number | null
+  /** False where there is no chart to drag. */
+  chart: boolean
+}
 
-interface Props {
-  tick: number
+/** The usual ranges, from the widest, with what each one earns. */
+export function RangePresets({ tickSpacing, chosen, onChoose, aprOf, chart }: PresetsProps) {
+  const reach = reachOf(tickSpacing)
+  const presets: { preset: Preset; name: string; about: string }[] = [
+    { preset: "whole", name: "Every price", about: "Never stops earning" },
+    { preset: "wide", name: "Wide", about: `±${reach.wide * 100}%` },
+    { preset: "balanced", name: "Balanced", about: `±${reach.balanced * 100}%` },
+    { preset: "narrow", name: "Narrow", about: `±${reach.narrow * 100}%` },
+  ]
+  return (
+    <div className="presets" role="group" aria-label="Price range">
+      {presets.map(({ preset, name, about }) => {
+        const apr = aprOf(preset)
+        return (
+          <button key={preset} type="button" aria-pressed={chosen === preset} onClick={() => onChoose(preset)}>
+            <b>{name}</b><span>{about}</span>{apr !== null && <small>Est. APR {formatPercent(apr)}</small>}
+          </button>
+        )
+      })}
+      <p data-on={chosen === null ? "" : undefined}><b>Your own</b><span>{chart ? "Drag the edges on the chart" : "Type the two prices"}</span></p>
+    </div>
+  )
+}
+
+interface FieldsProps {
   tickSpacing: number
   tokens: readonly [Token, Token]
   inverted: boolean
@@ -39,8 +77,8 @@ interface Props {
   onChange: (range: Range) => void
 }
 
-/** The prices between which the liquidity works, from a preset or typed. */
-export function RangeFields({ tick, tickSpacing, tokens, inverted, range, onChange }: Props) {
+/** The two prices of the range, to type them. */
+export function RangeFields({ tickSpacing, tokens, inverted, range, onChange }: FieldsProps) {
   const [min, max] = fullRange(tickSpacing)
   const sides: { label: string; side: keyof Range }[] = [
     { label: "Lowest price", side: inverted ? "tickUpper" : "tickLower" },
@@ -52,29 +90,20 @@ export function RangeFields({ tick, tickSpacing, tokens, inverted, range, onChan
   }
 
   return (
-    <div className="grid gap-4">
-      <div className="choices" role="group" aria-label="Price range">
-        <button type="button" aria-pressed={same(range, wholeRange(tickSpacing))} onClick={() => onChange(wholeRange(tickSpacing))}>Every price</button>
-        {PRESETS.map(({ label, part }) => {
-          const preset = rangeAround(tick, part, tickSpacing, inverted)
-          return <button key={label} type="button" aria-pressed={same(range, preset)} onClick={() => onChange(preset)}>{label}</button>
-        })}
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        {sides.map(({ label, side }) => {
-          const up = inverted ? -1 : 1
-          return (
-            <PriceField
-              // A new field when the range changes elsewhere, to show the new price.
-              key={`${side}${range[side]}`} label={label}
-              price={range[side] <= min ? (inverted ? Infinity : 0) : range[side] >= max ? (inverted ? 0 : Infinity) : pricesAt(range[side], tokens, inverted)}
-              unit={inverted ? `${tokens[0].symbol} per ${tokens[1].symbol}` : `${tokens[1].symbol} per ${tokens[0].symbol}`}
-              onStep={(direction) => move(side, range[side] + direction * up * tickSpacing)}
-              onPrice={(price) => move(side, tickAtPrice(inverted ? 1 / price : price, tokens[0].decimals, tokens[1].decimals))}
-            />
-          )
-        })}
-      </div>
+    <div className="grid grid-cols-2 gap-3">
+      {sides.map(({ label, side }) => {
+        const up = inverted ? -1 : 1
+        return (
+          <PriceField
+            // A new field when the range changes elsewhere, to show the new price.
+            key={`${side}${range[side]}`} label={label}
+            price={range[side] <= min ? (inverted ? Infinity : 0) : range[side] >= max ? (inverted ? 0 : Infinity) : pricesAt(range[side], tokens, inverted)}
+            unit={priceUnit(tokens, inverted)}
+            onStep={(direction) => move(side, range[side] + direction * up * tickSpacing)}
+            onPrice={(price) => move(side, tickAtPrice(inverted ? 1 / price : price, tokens[0].decimals, tokens[1].decimals))}
+          />
+        )
+      })}
     </div>
   )
 }

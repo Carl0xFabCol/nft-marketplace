@@ -1,27 +1,20 @@
-import { TokenMark } from "@/components/ui/Emblem"
-import { formatAmount } from "@/lib/uniswap/format"
+import type { ReactNode } from "react"
+import { AmountSlab } from "@/components/swap/AmountSlab"
 import type { Deposit } from "./useDeposit"
 
-/** One field per token. Typing in one fills in the other. */
-export function DepositFields({ deposit, disabled = false }: { deposit: Deposit; disabled?: boolean }) {
+/** One slab per token. Typing in one fills in the other. `aside` goes at the top of the first. */
+export function DepositFields({ deposit, disabled = false, aside }: { deposit: Deposit; disabled?: boolean; aside?: ReactNode }) {
   return (
-    <div className="grid gap-3">
-      {deposit.fields?.map(({ token, taken, text, balance, type, typeAll }) => taken ? (
-        <div key={token.address}>
-          <label className="field min-h-[58px]!">
-            <TokenMark token={token} />
+    <div className="grid gap-[10px]">
+      {deposit.fields?.map(({ token, taken, text, balance, type, usePart }, i) => (
+        <AmountSlab key={token.address} title="You deposit" token={token} balance={taken ? balance : undefined} disabled={disabled} onPart={taken ? usePart : undefined} aside={i === 0 && aside}>
+          {taken ? (
             <input
-              className="text-xl font-medium" inputMode="decimal" autoComplete="off" placeholder="0" aria-label={`Amount of ${token.symbol}`}
-              value={text} disabled={disabled} maxLength={40} onChange={(e) => type(e.target.value)}
+              className="figure" inputMode="decimal" autoComplete="off" placeholder="0" aria-label={`Amount of ${token.symbol} to deposit`}
+              value={text} maxLength={40} onChange={(e) => type(e.target.value)}
             />
-            <span className="text-(--muted)">{token.symbol}</span>
-          </label>
-          {balance !== undefined && (
-            <p className="note mt-1 text-right">Balance {formatAmount(balance, token.decimals)} <button type="button" className="quiet ml-1" disabled={disabled} onClick={typeAll}>Max</button></p>
-          )}
-        </div>
-      ) : (
-        <p className="note" key={token.address}>At this price, the range you chose does not take {token.symbol}.</p>
+          ) : <p className="note">At this price, the range you chose does not take {token.symbol}.</p>}
+        </AmountSlab>
       ))}
     </div>
   )

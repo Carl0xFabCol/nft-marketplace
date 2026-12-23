@@ -48,7 +48,10 @@ export function useDeposit(tokens: Tokens | null, sqrtPriceX96: bigint | null, r
       text: i === side ? text : other > 0n ? toField(other, token.decimals, 6) : "",
       balance: balanceOf(token),
       type: (value: string) => setTyped({ side: i as 0 | 1, text: value }),
-      typeAll: () => setTyped({ side: i as 0 | 1, text: toField(spendable?.[i] ?? 0n, token.decimals) }),
+      usePart: (percent: number) => {
+        const [part, most] = [((balanceOf(token) ?? 0n) * BigInt(percent)) / 100n, spendable?.[i] ?? 0n]
+        setTyped({ side: i as 0 | 1, text: toField(part < most ? part : most, token.decimals) })
+      },
     })),
     clear: () => setTyped({ side: 0, text: "" }),
   }

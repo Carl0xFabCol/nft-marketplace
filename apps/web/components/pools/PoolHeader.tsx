@@ -1,43 +1,36 @@
-import { ArrowRightLeft } from "lucide-react"
-import { HoverLink } from "@/components/ui/HoverLink"
+import { ChevronRight } from "lucide-react"
 import { PairMark } from "@/components/ui/Emblem"
-import { NativeSymbol } from "@/components/ui/NativeSymbol"
+import { HoverLink } from "@/components/ui/HoverLink"
 import { Bone } from "@/components/ui/Skeleton"
-import { formatNumber } from "@/lib/uniswap/format"
+import { formatNumber, formatPercent } from "@/lib/uniswap/format"
 import { feeLabel } from "@/lib/uniswap/pools"
-import { pairPath } from "@/lib/uniswap/tokens"
+import { feesOf } from "@/lib/uniswap/trades"
 import type { PoolSummary } from "@/services/pools.service"
-import { Eth, readablePrice } from "./PoolTable"
+import { Eth } from "./Eth"
+import { TradedFigure } from "./TradedFigure"
 
 /** null while it loads. */
 export function PoolHeader({ pool }: { pool: PoolSummary | null }) {
-  if (!pool) {
-    return (
-      <header className="market-overview pool-head">
-        <div><h1><Bone>ETH / USDC</Bone></h1><p><Bone>Uniswap v4 pool with a 0.3% fee</Bone></p></div>
-        <dl>{["Price", "Liquidity", "24h volume"].map((label) => <div key={label}><dt>{label}</dt><dd><Bone>000.0 ETH</Bone></dd></div>)}</dl>
-      </header>
-    )
-  }
-  const { tokens, price, reserves, value, volume, key } = pool
-  const shown = readablePrice(price, tokens)
+  const name = pool ? `${pool.tokens[0].symbol} / ${pool.tokens[1].symbol}` : <Bone>ETH / USDC</Bone>
   return (
-    <header className="market-overview pool-head">
-      <div>
-        <h1><PairMark tokens={tokens} /> {tokens[0].symbol} / {tokens[1].symbol}</h1>
-        <p>
-          Uniswap v4 pool with a {feeLabel(key.fee)} fee
-          <HoverLink className="quiet ml-4" href={`/swap/${pairPath(...tokens)}`}><ArrowRightLeft size={14} className="inline mr-1" />Swap</HoverLink>
-        </p>
-      </div>
-      <dl>
-        <div><dt>Price</dt><dd>{formatNumber(shown.value)}<small>{shown.unit}</small></dd></div>
+    <>
+      <nav className="crumbs" aria-label="Where you are"><HoverLink href="/pools">Pools</HoverLink><ChevronRight size={14} /><span>{name}</span></nav>
+      <header className="market-overview figures pool-head">
         <div>
-          <dt>Liquidity</dt>
-          <dd><Eth amount={value} /><small>{formatNumber(reserves[0])} {tokens[0].symbol} and {formatNumber(reserves[1])} {tokens[1].symbol}</small></dd>
+          <h1>{pool && <PairMark tokens={pool.tokens} />} {name}</h1>
+          <p>{pool ? `Uniswap v4 pool with a ${feeLabel(pool.key.fee)} fee` : <Bone>Uniswap v4 pool with a 0.3% fee</Bone>}</p>
         </div>
-        <div><dt>24h volume</dt><dd><Eth amount={volume} />{volume !== null && <small>{formatNumber((volume * key.fee) / 1_000_000)} <NativeSymbol /> in fees</small>}</dd></div>
-      </dl>
-    </header>
+        {pool ? (
+          <dl>
+            <div><dt>Liquidity</dt><dd><Eth amount={pool.value} /><small>{formatNumber(pool.reserves[0])} {pool.tokens[0].symbol} and {formatNumber(pool.reserves[1])} {pool.tokens[1].symbol}</small></dd></div>
+            <TradedFigure label="Volume" traded={pool.volume} />
+            <TradedFigure label="Fees" traded={feesOf(pool.volume, pool.key.fee)} />
+            <div><dt>Pool APR</dt><dd>{pool.apr === null ? "—" : formatPercent(pool.apr)}<small>To all its liquidity</small></dd></div>
+          </dl>
+        ) : (
+          <dl>{["Liquidity", "Volume", "Fees", "Pool APR"].map((label) => <div key={label}><dt>{label}</dt><dd><Bone>000.0 ETH</Bone><small /></dd></div>)}</dl>
+        )}
+      </header>
+    </>
   )
 }

@@ -1,15 +1,16 @@
 import "../../bays.css"
+import "../../swap.css"
 import "../../pools.css"
-import { PoolsHead, PoolsOverview, PoolTableSkeleton } from "@/components/pools/PoolTable"
-import { PageLoadingMark } from "@/components/ui/PageLoadingMark"
+import { ExplorerSkeleton } from "@/components/pools/ExplorerSkeleton"
+import { PoolsOverview } from "@/components/pools/PoolsOverview"
+import { LoadingMark } from "@/components/ui/Skeleton"
 
 export default function Loading() {
   return (
     <section className="frame discover">
-      <PoolsOverview pools={null} />
-      <PoolsHead />
-      <PoolTableSkeleton />
-      <PageLoadingMark label="Loading pools" />
+      <PoolsOverview market={null} />
+      <ExplorerSkeleton />
+      <LoadingMark label="Loading pools" />
     </section>
   )
 }

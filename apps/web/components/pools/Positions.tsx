@@ -19,6 +19,7 @@ import { fullRange, priceAtTick, priceFromSqrt } from "@/lib/uniswap/math"
 import { feeLabel } from "@/lib/uniswap/pools"
 import { encodeCollect, type Position } from "@/lib/uniswap/positions"
 import { isNative, readTokens, sameAddress, type Token } from "@/lib/uniswap/tokens"
+import { Eth } from "./Eth"
 import type { Tokens } from "./useDeposit"
 
 const PositionDialog = dynamic(() => import("./PositionDialog"), { ssr: false })
@@ -38,8 +39,24 @@ function rangeText({ pool, tickLower, tickUpper }: Position, [token0, token1]: T
 
 const isInRange = ({ pool, tickLower, tickUpper }: Position) => pool.tick >= tickLower && pool.tick < tickUpper
 
+/** Two amounts in ETH, or null when neither token has a price. One of them is enough: the pool says the other. */
+function inEth({ pool }: Position, tokens: Tokens, amounts: readonly [bigint, bigint], prices: Record<string, number>) {
+  const price = priceFromSqrt(pool.sqrtPriceX96, tokens[0].decimals, tokens[1].decimals)
+  const [price0, price1] = tokens.map(({ address }): number | undefined => prices[address])
+  const worth0 = price0 ?? (price1 === undefined ? undefined : price1 * price)
+  if (worth0 === undefined) return null
+  return (Number(amounts[0]) / 10 ** tokens[0].decimals + Number(amounts[1]) / 10 ** tokens[1].decimals / price) * worth0
+}
+
+interface Props {
+  /** Only those of this pool. */
+  poolId?: Hex
+  /** ETH for one of each token, by address. */
+  prices: Record<string, number>
+}
+
 /** The positions of the wallet, all of them or those of one pool. Nothing without a wallet. */
-export function Positions({ poolId }: { poolId?: Hex }) {
+export function Positions({ poolId, prices }: Props) {
   const client = usePublicClient({ chainId: DATA_CHAIN_ID })
   const { isConnected } = useWallet()
   const { data, isError, refetch } = usePositions()
@@ -57,9 +74,20 @@ export function Positions({ poolId }: { poolId?: Hex }) {
 
   if (!isConnected) return null
   const chosen = positions?.find(({ id }) => id === open?.id)
+  const tokensOf = ({ pool }: Position): Tokens => [tokenAt(pool.key.currency0), tokenAt(pool.key.currency1)]
+  const known = positions?.length && tokens ? positions : null
+  const total = (pick: (position: Position) => [bigint, bigint]) => known?.reduce<number | null>((sum, position) => {
+    const value = inEth(position, tokensOf(position), pick(position), prices)
+    return sum === null || value === null ? null : sum + value
+  }, 0) ?? null
   return (
     <section className="positions" aria-label="Your positions">
       <h2>Your positions</h2>
+      <dl className="holding">
+        <div><dt>Worth</dt><dd><Eth amount={total(({ amounts }) => amounts)} /></dd></div>
+        <div><dt>Fees to collect</dt><dd><Eth amount={total(({ fees }) => fees)} /></dd></div>
+        <div><dt>In range</dt><dd>{known ? `${known.filter(isInRange).length} of ${known.length}` : "—"}</dd></div>
+      </dl>
       {isError ? <p className="note">They could not be read. <button className="quiet" onClick={() => refetch()}>Try again</button></p>
         : !data || (addresses.length > 0 && !tokens) ? <PositionSkeleton />
         : positions?.length ? positions.map((position) => (
@@ -67,14 +95,14 @@ export function Positions({ poolId }: { poolId?: Hex }) {
             key={position.id.toString()} position={position}
             // Pools with a hook have no page here.
             linked={!poolId && isNative(position.pool.key.hooks)}
-            tokens={[tokenAt(position.pool.key.currency0), tokenAt(position.pool.key.currency1)]}
+            tokens={tokensOf(position)}
             onOpen={(action) => setOpen({ id: position.id, action })}
           />
         ))
-        : <p className="note">{poolId ? "You have nothing in this pool yet." : "You have none yet. Open one in any pool below, or create your own."}</p>}
+        : <p className="note">{poolId ? "You have nothing in this pool yet. Your deposit will show up here, with the fees it earns." : "You have none yet. Open one in any of these pools, or create your own."}</p>}
       <Presence>
         {open && chosen && (
-          <PositionDialog position={chosen} action={open.action} tokens={[tokenAt(chosen.pool.key.currency0), tokenAt(chosen.pool.key.currency1)]} onClose={() => setOpen(null)} />
+          <PositionDialog position={chosen} action={open.action} tokens={tokensOf(chosen)} onClose={() => setOpen(null)} />
         )}
       </Presence>
     </section>

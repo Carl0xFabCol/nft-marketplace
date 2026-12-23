@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, type ReactNode } from "react"
+import dynamic from "next/dynamic"
 import { usePathname, useRouter } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import { ArrowRightLeft } from "lucide-react"
@@ -15,26 +16,42 @@ import { isUserRejection } from "@/lib/contractErrors"
 import { UNISWAP } from "@/lib/uniswap/contracts"
 import { uniswapErrorMessage } from "@/lib/uniswap/errors"
 import { formatAmount, formatNumber, formatPercent } from "@/lib/uniswap/format"
-import { maxDeposit, priceFromSqrt, sqrtPriceFromText, tickAtSqrtPrice, type Range } from "@/lib/uniswap/math"
-import { poolId, poolKey, readPools } from "@/lib/uniswap/pools"
+import { maxDeposit, priceFromSqrt, rangeApr, sqrtPriceFromText, tickAtSqrtPrice, type Range } from "@/lib/uniswap/math"
+import { poolId, poolKey, readPools, type PoolState } from "@/lib/uniswap/pools"
 import { encodeMint } from "@/lib/uniswap/positions"
+import type { PricePoint } from "@/lib/uniswap/trades"
 import { DepositFields } from "./DepositFields"
-import { LiquidityChart } from "./LiquidityChart"
-import { RangeFields, wholeRange } from "./RangeFields"
+import { PoolChart } from "./PoolChart"
+import { priceUnit } from "./price"
+import { presetRange, RangeFields, RangePresets, type Preset } from "./RangeFields"
 import { useDeposit, type Tokens } from "./useDeposit"
+
+const PoolSwap = dynamic(() => import("./PoolSwap"), { ssr: false, loading: () => <p className="note min-h-[420px]">Loading…</p> })
+
+/** What the server knows of a pool. */
+export interface KnownPool {
+  state: PoolState
+  /** Epoch ms. */
+  readAt: number
+  yearlyFees: number | null
+  line: PricePoint[]
+}
 
 interface Props {
   /** In the order of the pool. Null until both are chosen. */
   tokens: Tokens | null
   tier: { fee: number; tickSpacing: number }
+  known?: KnownPool
   /** What comes before the range, as the choice of the tokens. */
   children?: ReactNode
+  /** What comes after it. */
+  after?: ReactNode
 }
 
 const Q192 = 1n << 192n
 
 /** Opens a position in a pool, and creates the pool if there is none. Give it a new `key` for another pool. */
-export function PositionEditor({ tokens, tier, children }: Props) {
+export function PositionEditor({ tokens, tier, known, children, after }: Props) {
   const client = usePublicClient({ chainId: DATA_CHAIN_ID })
   const router = useRouter()
   const pathname = usePathname()
@@ -43,35 +60,45 @@ export function PositionEditor({ tokens, tier, children }: Props) {
   const spend = useSpending()
   const send = useSendPosition()
 
+  const [swapping, setSwapping] = useState(false)
   const [turned, setTurned] = useState<boolean | null>(null)
   const [startText, setStartText] = useState("")
-  const [chosen, setChosen] = useState<Range | null>(null)
+  const [chosen, setChosen] = useState<{ range: Range; preset: Preset | null } | null>(null)
   const [step, setStep] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  const { tickSpacing } = tier
   const key = tokens && poolKey(tokens[0], tokens[1], tier)
   const id = key && poolId(key)
   const reading = useQuery({
     queryKey: [UNISWAP_KEY, "pool", id],
     enabled: !!client && !!key,
     refetchInterval: 15_000,
-    queryFn: async () => (await readPools(client!, [key!]))[0] ?? null,
+    initialData: known?.state,
+    initialDataUpdatedAt: known?.readAt,
+    queryFn: async (): Promise<PoolState | null> => (await readPools(client!, [key!]))[0] ?? null,
   })
   const pool = reading.data
   const isNew = pool === null
 
   // By default, the way round that gives a price above one.
   const inverted = turned ?? (!!pool && !!tokens && priceFromSqrt(pool.sqrtPriceX96, tokens[0].decimals, tokens[1].decimals) < 1)
+  // Set once, so that the range stays where it is while the price moves.
+  if (!chosen && pool) setChosen({ range: presetRange("wide", pool.tick, tickSpacing, inverted), preset: "wide" })
+
   const typedPrice = isNew && tokens ? sqrtPriceFromText(startText.replace(",", "."), tokens[inverted ? 1 : 0].decimals, tokens[inverted ? 0 : 1].decimals) : null
   const sqrtPriceX96 = pool?.sqrtPriceX96 ?? (typedPrice && inverted ? Q192 / typedPrice : typedPrice)
   const tick = pool?.tick ?? (sqrtPriceX96 ? tickAtSqrtPrice(sqrtPriceX96) : null)
-  const range = chosen ?? wholeRange(tier.tickSpacing)
+  const range = chosen?.range ?? presetRange("whole", 0, tickSpacing, inverted)
   const deposit = useDeposit(tokens, sqrtPriceX96, range)
   const { amounts, liquidity, missing } = deposit
 
   const outside = tick !== null && (tick < range.tickLower || tick >= range.tickUpper)
   const [base, quote] = tokens ? (inverted ? [tokens[1], tokens[0]] : tokens) : []
-  const price = tokens && sqrtPriceX96 ? priceFromSqrt(sqrtPriceX96, tokens[0].decimals, tokens[1].decimals) : null
+  const setRange = (next: Range) => setChosen({ range: next, preset: null })
+  /** With `added` liquidity on top of what there is to share the fees with. */
+  const aprOf = (of: Range, added = 0) => (pool && known && known.yearlyFees !== null ? rangeApr(pool.sqrtPriceX96, of, known.yearlyFees, Number(pool.liquidity) + added) : null)
+  const apr = aprOf(range, Number(liquidity))
 
   const submit = async () => {
     if (!tokens || !key || !id || !owner || !sqrtPriceX96 || liquidity === 0n) return
@@ -109,12 +136,12 @@ export function PositionEditor({ tokens, tier, children }: Props) {
   else if (missing) label = `Not enough ${missing.symbol}`
 
   return (
-    <form className="pool-grid" onSubmit={(e) => { e.preventDefault(); if (ready) void submit() }}>
-      <div className="grid gap-9 content-start min-w-0">
+    <div className="pool-grid">
+      <div className="pool-main">
         {children}
         {tokens && isNew && base && quote && (
           <section className="grid gap-3">
-            <h2 className="text-2xl">Starting price</h2>
+            <h2>Starting price</h2>
             <p className="note max-w-[60ch]">This pool does not exist yet, so you decide its price. Both amounts you deposit should be worth the same: if the price is off, the first trader keeps the difference.</p>
             <label className="field min-h-[58px]! max-w-[520px]">
               <span className="whitespace-nowrap">1 {base.symbol} =</span>
@@ -125,39 +152,58 @@ export function PositionEditor({ tokens, tier, children }: Props) {
           </section>
         )}
         {tokens && tick !== null && (
-          <section className="grid gap-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl">Price range</h2>
+          <section className="range">
+            <header>
+              <h2>Price range</h2>
               {pool && (
                 <div className="period" role="group" aria-label="How to read prices">
-                  <button type="button" aria-pressed={!inverted} onClick={() => setTurned(false)}>{tokens[1].symbol} per {tokens[0].symbol}</button>
-                  <button type="button" aria-pressed={inverted} onClick={() => setTurned(true)}>{tokens[0].symbol} per {tokens[1].symbol}</button>
+                  {[false, true].map((way) => <button key={String(way)} type="button" aria-pressed={inverted === way} onClick={() => setTurned(way)}>{priceUnit(tokens, way)}</button>)}
                 </div>
               )}
-            </div>
-            <p className="note max-w-[60ch]">Your liquidity earns fees while the price is inside this range. A narrower one earns more with the same money, and stops sooner.</p>
-            {pool && <LiquidityChart pool={pool} tokens={tokens} inverted={inverted} range={range} onChange={setChosen} />}
-            <RangeFields tick={tick} tickSpacing={tier.tickSpacing} tokens={tokens} inverted={inverted} range={range} onChange={setChosen} />
-            {outside && <p className="note warning">The current price is outside this range. The position earns nothing until the price gets in.</p>}
+            </header>
+            <RangePresets
+              tickSpacing={tickSpacing} chosen={chosen ? chosen.preset : "whole"} chart={!!pool}
+              onChoose={(preset) => setChosen({ range: presetRange(preset, tick, tickSpacing, inverted), preset })}
+              aprOf={(preset) => aprOf(presetRange(preset, tick, tickSpacing, inverted))}
+            />
+            {pool && <PoolChart pool={pool} tokens={tokens} inverted={inverted} range={range} onRange={setRange} line={known?.line} />}
+            <RangeFields tickSpacing={tickSpacing} tokens={tokens} inverted={inverted} range={range} onChange={setRange} />
+            {outside
+              ? <p className="note warning">The current price is outside this range. The position earns nothing until the price gets in.</p>
+              : <p className="note">Your liquidity earns fees while the price is inside this range. A narrower one earns more with the same money, and stops sooner.</p>}
           </section>
         )}
         {reading.isError && <p className="note failure">The pool could not be read. <button type="button" className="quiet" onClick={() => reading.refetch()}>Try again</button></p>}
       </div>
 
-      <aside className="receipt">
-        <h2 className="text-2xl">{isNew ? "First deposit" : "Add liquidity"}</h2>
-        {tokens ? <DepositFields deposit={deposit} disabled={!!step} /> : <p className="note">Choose the two tokens of the pool to say how much of each you put in.</p>}
-        <dl className="facts">
-          <Fact label="Price">{price && tokens && base && quote ? `1 ${base.symbol} = ${formatNumber(inverted ? 1 / price : price)} ${quote.symbol}` : "—"}</Fact>
-          <Fact label="You deposit">{liquidity > 0n && tokens ? tokens.map((token, i) => amounts[i] > 0n && <span className="block" key={token.address}>{formatAmount(amounts[i], token.decimals)} {token.symbol}</span>) : "—"}</Fact>
-          <Fact label="Your part of the liquidity in range">{liquidity > 0n && !outside ? formatPercent(Number(liquidity) / (Number(liquidity) + Number(pool?.liquidity ?? 0n))) : "—"}</Fact>
-        </dl>
-        <Slippage />
-        {isConnected && chainId === DATA_CHAIN_ID
-          ? <button className="action wide" disabled={!ready} aria-live="polite">{label}</button>
-          : <div className="connect-wide"><ConnectWallet textMsg="Connect wallet" /></div>}
-        {error && <p className="note failure" role="alert">{error}</p>}
+      <aside className="pool-side">
+        {tokens && pool && (
+          <div className="period" role="group" aria-label="What to do">
+            <button type="button" aria-pressed={!swapping} onClick={() => setSwapping(false)}>Add liquidity</button>
+            <button type="button" aria-pressed={swapping} onClick={() => setSwapping(true)}>Swap</button>
+          </div>
+        )}
+        {swapping && tokens ? <PoolSwap tokens={tokens} /> : (
+          <form className="grid gap-4" onSubmit={(e) => { e.preventDefault(); if (ready) void submit() }}>
+            {!pool && <h2>{isNew ? "First deposit" : "Add liquidity"}</h2>}
+            {tokens ? <DepositFields deposit={deposit} disabled={!!step} aside={<Slippage />} /> : <p className="note">Choose the two tokens of the pool to say how much of each you put in.</p>}
+            {apr !== null && <p className="own-apr">Est. APR of your range <b>{formatPercent(apr)}</b></p>}
+            {isConnected && chainId === DATA_CHAIN_ID
+              ? <button className="action wide" disabled={!ready} aria-live="polite">{label}</button>
+              : <div className="connect-wide"><ConnectWallet textMsg="Connect wallet" /></div>}
+            {error && <p className="note failure" role="alert">{error}</p>}
+            {liquidity > 0n && tokens && (
+              <dl className="facts">
+                {tokens.map((token, i) => amounts[i] > 0n && <Fact key={token.address} label={`You deposit ${token.symbol}`}>{formatAmount(amounts[i], token.decimals)}</Fact>)}
+                {!outside && <Fact label="Your part of the liquidity in range">{formatPercent(Number(liquidity) / (Number(liquidity) + Number(pool?.liquidity ?? 0n)))}</Fact>}
+              </dl>
+            )}
+            {apr !== null && <p className="note">Estimated from the fees of the last days, as if trading went on the same and the price stayed in range.</p>}
+            {isNew && sqrtPriceX96 && tokens && base && quote && <p className="note">The pool opens at 1 {base.symbol} = {formatNumber(Number(startText.replace(",", ".")))} {quote.symbol}.</p>}
+          </form>
+        )}
       </aside>
-    </form>
+      {after && <div className="pool-after">{after}</div>}
+    </div>
   )
 }

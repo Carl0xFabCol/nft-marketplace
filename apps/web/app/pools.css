@@ -1,77 +1,214 @@
-/* The pages about liquidity. They also use bays.css. */
+/* The pages about liquidity. They also use bays.css and swap.css. */
 .pool-title { margin-bottom: 34px }
 .pool-title p { color: var(--muted); margin-top: 6px; max-width: 62ch }
-.pool-head h1 { display: flex; align-items: center; gap: 16px; font-size: clamp(34px,3.2vw,54px) }
-.pool-head h1 .token-mark { width: 46px; height: 55px; border-bottom-width: 4px }
-.pool-head dd small { display: block; font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-top: 5px }
-.pool-head dl { align-items: stretch }
-.pool-grid { display: grid; grid-template-columns: minmax(0,1.75fr) minmax(300px,1fr); gap: clamp(28px,4vw,72px); margin-top: 14px }
-.pool-grid > .receipt { gap: 22px }
-.pool-grid > div > section > h2:first-child { line-height: 1.15 }
-.pool-table .market-row { grid-template-columns: 30px minmax(0,1.7fr) repeat(4,minmax(0,1fr)) 18px }
-.pool-table .unit { white-space: nowrap }
-.ranking-head .action { color: var(--bg) }
+
+/* ─── Figures over the page ────────────────────────────────────────────────── */
+.figures { border-bottom: var(--ledge); align-items: stretch }
+.figures dl { align-items: stretch; width: auto; flex: 1; max-width: 1040px }
+.figures dl div { flex: 1 1 0; padding-inline: clamp(14px,1.7vw,30px) }
+.figures dl div:last-child { padding-right: 0 }
+.figures dt { min-height: 28px; gap: 10px }
+.figures dd { font-size: clamp(21px,1.75vw,30px); overflow-wrap: anywhere }
+/* The line under a figure keeps its place before it has something to say. */
+.figures dd small { display: block; min-height: 20px; margin-top: 2px; font-size: 13.5px; font-weight: 400; letter-spacing: 0; color: var(--muted) }
+.figures dt small { color: var(--muted) }
+.figures .period,.strata .period { padding: 2px; border-radius: 7px }
+.figures .period button,.strata .period button { padding: 2px 8px; font-size: 12px; border-radius: 5px }
+.crumbs { display: flex; align-items: center; gap: 6px; padding-top: 22px; margin-bottom: -10px; font-size: 13px; color: var(--muted) }
+.crumbs a:hover { color: var(--accent) }
+.pool-head h1 { display: flex; align-items: center; gap: 14px; font-size: clamp(30px,2.7vw,46px); white-space: nowrap }
+.pool-head h1 .token-mark { width: 42px; height: 50px; border-bottom-width: 4px }
+
+/* ─── Explore: a course of stone for each token ────────────────────────────── */
+.explorer-head { gap: 14px 22px; flex-wrap: wrap }
+.explorer-head .choices { margin-right: auto }
+.explorer-head .choices span { opacity: .7; font-weight: 500; margin-left: 3px }
+.explorer-head .field { min-height: 42px; width: min(100%,230px); font-size: 14px }
+.explorer-head .action { margin-left: 0; color: var(--bg); min-height: 42px }
+.courses-list { display: grid; gap: 7px }
+.course {
+  display: grid;
+  grid-template-columns: minmax(0,1.6fr) repeat(4,minmax(0,1fr)) 18px;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 13px 18px;
+  color: var(--text);
+  text-align: right;
+  font-size: 15px;
+  font-weight: 600;
+}
+.course > :first-child { text-align: left }
+.course > svg { color: var(--accent); transition: rotate .2s }
+.course small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted) }
+.course small .change { font-size: inherit }
+.course .apr,.apr { color: var(--accent); font-weight: 600 }
+.course.labels { padding-block: 4px 9px; border-bottom: 3px solid var(--stone); font-size: 13px; font-weight: 500; color: var(--muted) }
+.labels button { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; background: none; color: inherit; font-weight: 500 }
+.labels button:enabled:hover,.labels button[aria-pressed=true] { filter: none; color: var(--text) }
+.course-group,a.course { border-radius: 7px; background: #0a1f1c; box-shadow: inset 0 1px #cffff20f }
+.course-group > .course { background: none; border-radius: 7px }
+.course-group > .course:enabled:hover,a.course:hover { background: #cffff20b; filter: none }
+.course-group[data-open] { box-shadow: inset 0 1px #cffff20f, 0 3px 0 var(--stone); margin-bottom: 10px }
+.course-group[data-open] > .course > svg { rotate: 180deg }
+.course-group > div { animation: fade .2s ease-out; padding-bottom: 6px }
+.course-group a.course { background: none; border-radius: 0; border-top: 1px solid var(--line); box-shadow: none; font-weight: 500; padding-block: 10px }
+.course-group .collection-id { font-size: 15px }
+.course > .collection-id { font-size: 16px }
+.course .invitation { grid-column: 2 / 6; color: var(--accent); font-size: 14px }
+.unit { white-space: nowrap }
+
+/* ─── One pool ─────────────────────────────────────────────────────────────── */
+.pool-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(340px,410px); gap: 44px clamp(28px,3vw,52px); margin-top: 32px }
+.pool-main,.pool-after { display: grid; gap: 36px; align-content: start; min-width: 0 }
+.pool-side { grid-row: 1 / span 2; grid-column: 2 }
+.pool-side > * { position: sticky; top: 20px }
+.pool-side > .period { position: static; margin-bottom: 12px }
+.pool-side > .period button { flex: 1; min-height: 34px }
+.pool-main h2,.pool-side h2:not(.slab h2),.pool-after h2 { font: 400 25px/1.2 var(--serif) }
+.own-apr { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 16px; border-radius: 8px; background: #96fce40f; font-size: 14px; font-weight: 500 }
+.own-apr b { color: var(--accent); font-size: 17px; font-weight: 600 }
 
 .pair-choice { min-width: 190px; min-height: 58px; color: var(--text); font-size: 17px; font-weight: 500 }
 .pair-choice:enabled:hover { filter: none; border-color: #bcffef70 }
-.tiers { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 10px }
-.tiers button { display: grid; gap: 4px; align-content: start; padding: 13px 14px; text-align: left; background: none; color: var(--muted); border: 1px solid var(--line); border-bottom: 4px solid #2b4a41; border-radius: 8px 8px 0 0; font-size: 12.5px; line-height: 1.4 }
-.tiers button:enabled:hover { filter: none; border-color: #bcffef45; border-bottom-color: var(--stone) }
-.tiers button[aria-pressed=true] { background: #96fce40f; border-color: #91e6cf66; border-bottom-color: var(--accent) }
+.tiers,.presets { display: grid; gap: 8px }
+.tiers { grid-template-columns: repeat(auto-fit,minmax(150px,1fr)) }
+.presets { grid-template-columns: repeat(5,minmax(0,1fr)) }
+.tiers button,.presets > * { display: grid; gap: 3px; align-content: start; padding: 12px 14px; text-align: left; background: none; color: var(--muted); border: 1px solid var(--line); border-bottom: 4px solid #2b4a41; border-radius: 8px 8px 0 0; font-size: 12.5px; line-height: 1.4 }
+.presets > * { border-radius: 8px }
+.tiers button:enabled:hover,.presets button:enabled:hover { filter: none; border-color: #bcffef45; border-bottom-color: var(--stone) }
+.tiers button[aria-pressed=true],.presets button[aria-pressed=true],.presets [data-on] { background: #96fce40f; border-color: #91e6cf66; border-bottom-color: var(--accent) }
 .tiers b { font-size: 19px; font-weight: 600; color: var(--text) }
-.tiers small { color: var(--accent); font-size: 12px }
+.presets b { font-size: 15px; font-weight: 600; color: var(--text) }
+.tiers small,.presets small { color: var(--accent); font-size: 12px }
 
-/* Liquidity as a colonnade: a column for each stretch of prices, on the ledge of the wall. */
-.colonnade .plot { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 230px; padding-top: 30px; border-bottom: var(--ledge); touch-action: pan-y }
-.column { flex: 1; height: 100%; display: flex; align-items: flex-end }
-.column i { display: block; width: 100%; max-width: 24px; margin-inline: auto; border-radius: 3px 3px 0 0; background: linear-gradient(90deg,#33544a,#47695d 38%,#24403a) }
-.column[data-in] i { background: linear-gradient(90deg,#7cd3bb,#a3efdb 38%,#5aa891) }
-.column[data-pointed] i { filter: brightness(1.25) }
-.now { position: absolute; top: 0; bottom: 0; width: 1px; background: #f3fcf9a0; pointer-events: none; z-index: 1 }
-.now b { position: absolute; top: 0; left: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; text-shadow: 0 0 6px var(--bg), 0 0 6px var(--bg) }
-.handle { position: absolute; z-index: 2; top: 26px; bottom: -6px; width: 28px; margin-left: -14px; background: none; cursor: ew-resize; touch-action: none }
-.handle::before { content: ""; position: absolute; inset: 0 13px; background: var(--accent) }
-.handle::after { content: ""; position: absolute; left: 7px; top: 42%; width: 14px; height: 30px; border-radius: 4px; background: var(--accent); box-shadow: 0 0 0 3px var(--bg), inset 4px 0 0 -3px var(--bg), inset -4px 0 0 -3px var(--bg) }
-.colonnade figcaption { display: flex; justify-content: space-between; gap: 12px; padding-top: 9px; font-size: 12.5px; color: var(--muted) }
-.price-field { display: grid; gap: 4px; padding: 12px; border: 1px solid var(--line); border-radius: 9px; text-align: center }
+.range { display: grid; gap: 14px }
+.range > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px }
+
+/* The price on the left, and what lies at each price on the right: courses of stone, one per row. */
+.strata { border: 1px solid var(--line); border-bottom: var(--ledge); border-radius: 8px 8px 0 0; background: #061715 }
+.strata-head { display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 6px 12px 6px 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted) }
+.strata-head p { flex: 1; min-width: 0 }
+.strata-head b { font-size: 19px; font-weight: 600; color: var(--text) }
+.zoom { display: flex; gap: 4px }
+.zoom button { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: #1d4137; color: var(--accent) }
+.strata-plot { position: relative; display: grid; grid-template-columns: 86px minmax(0,1fr); height: 380px; margin-block: 14px 0; overflow: clip; overflow-clip-margin: 14px }
+.strata[data-line] .strata-plot { grid-template-columns: minmax(0,1fr) 86px 32% }
+.timeline { position: relative; cursor: crosshair }
+.timeline svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.timeline path { fill: none; stroke: var(--text); stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke }
+.hair { position: absolute; inset-block: 0; width: 1px; background: #f3fcf955; pointer-events: none }
+.dot { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 2px #061715; pointer-events: none }
+.scale { position: relative; border-inline: 1px solid var(--line); font-size: 12px; color: var(--muted) }
+.scale span { position: absolute; inset-inline: 0; translate: 0 -50%; text-align: center }
+.scale .now { z-index: 2; margin-inline: 5px; padding-block: 2px; border-radius: 4px; background: var(--text); color: var(--bg); font-weight: 600 }
+.now-line { position: absolute; inset-inline: 0; height: 1px; background: #f3fcf94d; pointer-events: none }
+.courses { display: flex; flex-direction: column }
+.courses > span { flex: 1; min-height: 0; padding-block: 1px }
+.courses i { display: block; height: 100%; border-radius: 0 3px 3px 0; background: linear-gradient(#47695d,#33544a) }
+.courses [data-in] i { background: linear-gradient(#a3efdb,#74c9b1) }
+.courses [data-pointed] i { filter: brightness(1.25) }
+.courses .note { margin: auto }
+.band { position: absolute; inset-inline: 0; background: #91e6cf14; pointer-events: none }
+.edge { position: absolute; z-index: 3; inset-inline: 0; height: 22px; margin-top: -11px; background: none; cursor: ns-resize; touch-action: none }
+.edge::before { content: ""; position: absolute; inset: 10px 0; background: var(--accent) }
+.edge b { position: absolute; top: 1px; left: 5px; width: 76px; padding-block: 1px; border-radius: 4px; background: var(--accent); color: var(--bg); font-size: 12px; line-height: 18px; font-weight: 600; text-align: center }
+.strata[data-line] .edge b { left: auto; right: calc(32% + 5px) }
+.strata figcaption { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 16px 16px 11px; font-size: 12.5px; color: var(--muted) }
+.strata figcaption > :first-child:not(.key) { margin-right: auto }
+.key::before { content: ""; display: inline-block; width: 14px; height: 8px; margin-right: 7px; border-radius: 0 3px 3px 0; background: #47695d }
+.key[data-in]::before { background: var(--accent) }
+
+.price-field { display: grid; gap: 2px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; text-align: center }
 .price-field:focus-within { border-color: var(--accent) }
 .price-field > div { display: flex; align-items: center; gap: 8px }
-.price-field input { width: 100%; background: none; outline: none; text-align: center; font-size: 20px; font-weight: 500 }
+.price-field input { width: 100%; background: none; outline: none; text-align: center; font-size: 19px; font-weight: 500 }
 .price-field button { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: #1d4137; color: var(--accent) }
 
-.positions { display: grid; gap: 14px; margin: 10px 0 40px }
-.positions h2 { font: 400 clamp(26px,2.2vw,36px)/1.15 var(--serif) }
-.position { display: grid; grid-template-columns: minmax(170px,.9fr) minmax(0,3fr) auto; gap: 14px 30px; align-items: center; padding: 18px 0; border-top: 3px solid var(--stone) }
-.position + .position { border-top: 1px solid var(--line); margin-top: -14px }
-.position dl { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 18px; font-size: 14px }
+/* ─── What the pool holds, and others like it ──────────────────────────────── */
+.about,.others { display: grid; gap: 18px }
+.holdings { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 24px; font-size: 14px; color: var(--muted) }
+.holdings b { color: var(--text); font-weight: 600; margin-right: 6px }
+.holdings > span { width: 100%; height: 10px; border-radius: 3px; background: #47695d; overflow: hidden }
+.holdings i { display: block; height: 100%; background: var(--accent); border-right: 2px solid var(--bg) }
+.about dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(170px,1fr)); gap: 16px 24px; font-size: 14px }
+.about dt { font-size: 12.5px; color: var(--muted); margin-bottom: 3px }
+.about dd { font-weight: 500 }
+.about dd a:hover { color: var(--accent) }
+.copy { vertical-align: -2px; padding: 3px; margin-left: 3px }
+.others > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px }
+.others a { display: grid; gap: 16px; padding: 15px 16px; border-radius: 8px; background: linear-gradient(#12302b, #0b211e); box-shadow: inset 0 1px #cffff21a, 0 3px 0 #1d4137 }
+.others a:hover { box-shadow: inset 0 1px #cffff21a, 0 3px 0 var(--accent) }
+.others dl { display: flex; justify-content: space-between; gap: 12px; font-size: 16px }
+.others dt { font-size: 12.5px; color: var(--muted) }
+.others dd { font-weight: 600 }
+.others dl > :last-child { text-align: right }
+
+/* ─── Your positions ───────────────────────────────────────────────────────── */
+.positions { display: grid; gap: 16px }
+.discover > .positions { margin-block: 44px 10px }
+.discover > .positions h2 { font: 400 clamp(26px,2.2vw,36px)/1.15 var(--serif) }
+.holding { display: flex; padding-block: 14px; border-block: 1px solid var(--line) }
+.holding > div { flex: 1 }
+.holding > div + div { border-left: 1px solid var(--line); padding-left: clamp(12px,2vw,28px) }
+.holding dt { font-size: 12.5px; color: var(--muted) }
+.holding dd { font-size: 20px; font-weight: 500 }
+.position { padding: 16px 0; border-top: 1px solid var(--line) }
+.holding + .position { border-top: 0; padding-top: 0 }
+.position { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 14px 30px; align-items: center }
+.position dl { grid-area: 2 / 1 / auto / -1; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 18px; font-size: 14px }
 .position dt { font-size: 12.5px; color: var(--muted); margin-bottom: 3px }
 .position dd { font-weight: 500 }
 .position dd > * { display: block }
 .position dd small { font-size: 12.5px; font-weight: 400; margin-top: 2px }
-.in-range { color: var(--accent) }
 .position > .note { grid-column: 1 / -1 }
 input[type=range] { appearance: none; width: 100%; height: 30px; background: linear-gradient(var(--stone) 0 0) center / 100% 4px no-repeat; cursor: pointer }
 input[type=range]::-webkit-slider-thumb { appearance: none; width: 18px; height: 30px; border-radius: 5px; background: var(--accent); box-shadow: 0 0 0 3px var(--bg-secondary) }
 input[type=range]::-moz-range-thumb { width: 18px; height: 30px; border: 0; border-radius: 5px; background: var(--accent); box-shadow: 0 0 0 3px var(--bg-secondary) }
 
+@media (max-width: 1240px) {
+  .figures { flex-direction: column; gap: 18px }
+  .figures dl { max-width: none; width: 100% }
+  .figures dl div:first-child { border: 0; padding-left: 0 }
+  .presets { grid-template-columns: repeat(3,minmax(0,1fr)) }
+}
 @media (max-width: 960px) {
-  .pool-table .market-row { grid-template-columns: 22px minmax(0,2fr) repeat(3,minmax(0,1fr)) }
-}
-@media (max-width: 1080px) {
-  .position { grid-template-columns: minmax(0,1fr) auto }
-  .position dl { grid-column: 1 / -1; grid-row: 2 }
-}
-@media (max-width: 900px) {
   .pool-grid { grid-template-columns: minmax(0,1fr) }
+  .pool-side { grid-row: auto; grid-column: auto }
+  .pool-side > * { position: static }
 }
-@media (max-width: 680px) {
-  .pool-table .market-row { grid-template-columns: minmax(0,1.5fr) repeat(2,minmax(0,1fr)) }
-  .pool-table .pair-mark { display: none }
-  .pool-table .unit { white-space: normal }
+@media (max-width: 720px) {
+  .figures dl { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 0 }
+  .figures dl div { text-align: left; padding: 0 }
+  .figures dl div:nth-child(even) { padding-left: 16px }
+  .figures dl div:nth-child(3) { border: 0 }
+  .figures dl dt { justify-content: start }
+  .explorer-head .choices { order: 1; width: 100% }
+  .explorer-head .field { order: 2; width: 100% }
+  .explorer-head .action { margin-left: auto }
+  .course { grid-template-columns: minmax(0,1.5fr) repeat(2,minmax(0,1fr)) 14px; gap: 8px; padding: 12px 10px; font-size: 13.5px }
+  .course > :nth-child(2),.course > :nth-child(4):not(svg) { display: none }
+  .course .invitation { display: block; grid-column: 2 / 4; font-size: 13px }
+  .course .pair-mark { display: none }
+  .course > .collection-id { font-size: 14px; gap: 9px }
+  .course .unit { display: inline; font-size: 11px }
+  .course small { font-size: 11.5px }
+  .pool-head h1 .token-mark { width: 34px; height: 40px }
+  .figures .unit { display: inline; font-size: 12px }
+  .scale { font-size: 11px }
+  .strata .period button { white-space: nowrap; flex: none }
+  .presets > p { grid-column: 1 / -1 }
+  .about dl { grid-template-columns: 1fr 1fr }
+  .others .unit { display: inline }
+  .strata-plot { height: 320px }
+  .strata[data-line] .strata-plot { grid-template-columns: minmax(0,1fr) 70px 26% }
+  .strata[data-line] .edge b { right: calc(26% + 3px); width: 64px }
+  .strata-head { flex-wrap: wrap }
+  .strata-head p { flex: 1 0 100% }
+  .strata-head .period { margin-right: auto; width: auto; order: 0 }
+  .presets { grid-template-columns: 1fr 1fr }
+  .others > div { grid-template-columns: minmax(0,1fr) }
   .position { grid-template-columns: minmax(0,1fr) }
-  .position dl { grid-row: auto; grid-template-columns: 1fr 1fr }
+  .position dl { grid-area: auto; grid-template-columns: 1fr 1fr }
   .position dl > :first-child { grid-column: 1 / -1 }
-  .pool-head h1 .token-mark { width: 36px; height: 43px }
-  .colonnade .plot { height: 180px }
-  .column { min-width: 0 }
 }

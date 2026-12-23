@@ -41,7 +41,7 @@ export function NewPosition({ a = NATIVE, b = MARKET }: { a?: Token; b?: Token }
     <>
       <PositionEditor key={tokens ? poolId(poolKey(tokens[0], tokens[1], tier)) : "none"} tokens={tokens} tier={tier}>
         <section className="grid gap-3">
-          <h2 className="text-2xl">Tokens</h2>
+          <h2>Tokens</h2>
           <div className="flex flex-wrap gap-3">
             {([0, 1] as const).map((side) => {
               const token = pair[side]
@@ -54,7 +54,7 @@ export function NewPosition({ a = NATIVE, b = MARKET }: { a?: Token; b?: Token }
           </div>
         </section>
         <section className="grid gap-3">
-          <h2 className="text-2xl">Fee</h2>
+          <h2>Fee</h2>
           <p className="note max-w-[60ch]">What each swap pays to those who provide the liquidity.</p>
           <div className="tiers" role="group" aria-label="Fee of the pool">
             {FEE_TIERS.map((each) => (

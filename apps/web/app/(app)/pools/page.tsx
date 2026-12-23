@@ -1,7 +1,9 @@
 import "../../bays.css"
+import "../../swap.css"
 import "../../pools.css"
 import type { Metadata } from "next"
-import { PoolsHead, PoolsOverview, PoolTable } from "@/components/pools/PoolTable"
+import { PoolExplorer } from "@/components/pools/PoolExplorer"
+import { PoolsOverview } from "@/components/pools/PoolsOverview"
 import { Positions } from "@/components/pools/Positions"
 import { RefreshWhenOld } from "@/components/RefreshWhenOld"
 import { orNullInBuild } from "@/lib/supabase/public"
@@ -13,16 +15,13 @@ export const metadata: Metadata = { title: "Pools", description: "Explore the Un
 export const revalidate = 60
 
 export default async function PoolsPage() {
-  const pools = await orNullInBuild(PoolService.getPools())
-  // eslint-disable-next-line react-hooks/purity -- a server component runs once for each version of the page
-  const renderedAt = Date.now()
+  const market = await orNullInBuild(PoolService.getMarket())
   return (
     <section className="frame discover">
-      <RefreshWhenOld renderedAt={renderedAt} />
-      <PoolsOverview pools={pools} />
-      <Positions />
-      <PoolsHead />
-      <PoolTable pools={pools} />
+      <RefreshWhenOld renderedAt={market?.readAt ?? 0} />
+      <PoolsOverview market={market} />
+      <PoolExplorer market={market} />
+      <Positions prices={market?.prices ?? {}} />
     </section>
   )
 }
