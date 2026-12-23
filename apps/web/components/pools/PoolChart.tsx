@@ -57,6 +57,12 @@ function averages(steps: readonly LiquidityStep[], from: number, height: number)
   })
 }
 
+function lasting(seconds: number) {
+  const hours = Math.max(1, Math.round(seconds / 3600))
+  if (hours === 1) return "hour"
+  return hours < 40 ? `${hours} hours` : `${Math.round(hours / 24)} days`
+}
+
 /**
  * The price over time and, on the same scale, the liquidity at each price, laid as courses of
  * stone. The range is a band across both, with an edge to drag above and below.
@@ -211,7 +217,7 @@ export function PoolChart({ pool, tokens, inverted, range, onRange, line }: Prop
         ))}
       </div>
       <figcaption>
-        {line && <span>Price in the last {end - start < 1.6 * DAY ? `${Math.round((end - start) / 3600)} hours` : `${Math.round((end - start) / DAY)} days`}</span>}
+        {line && <span>Price in the last {lasting(end - start)}</span>}
         <span className="key" data-in="">In your range</span><span className="key">Other liquidity</span>
       </figcaption>
     </figure>

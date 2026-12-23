@@ -63,6 +63,12 @@ describe("the line of a chart", () => {
     expect(priceLine(history([]), 5)).toEqual([[NOW - WEEK, 5], [NOW, 5]])
   })
 
+  it("starts when the pool opens, at the price it opened", () => {
+    const opening = { ...trade(3600, 80), amount0: 0, amount1: 0 }
+    expect(priceLine(history([opening, trade(3590, 60)]), 60)).toEqual([[NOW - 3600, 80], [NOW - 3590, 60], [NOW, 60]])
+    expect(tickBefore(history([opening, trade(3590, 60)]), 60, DAY)).toBe(80)
+  })
+
   it("keeps the last price of each stretch", () => {
     const start = Math.floor((NOW - 3 * DAY) / 3600) * 3600
     const at = (time: number, tick: number) => ({ ...trade(0, tick), time })

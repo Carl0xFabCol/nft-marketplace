@@ -1,5 +1,5 @@
 import { unstable_cache } from "next/cache"
-import type { Hex, PublicClient } from "viem"
+import { formatLog, numberToHex, parseEventLogs, toEventSelector, type Hex, type PublicClient } from "viem"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { poolManagerAbi, UNISWAP } from "@/lib/uniswap/contracts"
 import { poolId } from "@/lib/uniswap/pools"
@@ -24,17 +24,22 @@ const FINAL_AFTER = 64
 
 const LISTED = listedPoolKeys().map(poolId)
 
+const TOPICS = poolManagerAbi.map((event) => toEventSelector(event))
+
+/** The swaps of some pools between two blocks, and when they opened. Both events have the pool in the same place. */
 async function readTrades(client: PublicClient, ids: Hex[], from: number, to: number): Promise<Trade[]> {
-  const logs = await client.getLogs({
-    address: UNISWAP.poolManager, event: poolManagerAbi[0], args: { id: ids }, fromBlock: BigInt(from), toBlock: BigInt(to), strict: true,
+  const found = await client.request({
+    method: "eth_getLogs",
+    params: [{ address: UNISWAP.poolManager, topics: [TOPICS, ids], fromBlock: numberToHex(from), toBlock: numberToHex(to) }],
   })
-  return Promise.all(logs.map(async ({ blockNumber, blockTimestamp, args }): Promise<Trade> => ({
+  const logs = parseEventLogs({ abi: poolManagerAbi, logs: found.map((log) => formatLog(log)) })
+  return Promise.all(logs.map(async ({ eventName, blockNumber, blockTimestamp, args }): Promise<Trade> => ({
     pool: args.id,
     block: Number(blockNumber),
     // Not every node puts it in the event.
-    time: Number(blockTimestamp ?? (await client.getBlock({ blockNumber })).timestamp),
-    amount0: Number(args.amount0),
-    amount1: Number(args.amount1),
+    time: Number(blockTimestamp ?? (await client.getBlock({ blockNumber: blockNumber! })).timestamp),
+    amount0: eventName === "Swap" ? Number(args.amount0) : 0,
+    amount1: eventName === "Swap" ? Number(args.amount1) : 0,
     tick: (2 * Math.log(Number(args.sqrtPriceX96) / 2 ** 96)) / Math.log(1.0001),
   })))
 }
@@ -50,7 +55,7 @@ const keep = unstable_cache(async (start: number) => {
   if (left <= 0) throw new Error("Later")
   left--
   return readTrades(chainClient, LISTED, start, start + STRETCH - 1)
-}, ["trades", String(DATA_CHAIN_ID), LISTED.join()])
+}, ["swaps-and-openings", String(DATA_CHAIN_ID), LISTED.join()])
 
 /** The same, for as long as this server lives. */
 const kept = new Map<number, Trade[]>()

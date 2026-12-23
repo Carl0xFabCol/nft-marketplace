@@ -3,7 +3,7 @@ import { priceFromSqrt } from "@/lib/uniswap/math"
 import { poolId, readPoolKey, readPools, readReserves, type PoolKey, type PoolState } from "@/lib/uniswap/pools"
 import { listedPoolKeys } from "@/lib/uniswap/swap"
 import { isNative, listedToken, readTokens, TOKENS, type Token } from "@/lib/uniswap/tokens"
-import { addUp, DAY, feesOf, inAYear, priceLine, sumTraded, tickBefore, toExchange, type Exchange, type History, type PricePoint, type Traded } from "@/lib/uniswap/trades"
+import { addUp, DAY, feesOf, inAYear, isOpening, priceLine, sumTraded, tickBefore, toExchange, type Exchange, type History, type PricePoint, type Traded } from "@/lib/uniswap/trades"
 import { chainClient, singleClient } from "@/services/chain"
 import { TradeService } from "@/services/trades.service"
 
@@ -163,7 +163,7 @@ async function readMarket() {
     volume: sumTraded(pools.map(({ volume }) => volume)),
     fees: sumTraded(pools.map(({ volume, key }) => feesOf(volume, key.fee))),
     prices: Object.fromEntries(prices),
-    latest: history.trades.filter(({ pool }) => byId.has(pool)).slice(-LATEST).reverse().map((trade) => toExchange(trade, byId.get(trade.pool)!.tokens)),
+    latest: history.trades.filter((trade) => byId.has(trade.pool) && !isOpening(trade)).slice(-LATEST).reverse().map((trade) => toExchange(trade, byId.get(trade.pool)!.tokens)),
   }
   return { market, prices, byId }
 }

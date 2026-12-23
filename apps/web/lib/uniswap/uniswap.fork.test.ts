@@ -5,18 +5,16 @@
 
 import { spawn, type ChildProcess } from "node:child_process"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
-import { createTestClient, encodeFunctionData, erc20Abi, http, maxUint256, parseEther, parseUnits, publicActions, walletActions, type Address, type PublicClient } from "viem"
+import { createTestClient, encodeAbiParameters, encodeFunctionData, erc20Abi, getAddress, http, keccak256, maxUint256, numberToHex, parseEther, parseUnits, publicActions, walletActions, type Address, type PublicClient } from "viem"
 import { privateKeyToAccount } from "viem/accounts"
 import { sepolia } from "viem/chains"
-import { getMarketContracts } from "@marketplace/contracts"
-import { MarketAirdropAbi } from "@marketplace/contracts/abis/generated/market"
 import { positionManagerAbi, UNISWAP, universalRouterAbi } from "./contracts"
 import { fullRange, liquidityForAmounts, priceFromSqrt, sqrtPriceFromText, usableTick } from "./math"
 import { permitToSign, permitTypedData, tokensToApprove, type Spend } from "./permit2"
 import { poolId, poolKey, readLiquiditySteps, readPoolKey, readPools, readReserves, type PoolKey } from "./pools"
 import { encodeCollect, encodeDecrease, encodeIncrease, encodeMint, readPositionIds, readPositions, type PositionCall } from "./positions"
 import { bestQuote, encodeSwap, findRoutes, swapPoolKeys, withSlippage } from "./swap"
-import { isNative, listedToken, MARKET, NATIVE, TOKENS, type Token } from "./tokens"
+import { isNative, MARKET, NATIVE, TOKENS, type Token } from "./tokens"
 
 const RPC = process.env.SEPOLIA_RPC_URL
 const PORT = 8900 + Math.floor(Math.random() * 300)
@@ -27,6 +25,9 @@ const account = privateKeyToAccount("0x00000000000000000000000000000000000000000
 const client = createTestClient({ account, chain: sepolia, mode: "anvil", transport: http(`http://127.0.0.1:${PORT}`), pollingInterval: 100 })
   .extend(publicActions).extend(walletActions)
 const reader = client as unknown as PublicClient
+
+/** A copy of MARKET at an address of its own: on Sepolia nobody has a pool with it. */
+const market: Token = { address: getAddress("0x00000000000000000000000000000000d15ea5e2"), symbol: "COPY", name: "Copy of MARKET", decimals: 18 }
 
 let anvil: ChildProcess | undefined
 
@@ -90,7 +91,11 @@ describe.skipIf(!RPC)("Uniswap v4 on a Sepolia fork", () => {
       }
     }
     await client.setBalance({ address: account.address, value: parseEther("100") })
-    await mined(client.writeContract({ address: getMarketContracts(sepolia.id)!.airdrop, abi: MarketAirdropAbi, functionName: "claim" }))
+    await client.setCode({ address: market.address, bytecode: (await client.getCode({ address: MARKET!.address }))! })
+    // `_balances` is the first variable of the ERC-20 of OpenZeppelin.
+    const slot = keccak256(encodeAbiParameters([{ type: "address" }, { type: "uint256" }], [account.address, 0n]))
+    await client.setStorageAt({ address: market.address, index: slot, value: numberToHex(parseEther("100"), { size: 32 }) })
+    expect(await balanceOf(market)).toBe(parseEther("100"))
   })
 
   afterAll(() => {
@@ -127,15 +132,14 @@ describe.skipIf(!RPC)("Uniswap v4 on a Sepolia fork", () => {
     expect(Number(received) / Number(quote!.amountOut)).toBeGreaterThan(0.9)
   })
 
-  describe("a pool of MARKET and ETH", () => {
-    const key = poolKey(NATIVE, MARKET!, TIER)
-    const market = listedToken(MARKET!.address)!
+  describe("a new pool with ETH", () => {
+    const key = poolKey(NATIVE, market, TIER)
     const [tickLower, tickUpper] = fullRange(TIER.tickSpacing)
     const range = { tickLower, tickUpper }
 
     it("is created with its first position", async () => {
       expect(await readPools(reader, [key])).toEqual([])
-      const sqrtPriceX96 = sqrtPriceFromText("1000", 18, 18)! // 1 ETH = 1,000 MARKET
+      const sqrtPriceX96 = sqrtPriceFromText("1000", 18, 18)! // 1 ETH = 1,000 of the token
       const amounts = [parseEther("0.05"), parseEther("50")] as const
       const liquidity = liquidityForAmounts(...amounts, sqrtPriceX96, range)
       const until = await deadline()
@@ -212,7 +216,7 @@ describe.skipIf(!RPC)("Uniswap v4 on a Sepolia fork", () => {
     const usdc = token("USDC")
     await swap(NATIVE, usdc, parseEther("0.01"))
     await swap(NATIVE, usdc, parseEther("0.01"))
-    const key = poolKey(MARKET!, usdc, { fee: 10000, tickSpacing: 200 })
+    const key = poolKey(market, usdc, { fee: 10000, tickSpacing: 200 })
     const usdcIsFirst = key.currency0 === usdc.address
     const [decimals0, decimals1] = usdcIsFirst ? [6, 18] : [18, 6]
     const sqrtPriceX96 = sqrtPriceFromText(usdcIsFirst ? "4" : "0.25", decimals0, decimals1)!
@@ -245,6 +249,5 @@ describe.skipIf(!RPC)("Uniswap v4 on a Sepolia fork", () => {
 
 // So that a typo in an address fails here and not in a wallet.
 it("addresses are checksummed", async () => {
-  const { getAddress } = await import("viem")
   for (const address of Object.values(UNISWAP) as Address[]) expect(getAddress(address)).toBe(address)
 })

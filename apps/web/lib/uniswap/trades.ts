@@ -9,7 +9,10 @@ import type { Token } from "./tokens"
 export const DAY = 86_400
 export const WEEK = 7 * DAY
 
-/** One swap in a pool. Amounts are in the smallest units, and negative when the trader paid them. */
+/**
+ * One swap in a pool, or its opening, which sets a price and moves nothing. Amounts are in the
+ * smallest units, and negative when the trader paid them.
+ */
 export interface Trade {
   pool: Hex
   block: number
@@ -20,6 +23,8 @@ export interface Trade {
   /** The price it left in the pool, as a tick with decimals. */
   tick: number
 }
+
+export const isOpening = ({ amount0, amount1 }: Trade) => amount0 === 0 && amount1 === 0
 
 /** The swaps read, oldest first. Nothing is missing after `since`. */
 export interface History {
@@ -70,7 +75,7 @@ export function inAYear({ day, week }: Traded): number | null {
   return day === null ? null : day * 365
 }
 
-/** The tick of a pool `ago` seconds ago. Null when the history is too short to know. */
+/** The tick of a pool `ago` seconds ago, or when it opened. Null when the history is too short to know. */
 export function tickBefore({ trades, since, now }: History, currentTick: number, ago: number): number | null {
   if (since > now - ago + MARGIN) return null
   let last: number | null = null
@@ -90,14 +95,16 @@ export type PricePoint = [time: number, tick: number]
 export function priceLine({ trades, since, now }: History, currentTick: number): PricePoint[] {
   const points: PricePoint[] = []
   let slot = ""
-  for (const { time, tick } of trades) {
+  for (const trade of trades) {
+    const { time, tick } = trade
     const minutes = time > now - DAY ? 10 : 60
-    const next = `${minutes}/${Math.floor(time / 60 / minutes)}`
+    const next = isOpening(trade) ? "opening" : `${minutes}/${Math.floor(time / 60 / minutes)}`
     if (next === slot) points[points.length - 1] = [time, tick]
     else points.push([time, tick])
     slot = next
   }
-  if (!points.length || points[0][0] > since) points.unshift([since, points[0]?.[1] ?? currentTick])
+  // A pool has no price before it opens.
+  if (!trades.length || !isOpening(trades[0])) points.unshift([since, points[0]?.[1] ?? currentTick])
   points.push([now, currentTick])
   return points.map(([time, tick]) => [Math.round(time), Math.round(tick * 100) / 100])
 }
