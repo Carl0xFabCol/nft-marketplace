@@ -26,12 +26,17 @@ export function toField(amount: bigint, decimals: number, digits?: number): stri
 const plain = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 5 })
 const short = new Intl.NumberFormat("en-US", { notation: "compact", maximumSignificantDigits: 4 })
 
+const brief = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 4, maximumFractionDigits: 20 })
+
 /** A price or a figure that is only read: "47,461", "0.000021090", "1.2M". */
 export function formatNumber(value: number): string {
   if (!Number.isFinite(value) || value > 1e15) return "∞"
   if (value < 1e-15) return "0"
   return value >= 1e6 ? short.format(value) : plain.format(value)
 }
+
+/** The same where there is little room: four digits are enough for a small price. */
+export const formatBrief = (value: number) => (value >= 1e-15 && value < .01 ? brief.format(value) : formatNumber(value))
 
 export function formatPercent(rate: number): string {
   const percent = Math.round(rate * 10_000) / 100

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import {
   amountsForLiquidity, feesOwed, fullRange, liquidityForAmounts, MAX_SQRT_PRICE, MAX_TICK, maxDeposit, MIN_SQRT_PRICE, MIN_TICK,
-  minWithdrawal, pairedAmount, priceAtTick, priceFromSqrt, sqrtPriceAtTick, sqrtPriceFromText, tickAtPrice, tickAtSqrtPrice, usableTick,
+  minWithdrawal, pairedAmount, priceAtTick, priceFromSqrt, rangeApr, sqrtPriceAtTick, sqrtPriceFromText, tickAtPrice, tickAtSqrtPrice, usableTick,
 } from "./math"
 
 const Q96 = 1n << 96n
@@ -119,5 +119,27 @@ describe("liquidity", () => {
     const max = (1n << 256n) - 1n
     expect(feesOwed(1n << 128n, 5n, 2n)).toBe(3n)
     expect(feesOwed(1n << 128n, 4n, max)).toBe(5n)
+  })
+})
+
+describe("the APR of a range", () => {
+  const whole = { tickLower: MIN_TICK, tickUpper: MAX_TICK }
+  const narrow = { tickLower: -600, tickUpper: 600 }
+
+  it("is that of the pool when all of it covers every price", () => {
+    const liquidity = liquidityForAmounts(ETHER, ETHER, Q96, whole)
+    // The pool holds 1 of each token, worth the same, and pays 0.1 of them in a year.
+    expect(rangeApr(Q96, whole, 0.1e18, Number(liquidity))).toBeCloseTo(0.05, 6)
+  })
+
+  it("grows as much as the liquidity that the same money gives", () => {
+    const more = Number(liquidityForAmounts(ETHER, ETHER, Q96, narrow)) / Number(liquidityForAmounts(ETHER, ETHER, Q96, whole))
+    expect(rangeApr(Q96, narrow, 1e18, 1e18) / rangeApr(Q96, whole, 1e18, 1e18)).toBeCloseTo(more, 6)
+  })
+
+  it("is nothing out of range or without liquidity", () => {
+    expect(rangeApr(Q96, { tickLower: 60, tickUpper: 600 }, 1e18, 1e18)).toBe(0)
+    expect(rangeApr(Q96, { tickLower: -600, tickUpper: 0 }, 1e18, 1e18)).toBe(0)
+    expect(rangeApr(Q96, narrow, 1e18, 0)).toBe(0)
   })
 })

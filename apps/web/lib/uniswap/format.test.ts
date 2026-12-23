@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { formatAmount, formatNumber, formatPercent, parseAmount, toField } from "./format"
+import { formatAmount, formatBrief, formatNumber, formatPercent, parseAmount, toField } from "./format"
 
 const ETHER = 10n ** 18n
 
@@ -65,4 +65,10 @@ describe("parseAmount", () => {
   it.each(["", ".", "abc", "-1", "1e5", "1.2.3", "1,000.5"])("does not read %o", (text) => {
     expect(parseAmount(text, 18)).toBeUndefined()
   })
+})
+
+it("shortens small prices where there is little room", () => {
+  expect(formatBrief(0.000023431)).toBe("0.00002343")
+  expect(formatBrief(47461.2)).toBe("47,461")
+  expect(formatBrief(0)).toBe("0")
 })

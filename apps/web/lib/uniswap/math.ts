@@ -158,6 +158,21 @@ export function minWithdrawal(liquidity: bigint, sqrtPriceX96: bigint, range: Ra
   return [amountsForLiquidity(liquidity, high, range)[0], amountsForLiquidity(liquidity, low, range)[1]]
 }
 
+/**
+ * What a deposit in a range would earn in a year, as a part of it: 0.05 is 5%. `yearlyFees` are those
+ * the pool pays in a year, all counted in the smallest units of token1, and `inRange` the liquidity
+ * they are shared with. Only for reading.
+ */
+export function rangeApr(sqrtPriceX96: bigint, range: Range, yearlyFees: number, inRange: number): number {
+  const price = Number(sqrtPriceX96) / 2 ** 96
+  const lower = 1.0001 ** (range.tickLower / 2)
+  const upper = 1.0001 ** (range.tickUpper / 2)
+  if (price < lower || price >= upper || inRange <= 0) return 0
+  // What one unit of liquidity costs, with its token0 valued at the current price.
+  const cost = price * price * (1 / price - 1 / upper) + (price - lower)
+  return yearlyFees / (inRange * cost)
+}
+
 /** Fees of a position since they were last collected. The counters of the pool wrap around on purpose. */
 export function feesOwed(liquidity: bigint, growthNow: bigint, growthBefore: bigint): bigint {
   return (((growthNow - growthBefore) & MAX_UINT256) * liquidity) / Q128

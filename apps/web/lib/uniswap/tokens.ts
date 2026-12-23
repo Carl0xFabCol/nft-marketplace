@@ -9,6 +9,8 @@ export interface Token {
   symbol: string
   name: string
   decimals: number
+  /** What the app groups it with. */
+  kind?: "stable" | "defi"
 }
 
 /** Uniswap v4 trades the native currency directly, as address zero. */
@@ -20,10 +22,10 @@ export const MARKET: Token | undefined = market && { address: market.token, symb
 /** Test versions of well-known tokens, each from its own issuer. */
 const OTHERS: Record<number, Token[] | undefined> = {
   11155111: [
-    { address: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", symbol: "USDC", name: "USD Coin", decimals: 6 },
-    { address: "0x779877A7B0D9E8603169DdbD7836e478b4624789", symbol: "LINK", name: "Chainlink", decimals: 18 },
-    { address: "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984", symbol: "UNI", name: "Uniswap", decimals: 18 },
-    { address: "0x08210F9170F89Ab7658F0B5E3fF39b0E03C594D4", symbol: "EURC", name: "Euro Coin", decimals: 6 },
+    { address: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", symbol: "USDC", name: "USD Coin", decimals: 6, kind: "stable" },
+    { address: "0x779877A7B0D9E8603169DdbD7836e478b4624789", symbol: "LINK", name: "Chainlink", decimals: 18, kind: "defi" },
+    { address: "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984", symbol: "UNI", name: "Uniswap", decimals: 18, kind: "defi" },
+    { address: "0x08210F9170F89Ab7658F0B5E3fF39b0E03C594D4", symbol: "EURC", name: "Euro Coin", decimals: 6, kind: "stable" },
   ],
 }
 
