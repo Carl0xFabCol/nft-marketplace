@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Carving, TokenEmblem, TokenMark } from "@/components/ui/Emblem"
+import { TokenEmblem, TokenMark } from "@/components/ui/Emblem"
 import { Change } from "@/components/ui/Change"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useRecentTokens } from "@/hooks/useRecentTokens"
@@ -19,7 +19,7 @@ interface Props {
   about: string
 }
 
-/** The page to swap: the two tokens carved over the form, and next to it the ones people trade. */
+/** The page to swap: the coins of the two tokens over the form, and next to it the ones people trade. */
 export function SwapStand({ from = NATIVE, to, tokens, about }: Props) {
   const [pair, setPair] = useState<Pair>(() => [from, to ?? [MARKET, ...TOKENS].find((token) => token && !sameAddress(token.address, from.address))!])
   const recent = useRecentTokens()
@@ -28,7 +28,6 @@ export function SwapStand({ from = NATIVE, to, tokens, about }: Props) {
 
   return (
     <>
-      <Carving />
       <header className="swap-head">
         <div>
           <h1>Swap</h1>

@@ -7,7 +7,7 @@ import { getMarketContracts } from "@marketplace/contracts"
 import { useWriteContract } from "wagmi"
 import { useChainReader } from "@/hooks/useChainReader"
 import ConnectWallet from "@/components/ConnectWallet"
-import { Carving, TokenEmblem } from "@/components/ui/Emblem"
+import { TokenEmblem } from "@/components/ui/Emblem"
 import { HoverLink } from "@/components/ui/HoverLink"
 import { useNow } from "@/hooks/useNow"
 import { useTransaction } from "@/hooks/useTransaction"
@@ -67,7 +67,6 @@ export function AirdropPanel() {
 
   return (
     <div className="airdrop">
-      <Carving />
       <section>
         <div className="bay">
           <TokenEmblem token={{ symbol: "MARKET" }} />

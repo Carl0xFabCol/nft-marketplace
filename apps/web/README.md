@@ -38,6 +38,7 @@ The user-facing marketplace. Reads marketplace data from Supabase (populated by 
 - `components/AppShell.tsx` — Wagmi, QueryClient and Auth providers, header and footer of the app
 - `components/landscapeScene.ts` — the landscape of the landing (WebGL2); `data-z` in `app/(landing)/page.tsx` says where its camera stands
 - `components/AppBackdrop.tsx`, `components/smoke.ts` — the façade and the smoke behind the pages of the app, which must not paint a background of their own
+- `components/ui/Emblem.tsx` — the coin of each token; its color is there and its logo in `public/coins/` (from cryptocurrency-icons, CC0, and web3icons, MIT). A token off the list only gets its initial
 - `hooks/` — contract reads/writes and realtime subscriptions
 - `services/` — Supabase data-fetching layer
 - `actions/listings/` — server actions for optimistic listing creation

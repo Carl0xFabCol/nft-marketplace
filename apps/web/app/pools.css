@@ -17,7 +17,7 @@
 .crumbs { display: flex; align-items: center; gap: 6px; padding-top: 22px; margin-bottom: -10px; font-size: 13px; color: var(--muted) }
 .crumbs a:hover { color: var(--accent) }
 .pool-head h1 { display: flex; align-items: center; gap: 14px; font-size: clamp(30px,2.7vw,46px); white-space: nowrap }
-.pool-head h1 .token-mark { width: 42px; height: 50px; border-bottom-width: 4px }
+.pool-head h1 .coin { --size: 46px; --ridge: 7deg }
 
 /* ─── Explore: a course of stone for each token ────────────────────────────── */
 .explorer-head { gap: 14px 22px; flex-wrap: wrap }
@@ -193,7 +193,7 @@ input[type=range]::-moz-range-thumb { width: 18px; height: 30px; border: 0; bord
   .course > .collection-id { font-size: 14px; gap: 9px }
   .course .unit { display: inline; font-size: 11px }
   .course small { font-size: 11.5px }
-  .pool-head h1 .token-mark { width: 34px; height: 40px }
+  .pool-head h1 .coin { --size: 38px }
   .figures .unit { display: inline; font-size: 12px }
   .scale { font-size: 11px }
   .strata .period button { white-space: nowrap; flex: none }

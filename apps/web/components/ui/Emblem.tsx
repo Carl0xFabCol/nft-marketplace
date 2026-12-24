@@ -1,18 +1,19 @@
-import type { ReactNode } from "react"
+import Image from "next/image"
+import type { CSSProperties } from "react"
 import { LOGO_DETAILED, LOGO_SMALL } from "@/lib/logo"
-import type { Token } from "@/lib/uniswap/tokens"
+import { listedToken, type Token } from "@/lib/uniswap/tokens"
 
-const logo = (d: string) => <path fillRule="evenodd" transform="translate(23.800 21.500) scale(.82)" d={d} />
-
-/** Drawn in a box of 100 x 100, in one color: the light does the rest. */
-const GLYPHS: Record<string, ReactNode> = {
-  ETH: <path d="M50 16 72 52 50 65 28 52ZM50 71 72 58 50 88 28 58Z" />,
-  MARKET: logo(LOGO_SMALL),
-  LINK: <path fillRule="evenodd" d="M50 18 78 34V66L50 82 22 66V34ZM50 31 33.500 40.500V59.500L50 69 66.500 59.500V40.500Z" />,
-  USDC: <Letter>$</Letter>,
-  EURC: <Letter>€</Letter>,
+/** The color of each coin. The drawings are in public/coins; MARKET has our logo. */
+const COLORS: Record<string, string> = {
+  ETH: "#627eea",
+  USDC: "#2775ca",
+  EURC: "#0b53bf",
+  LINK: "#2a5ada",
+  UNI: "#ff007a",
+  MARKET: "#91e6cf",
 }
 
+/** Drawn in a box of 100 x 100, in one color: the light does the rest. */
 const EMBLEMS = {
   /** A temple front: what stays put. */
   temple: <path d="M50 14 88 32V39H12V32ZM20 44H31V76H20ZM44.500 44H55.500V76H44.500ZM69 44H80V76H69ZM12 80H88V88H12Z" />,
@@ -21,12 +22,6 @@ const EMBLEMS = {
   /** Coins in a pile: what has been earned. */
   coins: <path fillRule="evenodd" d="M50 12C66 12 78 18 78 26S66 40 50 40 22 34 22 26 34 12 50 12ZM50 20C40 20 33 23 33 26S40 32 50 32 67 29 67 26 60 20 50 20ZM22 37C28 43 38 46 50 46S72 43 78 37V45C78 53 66 59 50 59S22 53 22 45ZM22 56C28 62 38 65 50 65S72 62 78 56V64C78 72 66 78 50 78S22 72 22 64ZM22 74C28 80 38 83 50 83S72 80 78 74V80C78 87 66 92 50 92S22 87 22 80Z" />,
 } as const
-
-function Letter({ children }: { children: ReactNode }) {
-  return <text x="50" y="69" textAnchor="middle" fontSize="56" className="emblem-letter">{children}</text>
-}
-
-const glyphOf = ({ symbol }: Pick<Token, "symbol">) => GLYPHS[symbol] ?? <Letter>{symbol.slice(0, 1).toUpperCase()}</Letter>
 
 /** The light that carves the emblems. Once per page, before any of them. */
 export function Carving() {
@@ -50,30 +45,33 @@ export function Carving() {
   )
 }
 
-function Carved({ children, coin = false }: { children: ReactNode; coin?: boolean }) {
+export const Emblem = ({ name }: { name: keyof typeof EMBLEMS }) => (
+  <svg className="emblem" viewBox="0 0 100 100" aria-hidden><g filter="url(#carve)">{EMBLEMS[name]}</g></svg>
+)
+
+/** With its address when there is one: anybody can take the symbol of another token, but not its coin. */
+type Minted = Pick<Token, "symbol"> & Partial<Pick<Token, "address">>
+
+function Coin({ token: { symbol, address }, large = false }: { token: Minted; large?: boolean }) {
+  const color = !address || listedToken(address) ? COLORS[symbol] : undefined
   return (
-    <svg className="emblem" viewBox="0 0 100 100" aria-hidden>
-      <g filter="url(#carve)">
-        {coin && <path fillRule="evenodd" d="M50 2a48 48 0 1 0 0 96 48 48 0 0 0 0-96Zm0 6.500a41.500 41.500 0 1 1 0 83 41.500 41.500 0 0 1 0-83Z" />}
-        {coin ? <g transform="translate(13 13) scale(.74)">{children}</g> : children}
-      </g>
-    </svg>
+    <span className={large ? "coin coin-large" : "coin"} style={color ? { "--coin": color } as CSSProperties : undefined} aria-hidden>
+      <span>
+        {!color ? <b>{symbol.slice(0, 1).toUpperCase()}</b>
+          : symbol === "MARKET" ? <svg viewBox="0 0 100 100"><path fillRule="evenodd" transform="translate(23.800 21.500) scale(.82)" d={large ? LOGO_DETAILED : LOGO_SMALL} /></svg>
+          : <Image src={`/coins/${symbol.toLowerCase()}.svg`} alt="" width={32} height={32} loading="eager" />}
+      </span>
+    </span>
   )
 }
 
-/** A token as a carved coin. */
-export const TokenEmblem = ({ token }: { token: Pick<Token, "symbol"> }) => (
-  <Carved coin>{token.symbol === "MARKET" ? logo(LOGO_DETAILED) : glyphOf(token)}</Carved>
-)
-
-export const Emblem = ({ name }: { name: keyof typeof EMBLEMS }) => <Carved>{EMBLEMS[name]}</Carved>
+/** A token as a large coin. */
+export const TokenEmblem = ({ token }: { token: Minted }) => <Coin token={token} large />
 
 /** A token next to its name, in lists and buttons. */
-export function TokenMark({ token }: { token: Pick<Token, "symbol"> }) {
-  return <span className="token-mark" aria-hidden><svg viewBox="0 0 100 100">{glyphOf(token)}</svg></span>
-}
+export const TokenMark = ({ token }: { token: Minted }) => <Coin token={token} />
 
 /** The two tokens of a pool, one in front of the other. */
-export function PairMark({ tokens }: { tokens: readonly [Pick<Token, "symbol">, Pick<Token, "symbol">] }) {
-  return <span className="pair-mark"><TokenMark token={tokens[0]} /><TokenMark token={tokens[1]} /></span>
+export function PairMark({ tokens }: { tokens: readonly [Minted, Minted] }) {
+  return <span className="pair-mark"><Coin token={tokens[0]} /><Coin token={tokens[1]} /></span>
 }

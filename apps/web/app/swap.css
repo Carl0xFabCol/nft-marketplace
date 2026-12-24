@@ -30,8 +30,8 @@
 .slab .note { flex: 1 }
 
 .token-pill { display: inline-flex; align-items: center; gap: 9px; flex: none; max-width: 60%; min-height: 46px; padding: 3px 14px 3px 6px; border-radius: 8px; border: 1px solid #bcffef2b; background: #04131299; color: var(--text); font-size: 17px; font-weight: 600 }
-.token-pill .token-mark { width: 30px; height: 35px }
-.token-pill svg:last-child { color: var(--accent) }
+.token-pill .coin { --size: 32px }
+.token-pill > svg { color: var(--accent) }
 button.token-pill:enabled:hover { filter: none; border-color: #bcffef70 }
 
 /* The keystone between the two amounts. */
@@ -54,8 +54,8 @@ button.token-pill:enabled:hover { filter: none; border-color: #bcffef70 }
 .terms { display: grid; gap: 14px; padding: 12px 4px 0 }
 /* The route: the pools are the wall between one token and the next. */
 .route { display: flex; align-items: center; gap: 10px }
-.route > span:not(.token-mark) { flex: 1; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px }
-.route > span:not(.token-mark)::before,.route > span:not(.token-mark)::after { content: ""; flex: 1; height: 3px; background: #2b4a41 }
+.route > span:not(.coin) { flex: 1; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px }
+.route > span:not(.coin)::before,.route > span:not(.coin)::after { content: ""; flex: 1; height: 3px; background: #2b4a41 }
 
 /* ─── The page ─────────────────────────────────────────────────────────────── */
 .swap { width: min(100%,1080px); margin-inline: auto }
@@ -76,7 +76,7 @@ button.token-pill:enabled:hover { filter: none; border-color: #bcffef70 }
   background: radial-gradient(90% 60% at 50% 0, #010a09f2, transparent), linear-gradient(#0b2823, #1b4338);
   box-shadow: inset 0 0 0 1px #2f5b4d, 0 0 0 1px #0a211d;
 }
-.arcade .emblem { width: 88px; height: 88px; animation: settle .45s cubic-bezier(.2,.8,.2,1) }
+.arcade .coin { --size: 88px; animation: settle .45s cubic-bezier(.2,.8,.2,1) }
 @keyframes settle { from { opacity: 0; translate: 0 -14px } }
 
 .swap-grid { display: grid; grid-template-columns: minmax(0,1.32fr) minmax(0,1fr); gap: clamp(28px,4vw,60px); align-items: start }
@@ -92,10 +92,10 @@ button.token-pill:enabled:hover { filter: none; border-color: #bcffef70 }
 .ranking small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted) }
 .recent { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px }
 .recent .token-pill { min-height: 40px; font-size: 14px }
-.recent .token-mark { width: 26px; height: 30px }
+.recent .coin { --size: 27px }
 .swap-side .recent .token-pill { padding-right: 14px }
 
-.sales-strip .token-mark { width: 18px; height: 21px; border-bottom-width: 2px }
+.sales-strip .coin { --size: 21px; --ridge: 15deg }
 .ago { color: var(--muted); min-width: 2ch }
 
 @media (max-width: 860px) {
@@ -107,7 +107,7 @@ button.token-pill:enabled:hover { filter: none; border-color: #bcffef70 }
   .swap-head p { font-size: 13px; margin-top: 6px }
   .arcade { gap: 6px; padding: 0 }
   .arcade > span { width: 68px; height: 80px; padding-bottom: 8px; border-width: 4px 4px 0 }
-  .arcade .emblem { width: 46px; height: 46px }
+  .arcade .coin { --size: 46px }
   .slab { padding-inline: 14px }
   .ranking .unit { display: inline; font-size: 12px }
 }

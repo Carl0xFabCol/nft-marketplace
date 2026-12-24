@@ -73,7 +73,7 @@ const nextConfig: NextConfig = {
       { source: "/(.*)", headers },
       // Files in public/ are revalidated on every visit unless told otherwise.
       {
-        source: "/:folder(art|walls|scene|demo-images)/:file*",
+        source: "/:folder(art|walls|scene|coins|demo-images)/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
     ]
