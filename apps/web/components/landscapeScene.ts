@@ -4,7 +4,7 @@
 
 /** Width against height of each picture in public/scene. */
 const RATIOS = {
-  sky: 1.777, city: 5.259, basilica: 1.389, arch: 1.475, ground: 1, trees: 1.465, angel: .821,
+  sky: 1.777, city: 4.938, basilica: 1.389, arch: 1.475, ground: 1, trees: 1.419, angel: .821,
   colonnade: 1.792, martin: .54, homobono: .438, pancracio: .342,
 }
 type Name = keyof typeof RATIOS
@@ -35,11 +35,11 @@ function along(image: Name, x: number, z: number, height: number, more: Partial<
   return { image, at: [x, 0, z], right: [0, 0, height * RATIOS[image]], up: [0, height, 0], ...more }
 }
 
-const HILLS = 150
+const HILLS = 160
 // Back to front. The order is fixed: what stands farther from the road comes first.
 const pictures: (Picture | { mist: number })[] = [
   // The hills go on to both sides, mirrored so that the edges meet.
-  ...[-1, 0, 1].map(side => ({ ...facing("city", 0, 470, HILLS, { flip: side !== 0 }), at: [(side - .5) * HILLS * RATIOS.city, -62, 470] as Vector })),
+  ...[-1, 0, 1].map(side => ({ ...facing("city", 0, 470, HILLS, { flip: side !== 0 }), at: [(side - .5) * HILLS * RATIOS.city, -69, 470] as Vector })),
   { mist: 400 },
   facing("trees", -66, 262, 30), facing("trees", 68, 256, 32, { flip: true }),
   facing("basilica", 0, 236, 72, { shadow: true }),
@@ -90,7 +90,7 @@ uniform sampler2D image;
 uniform int kind;
 uniform vec3 eye;
 uniform vec2 crop;
-uniform float time, dawn, dark, flip, seed;
+uniform float time, day, dark, flip, seed;
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * .1031);
   q += dot(q, q.yzx + 33.33);
@@ -102,34 +102,38 @@ float noise(vec2 p) {
   return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
 }
 float fbm(vec2 p) { return .5 * noise(p) + .3 * noise(p * 2.1 + 3.7) + .2 * noise(p * 4.3 + 9.1); }
-vec3 light(vec3 c) { return c * mix(vec3(.5, .56, .56), vec3(1.06, 1.08, 1.05), dawn); }
+// Golden light early on, white by the end of the road.
+vec3 light(vec3 c) { return c * mix(vec3(1.02, .96, .87), vec3(1.05, 1.04, 1.01), day); }
 void main() {
   // The haze is what separates one distance from the next.
-  vec3 haze = mix(vec3(.10, .21, .18), vec3(.44, .66, .57), dawn);
-  float far = 1. - exp(-pow(max(away, 0.) / 210., 1.35));
+  vec3 haze = mix(vec3(.96, .90, .80), vec3(.86, .92, .94), day);
+  float far = .8 * (1. - exp(-pow(max(away, 0.) / 330., 1.35)));
   if (kind == 0) {
     vec2 p = vec2((uv.x - .5) * crop.x + .5 + eye.x * .002 + .006 * sin(time * .03), (uv.y - .27) * crop.y);
     color = vec4(light(texture(image, vec2(p.x, 1. - p.y)).rgb), 1.);
   } else if (kind == 1) {
     vec4 t = texture(image, vec2(flip > .5 ? 1. - uv.x : uv.x, 1. - uv.y));
-    // Feet sink into shade, and nothing pops as the camera goes through it.
-    vec3 c = light(t.rgb) * dark * mix(.62, 1., smoothstep(0., .22, uv.y));
+    // Feet stand in a little shade, and nothing pops as the camera goes through it.
+    vec3 c = light(t.rgb) * dark * mix(.82, 1., smoothstep(0., .16, uv.y));
     color = vec4(mix(c, haze * t.a, far), t.a) * smoothstep(.6, 3., away);
   } else if (kind == 2) {
-    vec3 c = texture(image, world.xz / 9.).rgb * (.62 + .5 * fbm(world.xz * .07));
+    vec3 c = texture(image, world.xz / 9.).rgb * (.8 + .35 * fbm(world.xz * .07));
     float road = smoothstep(9.5, 6.5, abs(world.x) + 1.6 * (noise(world.xz * .6) - .5));
-    vec3 grass = vec3(.055, .125, .098) * (.55 + 1.1 * fbm(world.xz * 1.3));
+    vec3 grass = mix(vec3(.36, .47, .17), vec3(.60, .67, .30), fbm(world.xz * .22)) * (.72 + .5 * fbm(world.xz * 2.6));
+    // Daisies and poppies, only near enough to be more than a flicker.
+    vec2 plot = floor(world.xz * 2.4), spot = fract(world.xz * 2.4) - .5;
+    float pick = hash(plot);
+    float flower = step(.8, pick) * smoothstep(.2, .1, length(spot + .5 * (vec2(hash(plot + 7.), hash(plot + 13.)) - .5)));
+    grass = mix(grass, pick > .95 ? vec3(.9, .36, .25) : vec3(1., .97, .86), flower * smoothstep(45., 15., away));
     c = light(mix(grass, c, road));
-    // Worn stone takes the light of the sky at the end of the road.
-    c += haze * road * .22 * smoothstep(8., 90., away) * dawn;
     color = vec4(mix(c, haze, far), 1.);
   } else if (kind == 3) {
-    color = vec4(0., .02, .015, 1.) * .62 * smoothstep(1., .1, length(uv * 2. - 1.));
+    color = vec4(.16, .13, .12, 1.) * .5 * smoothstep(1., .1, length(uv * 2. - 1.));
     color *= (1. - far) * smoothstep(.6, 3., away);
   } else {
     float n = fbm(vec2(world.x * .035 + time * .05 + seed, world.y * .09 - time * .02));
     float a = smoothstep(.34, .85, n) * smoothstep(1., .25, uv.y) * smoothstep(0., .06, uv.y);
-    a *= .62 * smoothstep(3., 26., away);
+    a *= .3 * smoothstep(3., 26., away);
     color = vec4(haze * a, a);
   }
   color.rgb += (hash(gl_FragCoord.xy + fract(time)) - .5) / 255. * color.a;
@@ -263,11 +267,11 @@ export function startLandscape(canvas: HTMLCanvasElement, journey: HTMLElement, 
     set("lens", zoom / aspect, zoom)
     set("horizon", HORIZON)
     set("time", clock)
-    // The visit starts before sunrise and ends in the light of the basilica.
-    set("dawn", .42 + .58 * Math.min(1, eye.z / (stops[stops.length - 1]?.z || 1)))
+    // The visit starts in the gold of the early morning and ends in full daylight.
+    set("day", Math.min(1, eye.z / (stops[stops.length - 1]?.z || 1)))
 
     kind("sky")
-    // Its glow is at the foot of the picture, which rests a little under the horizon.
+    // Its light is at the foot of the picture, which rests a little under the horizon.
     const wide = aspect / .73 / RATIOS.sky
     set("crop", .96 * Math.min(1, wide), .96 / Math.max(1, wide) / .73)
     if (pick("sky")) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
@@ -305,7 +309,7 @@ export function startLandscape(canvas: HTMLCanvasElement, journey: HTMLElement, 
       set("flip", item.flip ? 1 : 0)
       for (let i = depth ? SLICES : 0; i >= 0; i--) {
         const back = depth * i / SLICES
-        set("dark", i ? .5 - .22 * i / SLICES : 1)
+        set("dark", i ? .72 - .2 * i / SLICES : 1)
         // The back of a wall beside the road is on the far side of it.
         quad(length ? [x - back, at[1], at[2]] : [x, at[1], at[2] + back], right, up)
       }
