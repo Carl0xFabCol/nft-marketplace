@@ -1,12 +1,12 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import dynamic from "next/dynamic"
 import { useQuery } from "@tanstack/react-query"
 import { ChevronDown } from "lucide-react"
 import { useChainReader } from "@/hooks/useChainReader"
 import { TokenMark } from "@/components/ui/Emblem"
-import { Presence } from "@/components/ui/Presence"
+import { Presence, TURN_MS } from "@/components/ui/Presence"
 import { UNISWAP_KEY } from "@/hooks/useUniswap"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
 import { FEE_TIERS, feeLabel, poolId, poolKey, readPools } from "@/lib/uniswap/pools"
@@ -20,6 +20,8 @@ export function NewPosition({ a = NATIVE, b = MARKET }: { a?: Token; b?: Token }
   const [pair, setPair] = useState<[Token, Token | undefined]>([a, b && sameAddress(a.address, b.address) ? undefined : b])
   const [tier, setTier] = useState<(typeof FEE_TIERS)[number]>(FEE_TIERS[2])
   const [picking, setPicking] = useState<0 | 1 | null>(null)
+  const firstButton = useRef<HTMLButtonElement>(null)
+  const secondButton = useRef<HTMLButtonElement>(null)
   const client = useChainReader({ chainId: DATA_CHAIN_ID })
 
   const tokens = pair[1] ? sortTokens(pair[0], pair[1]) : null
@@ -46,7 +48,7 @@ export function NewPosition({ a = NATIVE, b = MARKET }: { a?: Token; b?: Token }
             {([0, 1] as const).map((side) => {
               const token = pair[side]
               return (
-                <button key={side} type="button" className="field pair-choice" onClick={() => setPicking(side)}>
+                <button key={side} ref={side === 0 ? firstButton : secondButton} type="button" className="field pair-choice" onClick={() => setPicking(side)}>
                   {token ? <><TokenMark token={token} /> {token.symbol}</> : "Choose a token"} <ChevronDown size={17} className="ml-auto text-(--accent)" />
                 </button>
               )
@@ -67,7 +69,7 @@ export function NewPosition({ a = NATIVE, b = MARKET }: { a?: Token; b?: Token }
           </div>
         </section>
       </PositionEditor>
-      <Presence>{picking !== null && <TokenPicker onPick={(token) => choose(picking, token)} onClose={() => setPicking(null)} />}</Presence>
+      <Presence closeMs={TURN_MS}>{picking !== null && <TokenPicker key={picking} origin={picking === 0 ? firstButton : secondButton} onPick={(token) => choose(picking, token)} onClose={() => setPicking(null)} />}</Presence>
     </>
   )
 }

@@ -1,7 +1,7 @@
 "use client"
 
 import { FaTimes } from "react-icons/fa"
-import { ReactNode, useEffect, useRef } from "react"
+import { ReactNode, RefObject, useEffect, useRef } from "react"
 import { useTurn } from "./useTurn"
 
 // components/ui/Modal.tsx
@@ -28,7 +28,7 @@ export interface ModalProps {
   /** Extra classes appended to the header row. */
   headerClassName?: string
   /** The button it turns out of, like a card, and back into. Needs `closeMs={TURN_MS}` in <Presence>. */
-  origin?: HTMLElement
+  origin?: RefObject<HTMLElement | null>
 }
 
 export function Modal({ id, onClose, title, icon, children, panelClassName, backdropClassName, headerClassName, origin }: ModalProps) {

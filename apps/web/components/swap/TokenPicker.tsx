@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type RefObject } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { Search } from "lucide-react"
 import { isAddress } from "viem"
@@ -16,7 +16,7 @@ interface Props {
   onPick: (token: Token) => void
   onClose: () => void
   /** The button it turns out of. */
-  origin?: HTMLElement
+  origin?: RefObject<HTMLElement | null>
 }
 
 /** Loaded with next/dynamic when it opens. */

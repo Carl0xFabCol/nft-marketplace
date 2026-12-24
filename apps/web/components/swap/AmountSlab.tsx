@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import type { ReactNode, Ref } from "react"
 import { ChevronDown } from "lucide-react"
 import { TokenMark } from "@/components/ui/Emblem"
 import { formatAmount } from "@/lib/uniswap/format"
@@ -14,7 +14,9 @@ interface Props {
   held?: string
   disabled?: boolean
   /** Opens the list of tokens, out of the button. Without it, the token is fixed. */
-  onChoose?: (button: HTMLElement) => void
+  onChoose?: () => void
+  /** The button that opens it. */
+  chooser?: Ref<HTMLButtonElement>
   /** Uses a percentage of the balance. */
   onPart?: (percent: number) => void
   /** Opposite the title. */
@@ -24,7 +26,7 @@ interface Props {
 }
 
 /** An amount of a token, on a slab of the wall. Used to swap, to deposit and to stake. */
-export function AmountSlab({ title, token, balance, held = "Balance", disabled = false, onChoose, onPart, aside, children }: Props) {
+export function AmountSlab({ title, token, balance, held = "Balance", disabled = false, onChoose, chooser, onPart, aside, children }: Props) {
   const mark = <><TokenMark token={token} /> <span className="truncate">{token.symbol}</span></>
   return (
     <section className="slab" aria-label={title} inert={disabled}>
@@ -32,7 +34,7 @@ export function AmountSlab({ title, token, balance, held = "Balance", disabled =
       <div>
         {children}
         {onChoose
-          ? <button type="button" className="token-pill" onClick={(e) => onChoose(e.currentTarget)} aria-label={`${title}: ${token.symbol}. Choose another token`}>{mark} <ChevronDown size={17} /></button>
+          ? <button ref={chooser} type="button" className="token-pill" onClick={onChoose} aria-label={`${title}: ${token.symbol}. Choose another token`}>{mark} <ChevronDown size={17} /></button>
           : <span className="token-pill">{mark}</span>}
       </div>
       <footer>

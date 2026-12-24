@@ -1,4 +1,4 @@
-import { useContext, useEffect, useLayoutEffect, useRef } from "react"
+import { useContext, useEffect, useLayoutEffect, useRef, type RefObject } from "react"
 import { PresenceContext, TURN_MS } from "./Presence"
 
 const EASING = "cubic-bezier(.45,0,.15,1)"
@@ -7,42 +7,43 @@ const stillness = () => matchMedia("(prefers-reduced-motion: reduce)").matches
 
 /**
  * Turns a button over, like a card, into the dialog it opens, and back once <Presence> closes it.
- * Its front is a copy of the button, taken each time, as the button may have changed meanwhile.
+ * Its front is a copy of the button, taken each time: the button may have changed meanwhile, or
+ * even be another one, if the choice mounts its form again.
  * The size is animated for real, so that borders keep their width and corners their shape; what
  * is on each side only scales. Without `origin`, or with reduced motion, nothing moves.
  */
-export function useTurn(origin?: HTMLElement) {
+export function useTurn(origin?: RefObject<HTMLElement | null>) {
   const open = useContext(PresenceContext)
   const card = useRef<HTMLDivElement>(null)
   const front = useRef<HTMLDivElement>(null)
   const back = useRef<HTMLDivElement>(null)
   const running = useRef<Animation[]>([])
+  const hidden = useRef<HTMLElement>(null)
 
-  // The button is away for as long as the card is here.
-  useLayoutEffect(() => {
-    if (!origin || stillness()) return
-    origin.style.setProperty("visibility", "hidden")
-    return () => {
-      origin.style.removeProperty("visibility")
-      running.current.forEach((animation) => animation.cancel())
-      running.current = []
-    }
-  }, [origin])
+  // The button comes back when the card goes.
+  useLayoutEffect(() => () => {
+    hidden.current?.style.removeProperty("visibility")
+    running.current.forEach((animation) => animation.cancel())
+    running.current = []
+  }, [])
 
   useLayoutEffect(() => {
-    if (!origin?.isConnected || !card.current || !front.current || !back.current || stillness()) return
+    const button = origin?.current
+    if (!button || !card.current || !front.current || !back.current || stillness()) return
+    button.style.setProperty("visibility", "hidden")
+    hidden.current = button
 
     // Closed halfway: it goes back the way it came.
     if (!open && running.current.length) {
-      front.current.firstElementChild?.replaceChildren(...origin.cloneNode(true).childNodes)
+      front.current.firstElementChild?.replaceChildren(...button.cloneNode(true).childNodes)
       running.current.forEach((animation) => animation.reverse())
       return
     }
 
-    const from = origin.getBoundingClientRect()
+    const from = button.getBoundingClientRect()
     const to = card.current.getBoundingClientRect()
     const inside = back.current.offsetWidth
-    const copy = origin.cloneNode(true) as HTMLElement
+    const copy = button.cloneNode(true) as HTMLElement
     copy.style.cssText = `width: ${from.width}px; height: ${from.height}px; max-width: none; background: none; border-color: transparent`
     front.current.replaceChildren(copy)
 
@@ -54,7 +55,7 @@ export function useTurn(origin?: HTMLElement) {
       turn(
         card.current,
         {
-          width: `${from.width}px`, height: `${from.height}px`, borderRadius: getComputedStyle(origin).borderRadius, boxShadow: "0 0 0 #0000",
+          width: `${from.width}px`, height: `${from.height}px`, borderRadius: getComputedStyle(button).borderRadius, boxShadow: "0 0 0 #0000",
           transform: `translate(${x}px, ${y}px) perspective(1200px) rotateX(-180deg)`,
         },
         { width: `${to.width}px`, height: `${to.height}px`, transform: "translate(0px, 0px) perspective(1200px) rotateX(0deg)" },
@@ -74,7 +75,7 @@ export function useTurn(origin?: HTMLElement) {
   }, [origin, open])
 
   // The layout effects have brought the button back by now: a hidden one takes no focus.
-  useEffect(() => () => origin?.focus({ preventScroll: true }), [origin])
+  useEffect(() => () => origin?.current?.focus({ preventScroll: true }), [origin])
 
   return { card, front, back }
 }
