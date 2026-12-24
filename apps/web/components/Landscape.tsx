@@ -33,7 +33,7 @@ export function Landscape({ children }: { children: ReactNode }) {
     <div ref={journey} className="journey">
       <div className="scene">
         <div data-on={on}>
-          <Image src="/scene/morning.webp" width={2200} height={1240} preload sizes="(max-aspect-ratio: 1) 200vh, 100vw"
+          <Image src="/scene/day/morning.webp" width={2200} height={1240} preload sizes="(max-aspect-ratio: 1) 200vh, 100vw"
             alt="A Roman road on a sunny morning, among gardens. It passes under a triumphal arch, between two angels, towards a domed basilica." />
           <canvas key={attempt} ref={canvas} aria-hidden="true" />
         </div>

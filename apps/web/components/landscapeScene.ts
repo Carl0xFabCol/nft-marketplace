@@ -2,7 +2,7 @@
 // along a Roman road, drawn with WebGL2. The scroll walks the camera down the road, so
 // each picture grows, slides and passes by at its own speed, as in a paper theatre.
 
-/** Width against height of each picture in public/scene. */
+/** Width against height of each picture in public/scene/day. */
 const RATIOS = {
   sky: 1.777, city: 4.938, basilica: 1.389, arch: 1.475, ground: 1, trees: 1.419, angel: .821,
   colonnade: 1.792, martin: .54, homobono: .438, pancracio: .342,
@@ -109,7 +109,8 @@ void main() {
   vec3 haze = mix(vec3(.96, .90, .80), vec3(.86, .92, .94), day);
   float far = .8 * (1. - exp(-pow(max(away, 0.) / 330., 1.35)));
   if (kind == 0) {
-    vec2 p = vec2((uv.x - .5) * crop.x + .5 + eye.x * .002 + .006 * sin(time * .03), (uv.y - .27) * crop.y);
+    // A narrow screen looks at the clouds on the right, not at the empty middle.
+    vec2 p = vec2((uv.x - .5) * crop.x + .5 + .34 * max(0., .8 - crop.x) / .8 + eye.x * .002 + .006 * sin(time * .03), (uv.y - .27) * crop.y);
     color = vec4(light(texture(image, vec2(p.x, 1. - p.y)).rgb), 1.);
   } else if (kind == 1) {
     vec4 t = texture(image, vec2(flip > .5 ? 1. - uv.x : uv.x, 1. - uv.y));
@@ -190,7 +191,8 @@ export function startLandscape(canvas: HTMLCanvasElement, journey: HTMLElement, 
   const abort = new AbortController()
   const { signal } = abort
   const sharpest = gl.getExtension("EXT_texture_filter_anisotropic")
-  const folder = innerWidth * devicePixelRatio < 1300 ? "/scene/small/" : "/scene/"
+  // Browsers keep these for days (next.config.ts): new pictures need a new folder or name.
+  const folder = innerWidth * devicePixelRatio < 1300 ? "/scene/day/small/" : "/scene/day/"
   async function load(name: Name) {
     const response = await fetch(`${folder}${name}.webp`, { signal })
     if (!response.ok) throw new Error(`${name}: ${response.status}`)
@@ -259,7 +261,7 @@ export function startLandscape(canvas: HTMLCanvasElement, journey: HTMLElement, 
   function draw() {
     const aspect = canvas.width / canvas.height
     // Narrow screens see a wider angle, and the road narrows with them.
-    const zoom = 1.62 * Math.min(1, Math.max(.66, aspect / 1.35))
+    const zoom = 1.62 * Math.min(1, Math.max(.46, aspect / 1.35))
     const squeeze = Math.min(1, Math.max(.6, aspect / 1.35))
     gl.viewport(0, 0, canvas.width, canvas.height)
     gl.useProgram(program)
