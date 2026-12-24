@@ -163,7 +163,7 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
 .turn > [role=dialog] { overflow: hidden auto }
 .turn-back { flex: none; transform-origin: 0 0 }
 .turn-back > :has(button[aria-label="Close dialog"]) { padding: 20px }
-.turn-front { position: absolute; inset: 0; display: grid; place-content: center; overflow: hidden; border: 1px solid #bcffef2b; background: #08201c; transform: rotateY(180deg); pointer-events: none }
+.turn-front { position: absolute; inset: 0; display: grid; place-content: center; overflow: hidden; border: 1px solid #bcffef2b; background: #08201c; transform: rotateX(180deg); pointer-events: none }
 @keyframes fade { from { opacity: 0 } }
 @keyframes fade-out { to { opacity: 0 } }
 @keyframes rise { from { opacity: 0; translate: 0 16px } }

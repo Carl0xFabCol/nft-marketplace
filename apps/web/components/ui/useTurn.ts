@@ -55,9 +55,9 @@ export function useTurn(origin?: HTMLElement) {
         card.current,
         {
           width: `${from.width}px`, height: `${from.height}px`, borderRadius: getComputedStyle(origin).borderRadius, boxShadow: "0 0 0 #0000",
-          transform: `translate(${x}px, ${y}px) perspective(1200px) rotateY(-180deg)`,
+          transform: `translate(${x}px, ${y}px) perspective(1200px) rotateX(-180deg)`,
         },
-        { width: `${to.width}px`, height: `${to.height}px`, transform: "translate(0px, 0px) perspective(1200px) rotateY(0deg)" },
+        { width: `${to.width}px`, height: `${to.height}px`, transform: "translate(0px, 0px) perspective(1200px) rotateX(0deg)" },
       ),
       turn(copy, { scale: 1 }, { scale: to.width / from.width }),
       turn(back.current, { width: `${inside}px`, scale: from.width / to.width }, { width: `${inside}px`, scale: 1 }),
