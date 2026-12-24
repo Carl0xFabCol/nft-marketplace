@@ -10,7 +10,7 @@ const eslintConfig = defineConfig([
     ignores: ["hooks/useWallet.ts", "components/AuthProvider.tsx"],
     rules: {
       "no-restricted-imports": ["error", {
-        paths: [{ name: "wagmi", importNames: ["useAccount", "useConnection"], message: "Use useWallet from @/hooks/useWallet, which matches the HTML while React hydrates." }],
+        paths: [{ name: "wagmi", importNames: ["useAccount", "useConnection"], message: "Use useWallet from @/hooks/useWallet, which matches the HTML while React hydrates." }, { name: "wagmi", importNames: ["usePublicClient"], message: "Use useChainReader from @/hooks/useChainReader, which is 60 KB lighter." }],
       }],
     },
   },

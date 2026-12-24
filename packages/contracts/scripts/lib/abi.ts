@@ -46,6 +46,9 @@ export const ARTIFACTS: readonly ArtifactSpec[] = [
   { name: "LaunchPad", file: "LaunchPad.sol", contract: "LaunchPad" },
   { name: "Hyperc", file: "MERC721.sol", contract: "Hyperc" },
   { name: "Faucet", file: "Faucet.sol", contract: "Faucet" },
+  { name: "MarketToken", file: "MarketToken.sol", contract: "MarketToken" },
+  { name: "MarketAirdrop", file: "MarketAirdrop.sol", contract: "MarketAirdrop" },
+  { name: "Staking", file: "Staking.sol", contract: "Staking" },
 ]
 
 export const BUNDLES: readonly BundleSpec[] = [
@@ -81,6 +84,15 @@ export const BUNDLES: readonly BundleSpec[] = [
     fileName: "faucet.generated.ts",
     description: "Testnet Faucet ABI (per-feature bundle).",
     entries: [{ kind: "full", artifact: "Faucet", exportName: "FaucetAbi" }],
+  },
+  {
+    fileName: "market.generated.ts",
+    description: "The MARKET token, its airdrop and its staking contract (per-feature bundle).",
+    entries: [
+      { kind: "full", artifact: "MarketToken", exportName: "MarketTokenAbi" },
+      { kind: "full", artifact: "MarketAirdrop", exportName: "MarketAirdropAbi" },
+      { kind: "full", artifact: "Staking", exportName: "StakingAbi" },
+    ],
   },
 ]
 

@@ -14,7 +14,7 @@ import { useWallet } from "@/hooks/useWallet"
 import { IoIosArrowDown } from "react-icons/io"
 import { SortBy, SortDir } from "@/lib/constants"
 import { UserService } from "@/services/user.service"
-import { supabase } from "@/lib/supabase/client"
+import { loadSupabase } from "@/lib/supabase/browser"
 import { UseBatchOperationsReturn } from "@/hooks/useBatchOperations"
 import { listingKey, toUserListing, upsertListingIntoNfts, deactivateListingInNfts, upsertListingIntoListings, deactivateListingInListings } from "@/lib/listingMerge"
 
@@ -157,7 +157,7 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
     setIsLoading(true)
 
     try {
-      const data = await UserService.getUserNFTsPaginated(supabase, userAddress, {
+      const data = await UserService.getUserNFTsPaginated(await loadSupabase(), userAddress, {
         chainId,
         page: 1,
         limit: PAGE_SIZE,
@@ -195,7 +195,7 @@ export default function UserInventory({ userAddress, chainId, initialNfts, hasMo
 
     try {
       const nextPage = currentPage + 1
-      const data = await UserService.getUserNFTsPaginated(supabase, userAddress, {
+      const data = await UserService.getUserNFTsPaginated(await loadSupabase(), userAddress, {
         chainId,
         page: nextPage,
         limit: PAGE_SIZE,

@@ -146,6 +146,30 @@ The F-1 multiplier is kept for consistency. On Anvil this transaction
 succeeded without it: it also deploys the collection (about 2.1M gas), so
 forge's default 1.3× limit leaves far more than the bounded-call floor.
 
+### Staking and the fees
+
+`Staking` pays the fees of the marketplace to those who stake MARKET. Deploy it first, stake something, and then route the fees: whoever stakes first takes what arrived while nobody was staking.
+
+```bash
+export NETWORK=sepolia STAKING_TOKEN=0x3EbA7Ae98B6223a8a4568c4Db9c11AF72368f1f8
+RPC=https://sepolia.gateway.tenderly.co
+
+# 1. deploy. Without --broadcast it is a dry run
+CONFIRM_DEPLOY_STAKING=true forge script script/DeployStaking.s.sol --rpc-url $RPC --broadcast --skip-simulation
+
+# 2. verify the source: the arguments are the token, Core, Bids, the owner and the minimum stake
+forge verify-contract <STAKING> src/Staking.sol:Staking --chain sepolia --watch   --constructor-args $(cast abi-encode "f(address,address,address,address,uint256)" $STAKING_TOKEN <CORE> <BIDS> <OWNER> 1000000000000000000)
+
+# 3. add the address to packages/contracts/src/market.ts and stake from the app
+
+# 4. route the fees: new sales and bids, plus the launch fees collected so far
+STAKING_ADDRESS=<STAKING> ROUTE_FEES=true forge script script/DeployStaking.s.sol --rpc-url $RPC --broadcast --skip-simulation
+```
+
+Then set `feeReceiver` in `deployments/sepolia.json` and `latest.json` to the staking address: VerifyDeployment compares it with the chain. To undo it, call `updateFeeReceiver` on the router with another address. Fees already noted for the staking contract stay with it.
+
+Launch fees do not arrive by themselves. The owner of LaunchPad sends them with step 4 again or with the button on the staking page.
+
 ## Royalties: fallback vs. override
 
 The royalty registered with a collection is a **fallback**, not an enforced

@@ -1,7 +1,8 @@
 // hooks/useUserNfts.ts
 import { useMemo } from "react"
 import { Address } from "viem"
-import { usePublicClient, useReadContracts, useWriteContract } from "wagmi"
+import { useReadContracts, useWriteContract } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { useWallet } from "@/hooks/useWallet"
 import { erc721Abi } from "viem"
 import { EnrichedUserNFT, UserNFT } from "@/types/user.types"
@@ -26,7 +27,7 @@ interface UseUserNftsParams {
 }
 
 export function useUserNfts({ nfts, batchOps, userAddress, chainId, onDelist, onDelistFail }: UseUserNftsParams) {
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
 
   const { writeContractAsync } = useWriteContract()
   const { cancelListBatch } = useCancelListBatch(chainId)

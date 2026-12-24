@@ -1,6 +1,7 @@
 "use client"
 
-import { usePublicClient, useWriteContract } from "wagmi"
+import { useWriteContract } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { erc721Abi, type Address } from "viem"
 import { useWriteGuard } from "@/hooks/useWriteGuard"
 import { useTx } from "@/app/context/TxContext"
@@ -8,7 +9,7 @@ import { waitForTxConfirmation } from "@/lib/tx"
 
 export function useEnsureApproval(chainId: number) {
   const { writeContractAsync } = useWriteContract()
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const guardWrite = useWriteGuard(chainId)
   const { addTx, updateTx, removeTx } = useTx()
 

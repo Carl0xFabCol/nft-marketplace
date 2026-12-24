@@ -8,7 +8,7 @@ import { RiNftFill } from "react-icons/ri"
 import { useBidToken, useBidTokenBatch } from "@/hooks/useBidActions"
 import { useTx } from "@/app/context/TxContext"
 import { BatchNFT } from "@/types/user.types"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { useWallet } from "@/hooks/useWallet"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
 import ExpirationPicker from "@/components/ui/ExpirationPicker"
@@ -41,7 +41,7 @@ export function BidCard({ items, collectionAddress, chainId, collectionName, onC
   const [bidItems, setBidItems] = useState<BidItemWithPrice[]>(items.map((item) => ({ ...item, priceInput: "", bidPrice: BigInt(0) })))
 
   const { bidToken } = useBidToken(chainId)
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const { bidTokenBatch } = useBidTokenBatch(chainId)
   const { chainId: connectedChainId } = useWallet()
   const { addTx, removeTx, updateTx } = useTx()

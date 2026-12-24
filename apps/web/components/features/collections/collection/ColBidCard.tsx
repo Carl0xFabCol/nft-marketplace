@@ -5,7 +5,7 @@ import { FaGavel } from "react-icons/fa"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useBidCollection } from "@/hooks/useBidActions"
 import { useTx } from "@/app/context/TxContext"
-import { usePublicClient } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { useWallet } from "@/hooks/useWallet"
 import { assertWalletChain, chainGuardErrorMessage } from "@/lib/chainGuard"
 import { Address } from "viem"
@@ -29,7 +29,7 @@ export function ColBidCard({ collectionAddress, chainId, floorPrice, onClose, on
   const [quantity, setQuantity] = useState<string>("")
   const [expirationDate, setExpirationDate] = useState<Date>(new Date())
   const [formError, setFormError] = useState<string | null>(null)
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const { bidCollection } = useBidCollection(chainId)
   const { chainId: connectedChainId } = useWallet()
   const { addTx, removeTx, updateTx } = useTx()

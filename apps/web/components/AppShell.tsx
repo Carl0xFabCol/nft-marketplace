@@ -2,17 +2,18 @@
 
 import { useState } from "react"
 import dynamic from "next/dynamic"
-import { WagmiProvider, createConfig, http } from "wagmi"
+import { WagmiProvider, createConfig, fallback, http } from "wagmi"
 import { sepolia } from "wagmi/chains"
 import { injected } from "wagmi/connectors"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { AuthProvider } from "@/components/AuthProvider"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import Header from "@/components/Header"
+import { AppBackdrop } from "@/components/AppBackdrop"
 import ConnectWallet, { WalletDialogContext } from "@/components/ConnectWallet"
 import { NetworkStatus } from "@/components/NetworkStatus"
 import { IndexerStatus } from "@/components/IndexerStatus"
-import { SUPPORTED_CHAINS } from "@/lib/chains"
+import { BACKUP_RPC_URLS, SUPPORTED_CHAINS } from "@/lib/chains"
 import { useWallet } from "@/hooks/useWallet"
 
 const WalletDialog = dynamic(() => import("@/components/WalletDialog"), { ssr: false })
@@ -27,7 +28,7 @@ const config = createConfig({
   ssr: true,
 
   transports: {
-    [sepolia.id]: http(),
+    [sepolia.id]: fallback([http(BACKUP_RPC_URLS[sepolia.id]), http()]),
   },
 })
 
@@ -54,6 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <WalletDialogContext.Provider value={setWalletDialog}>
+            <AppBackdrop />
             <AppHeader />
             <NetworkStatus />
             <main className="app-scroll">{children}</main>

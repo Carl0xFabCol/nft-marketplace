@@ -6,7 +6,7 @@ import { CHAIN_ID, SUPPORTED_CHAIN_IDS } from "@/lib/chains"
 import { NativeSymbol } from "@/components/ui/NativeSymbol"
 import { useAuth } from "@/components/AuthProvider"
 import { useRouter } from "next/navigation"
-import { supabase } from "@/lib/supabase/client"
+import { loadSupabase } from "@/lib/supabase/browser"
 import { formatWei } from "@/lib/wei"
 import { formatDuration } from "@/lib/dates"
 import { useNow } from "@/hooks/useNow"
@@ -90,6 +90,7 @@ export default function ConnectWallet({ textMsg, onOpen }: ConnectWalletProps) {
       }
 
       const { access_token, refresh_token } = data
+      const supabase = await loadSupabase()
       const { error: sessionError } = await supabase.auth.setSession({
         access_token,
         refresh_token,

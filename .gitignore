@@ -38,6 +38,7 @@ docs/*
 !docs/REORG_ROLLBACK_DESIGN.md
 !docs/PHASE5_REHEARSAL.md
 !docs/DEPLOY.md
+!docs/STAKING_AUDIT.md
 # Internal audit/status docs and runbooks: local only (history still has them).
 docs/internal/
 

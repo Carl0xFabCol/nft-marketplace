@@ -1,7 +1,6 @@
 import { HoverLink } from "@/components/ui/HoverLink"
 import { Brand } from "@/components/Brand"
-import { Facade } from "@/components/Facade"
-import { PatronsHero } from "@/components/PatronsHero"
+import { Landscape } from "@/components/Landscape"
 import { CollectionTiles } from "@/components/features/collections/CollectionTiles"
 import { CollectionService } from "@/services/collections.service"
 import { orNullInBuild, publicSupabase } from "@/lib/supabase/public"
@@ -13,19 +12,21 @@ export const revalidate = 60
 
 const chain = chainLabel(DATA_CHAIN_ID)
 
+// data-z is where the camera of the landscape stands, in metres down the road. Each
+// step stops 16 m before a saint, who is on the other side (landscapeScene.ts).
 const steps = [
   {
-    title: "Get test funds",
+    title: "Get test funds", z: 46,
     text: <>Get test <NativeSymbol /> from the faucet, then connect your wallet on {chain} and sign in.</>,
     href: "/faucet", action: "Go to the faucet",
   },
   {
-    title: "Buy or bid",
+    title: "Buy or bid", z: 76,
     text: <>Buy an NFT at its asking price or place a bid. You can browse the marketplace without a wallet.</>,
     href: "/explore", action: "Explore NFTs",
   },
   {
-    title: "Launch your own",
+    title: "Launch your own", z: 106,
     text: <>Choose a name and symbol for your collection, then set the supply, mint price and royalties.</>,
     href: "/launchpad", action: "Launch a collection",
   },
@@ -45,13 +46,24 @@ async function Highlights() {
 export default function Home() {
   return (
     <>
-      <Facade>
-        <PatronsHero />
-        <section id="guide" className="guide">
-          <h2>How it works</h2>
-          <ul className="steps">
-            {steps.map(({ title, text, href, action }) => (
-              <li key={title}>
+      <Landscape>
+        <section className="arrival" data-z={0}>
+          <div className="frame arrival-copy">
+            <h1>Every collection <br />finds its market</h1>
+            <div>
+              <p>Buy, sell and launch NFT collections on the {chain} testnet.</p>
+              <div className="hero-buttons">
+                <HoverLink href="/explore" className="action">Explore NFTs</HoverLink>
+                <HoverLink href="/launchpad" className="action secondary">Launch a collection</HoverLink>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section className="guide frame">
+          <h2 id="guide">How it works</h2>
+          <ul>
+            {steps.map(({ title, z, text, href, action }) => (
+              <li key={title} data-z={z}>
                 <h3>{title}</h3>
                 <p>{text}</p>
                 <HoverLink href={href}>{action}</HoverLink>
@@ -59,16 +71,17 @@ export default function Home() {
             ))}
           </ul>
         </section>
-        <section id="featured" className="highlights">
-          <div className="section-title">
-            <div className="frame">
-              <h2>Featured collections</h2>
-              <HoverLink href="/collections">View all collections</HoverLink>
-            </div>
+        <div className="threshold" data-z={178} />
+      </Landscape>
+      <section id="featured" className="highlights">
+        <div className="section-title">
+          <div className="frame">
+            <h2>Featured collections</h2>
+            <HoverLink href="/collections">View all collections</HoverLink>
           </div>
-          <Highlights />
-        </section>
-      </Facade>
+        </div>
+        <Highlights />
+      </section>
       <footer className="frame home-footer">
         <Brand />
         <nav aria-label="Footer">

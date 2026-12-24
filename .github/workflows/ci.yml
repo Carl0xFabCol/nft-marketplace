@@ -2,8 +2,8 @@ name: CI
 
 # Safety net. No secrets and no deployments. Forge tests run on the in-process
 # EVM and TS tests mock all I/O. Two jobs reach beyond that: `database` runs a
-# disposable Postgres container, and the non-blocking `seaport-fork` job reads
-# Elysium mainnet through its public RPC.
+# disposable Postgres container, and the non-blocking `seaport-fork` and
+# `uniswap-fork` jobs read Elysium mainnet and Sepolia through public RPCs.
 
 on:
   pull_request:
@@ -202,3 +202,34 @@ jobs:
       - name: Canonical Seaport deployment replay
         working-directory: .
         run: pnpm --filter @marketplace/contracts exec vitest run scripts/seaport
+
+  uniswap-fork:
+    name: Uniswap fork tests (Sepolia)
+    runs-on: ubuntu-latest
+    # Swaps and positions of the web against the real Uniswap v4 contracts, on
+    # an Anvil fork. A provider outage must not block merges, as above.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.5.1
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: "@marketplace/web fork tests"
+        env:
+          SEPOLIA_RPC_URL: https://sepolia.gateway.tenderly.co
+        run: pnpm --filter @marketplace/web test:fork

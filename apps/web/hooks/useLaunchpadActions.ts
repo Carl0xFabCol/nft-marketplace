@@ -1,10 +1,11 @@
 "use client"
 
-import { useReadContract, useWriteContract, usePublicClient } from "wagmi"
-import type { PublicClient } from "viem"
+import { useReadContract, useWriteContract } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { LaunchPadABI } from "@/lib/abi"
 import { useContractAddresses } from "@/hooks/useContractAddresses"
 import { useWriteGuard } from "@/hooks/useWriteGuard"
+import type { ChainReader } from "@/lib/tx"
 
 /**
  * Reads LaunchPad factory configuration for `chainId` (the data chain).
@@ -59,7 +60,7 @@ export interface CreateCollectionParams {
 
 export interface UseCreateCollectionResult {
   createCollection: (params: CreateCollectionParams, value: bigint) => Promise<`0x${string}`>
-  publicClient: PublicClient | undefined
+  publicClient: ChainReader | undefined
 }
 
 /**
@@ -69,7 +70,7 @@ export interface UseCreateCollectionResult {
  */
 export function useCreateCollection(chainId: number): UseCreateCollectionResult {
   const { writeContractAsync } = useWriteContract()
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const guardWrite = useWriteGuard(chainId)
 
   const createCollection = async (params: CreateCollectionParams, value: bigint) => {

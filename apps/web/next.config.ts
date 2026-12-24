@@ -2,6 +2,8 @@ import type { NextConfig } from "next"
 import path from "path"
 
 const monorepoRoot = path.join(__dirname, "../../")
+/** Our own IPFS gateway, if there is one, so that the image optimizer can read from it. */
+const gateway = process.env.NEXT_PUBLIC_PINATA_GATEWAY
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -12,7 +14,9 @@ const nextConfig: NextConfig = {
   images: {
     // A changed picture in public/ needs a new name, or it shows up a week later.
     minimumCacheTTL: 604800,
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
+      ...(gateway ? [{ protocol: "https" as const, hostname: new URL(gateway).hostname, pathname: "/ipfs/**" }] : []),
       {
         protocol: "https",
         hostname: "ipfs.io",
@@ -69,7 +73,7 @@ const nextConfig: NextConfig = {
       { source: "/(.*)", headers },
       // Files in public/ are revalidated on every visit unless told otherwise.
       {
-        source: "/:folder(art|walls|demo-images)/:file*",
+        source: "/:folder(art|walls|scene|coins|demo-images)/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
     ]

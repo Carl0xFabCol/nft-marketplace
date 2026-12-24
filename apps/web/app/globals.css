@@ -11,6 +11,7 @@
   color-scheme: dark;
   --bg: #041312;
   --bg-secondary: #0c211f;
+  --smoke: #051613;
   --text: #f3fcf9;
   --text-secondary: #d7e7e4;
   --muted: #9db5b2;
@@ -50,7 +51,21 @@ h1.address { font-family: inherit; font-weight: 500 }
 .home-scroll { scroll-behavior: smooth }
 .workspace { padding-block: clamp(20px,2.2vw,40px) 56px }
 .workspace > header h1 { font-size: clamp(36px,4vw,60px); font-family: var(--serif); font-weight: 400; line-height: 1.1 }
-.mast,.status-bar { background: #041312; flex: none }
+/* Behind the pages of the app, back to front: the façade, its shade and the smoke.
+   A page must not paint a background of its own: it would hide them. */
+.backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--smoke) }
+.backdrop img { object-fit: cover; object-position: center top }
+.backdrop::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--bg); opacity: .8 }
+/* The smoke brings the rest of the shade. */
+.backdrop[data-smoke=on]::before { opacity: .45 }
+/* Opaque: the façade only shows where the pointer opens the smoke. */
+.backdrop canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100% }
+/* Flat cover until the first frame of smoke is drawn. */
+.backdrop::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--smoke); transition: opacity .7s }
+.backdrop:not([data-smoke=waiting])::after { opacity: 0 }
+@media (prefers-reduced-motion: reduce) { .backdrop::after { display: none } }
+@media (scripting: none) { .backdrop::after { display: none } }
+.mast,.status-bar { background: #041312d9; flex: none }
 .mast { border-bottom: 1px solid var(--line); position: relative; z-index: 20 }
 .mast-inner,.navigation,.navigation nav,.brand,.quick-search,.status-bar,.action,.ranking-head,.period,.ranking-head a,.slide-controls,.collection-id,.directory-head {
   display: flex;
@@ -60,7 +75,7 @@ h1.address { font-family: inherit; font-weight: 500 }
 .brand { color: var(--text); gap: 12px; font: 400 20px/1 var(--serif); letter-spacing: .045em; text-transform: uppercase }
 .brand svg { color: var(--accent); flex: none }
 .navigation { flex: 1; gap: 22px; justify-content: space-between; height: 100% }
-.navigation nav { height: 100%; gap: clamp(16px,2vw,36px); margin-left: 1.3vw }
+.navigation nav { height: 100%; gap: clamp(16px,1.55vw,32px); margin-left: 1.3vw }
 .navigation nav a { height: 100%; display: grid; align-items: center; color: var(--muted) }
 .navigation a:hover { color: white }
 .navigation a[aria-current] { color: var(--accent) }
@@ -68,7 +83,7 @@ h1.address { font-family: inherit; font-weight: 500 }
    useNavBar.ts sets where the bar and each word are, measured from the nav. */
 @property --bar-x { syntax: "<length>"; inherits: true; initial-value: 0px }
 @property --bar-width { syntax: "<length>"; inherits: true; initial-value: 0px }
-@media (min-width: 961px) {
+@media (min-width: 1181px) {
   .mast:not(.home-mast) nav { position: relative; transition: --bar-x .55s cubic-bezier(.45,0,.15,1), --bar-width .55s cubic-bezier(.45,0,.15,1) }
   .mast:not(.home-mast) nav a { transition: scale .55s cubic-bezier(.45,0,.15,1), background-color .2s }
   .mast:not(.home-mast) nav a[aria-current] { scale: 1.14 }
@@ -79,14 +94,14 @@ h1.address { font-family: inherit; font-weight: 500 }
   }
   .mast:not(.home-mast) nav[data-bar] a:hover { background-color: white }
 }
-.quick-search { background: #ffffff08; border: 1px solid var(--line); padding-inline: 14px; gap: 10px; height: 40px; border-radius: 10px; color: var(--muted); width: min(21vw,360px) }
+.quick-search { flex-shrink: 1; min-width: 0; background: #ffffff08; border: 1px solid var(--line); padding-inline: 14px; gap: 10px; height: 40px; border-radius: 10px; color: var(--muted); width: min(21vw,360px) }
 .quick-search input { background: transparent; color: white; width: 100%; outline: none; font-weight: 400 }
 .quick-search:focus-within { border-color: var(--accent) }
-.mast-inner:has(.account) .quick-search { flex-shrink: 1; min-width: 0 }
 .mast-inner:has(.account) .navigation { min-width: 0 }
-@media (min-width: 961px) and (max-width: 1420px) {
-  .mast-inner:has(.account) .quick-search { display: none }
-  .mast-inner:has(.account) .navigation { justify-content: center }
+/* With a wallet the menu has one word more, and the account takes its place too. */
+@media (min-width: 1181px) and (max-width: 1420px) {
+  .mast-inner:has(nav a:nth-child(9)) .quick-search { display: none }
+  .mast-inner:has(nav a:nth-child(9)) .navigation { justify-content: center }
 }
 .menu-toggle { display: none; background: none; color: white }
 .wallet { margin-left: auto; font-size: 13px }
@@ -138,6 +153,18 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
 /* On its way out, for as long as Presence.tsx keeps it. */
 [data-closing] [data-modal] { animation: fade-out .2s ease-in forwards }
 [data-closing] [data-modal] > [role=dialog] { animation: sink .2s ease-in forwards }
+/* A dialog that turns out of its button (useTurn.ts): only what is behind it fades. */
+[data-modal=turn] { animation: veil .4s ease-out }
+[data-closing] [data-modal=turn] { animation: veil-out .5s ease-in forwards }
+@keyframes veil { from { background-color: #0000; backdrop-filter: blur(0) } }
+@keyframes veil-out { to { background-color: #0000; backdrop-filter: blur(0) } }
+.turn { position: relative; flex: none; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); max-width: 100%; max-height: 92dvh; border-radius: 16px; box-shadow: 0 24px 100px #000b; transform-style: preserve-3d }
+.turn > * { min-width: 0; border-radius: inherit; backface-visibility: hidden }
+.turn > [role=dialog] { overflow: hidden auto }
+.turn-back { flex: none; transform-origin: 0 0 }
+.turn-back > :has(button[aria-label="Close dialog"]) { padding: 20px }
+.turn-front { position: absolute; inset: 0; display: grid; place-content: center; overflow: hidden; border: 1px solid #bcffef2b; background: #08201c; transform: rotateX(180deg); pointer-events: none }
+.turn-front:has(> .field) { border-color: #bcffef38; background: var(--bg) }
 @keyframes fade { from { opacity: 0 } }
 @keyframes fade-out { to { opacity: 0 } }
 @keyframes rise { from { opacity: 0; translate: 0 16px } }
@@ -146,10 +173,21 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
 [data-modal] > [role=dialog] > :has(button[aria-label="Close dialog"]) { padding: 20px }
 [data-modal] button[aria-label="Close dialog"] { padding: 8px }
 
-@media (max-width: 1150px) {
+@media (max-width: 1250px) {
   .mast-inner { gap: 16px }
   .quick-search { display: none }
   .navigation { justify-content: center }
+}
+/* The menu of the app folds sooner than the three links of the landing. */
+@media (max-width: 1180px) {
+  .mast:not(.home-mast) {
+    .mast-inner { height: 62px }
+    .menu-toggle { display: block }
+    .navigation { display: none; position: absolute; inset: 100% 0 auto; padding: 20px 4%; height: auto; background: #081f1d; box-shadow: 0 25px 35px #0008 }
+    .navigation[data-open=true],.navigation nav { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0 }
+    .navigation nav a { padding: 10px; border: 0 }
+    .quick-search { display: flex; width: 100% }
+  }
 }
 @media (max-width: 960px) {
   .mast-inner { height: 62px }
@@ -157,14 +195,13 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
   .navigation { display: none; position: absolute; inset: 100% 0 auto; padding: 20px 4%; height: auto; background: #081f1d; box-shadow: 0 25px 35px #0008 }
   .navigation[data-open=true],.navigation nav { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0 }
   .navigation nav a { padding: 10px; border: 0 }
-  .quick-search { display: flex; width: 100% }
   .market-row { grid-template-columns: 22px minmax(0,2fr) repeat(3,minmax(0,1fr)); padding: 13px 4px }
   .market-row > :nth-child(n+6) { display: none }
 }
 @media (max-width: 680px) {
   .frame { width: 92% }
   .brand { font-size: 15px; gap: 8px }
-  .brand svg { width: 23px; height: 25px }
+  .brand svg { width: 24px; height: 24px }
   .mast-inner { gap: 10px }
   .wallet button { padding-inline: 11px; font-size: 12px; min-height: 37px }
   .wallet button svg { display: none }

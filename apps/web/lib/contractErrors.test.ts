@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest"
 import { ContractFunctionExecutionError, ContractFunctionRevertedError, UserRejectedRequestError, encodeErrorResult, erc721Abi, type Abi, type Hex } from "viem"
 import { HypercAbi, LaunchPadAbi, MarketplaceBidsAbi, MarketplaceCoreAbi, MarketplaceRouterAbi } from "@marketplace/contracts/abis/web"
 import { FaucetAbi } from "@marketplace/contracts/abis/generated/faucet"
+import { MarketAirdropAbi, MarketTokenAbi, StakingAbi } from "@marketplace/contracts/abis/generated/market"
 import { CONTRACT_ERROR_MESSAGES, contractErrorMessage, contractErrorName, type ContractErrorName } from "./contractErrors"
 import { ChainGuardError } from "./chainGuard"
 import { BidAcceptanceError } from "./bidAcceptance"
 
-const ALL = [MarketplaceRouterAbi, MarketplaceCoreAbi, MarketplaceBidsAbi, LaunchPadAbi, HypercAbi, FaucetAbi] as readonly (readonly { type: string; name?: string }[])[]
+const ALL = [MarketplaceRouterAbi, MarketplaceCoreAbi, MarketplaceBidsAbi, LaunchPadAbi, HypercAbi, FaucetAbi, MarketTokenAbi, MarketAirdropAbi, StakingAbi] as readonly (readonly { type: string; name?: string }[])[]
 const generatedErrorNames = new Set(ALL.flatMap((abi) => abi.filter((i) => i.type === "error").map((i) => i.name!)))
 
 /** What wagmi/viem throw when a write reverts during gas estimation/simulation. */
@@ -18,7 +19,7 @@ function revert(abi: Abi, data: Hex, functionName: string) {
 describe("contract error messages (ABI-6)", () => {
   it("has a message for exactly every custom error in the generated ABIs", () => {
     expect(new Set(Object.keys(CONTRACT_ERROR_MESSAGES))).toEqual(generatedErrorNames)
-    expect(generatedErrorNames.size).toBe(72) // + Faucet: ClaimTooSoon, FaucetEmpty
+    expect(generatedErrorNames.size).toBe(87) // + MARKET: 6 of ERC-20, SafeERC20 and 8 of Staking
     for (const msg of Object.values(CONTRACT_ERROR_MESSAGES)) expect(msg.length).toBeGreaterThan(10)
   })
 

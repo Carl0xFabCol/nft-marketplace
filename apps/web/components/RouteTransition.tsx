@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import type { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types"
 
-// The façade fades, then the smoke: keep in step with transition.css and smoke.ts.
-const LEAVE_MS = 1150
+// The camera runs down the road while the page goes dark: keep in step with transition.css.
+const LEAVE_MS = 750
 // Give up on a page or an image that never arrives.
 const PAGE_LIMIT_MS = 20_000
 const IMAGES_LIMIT_MS = 6_000

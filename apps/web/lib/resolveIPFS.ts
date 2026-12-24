@@ -104,6 +104,15 @@ export function reportGatewayFailure(gatewayIndex: number) {
   }
 }
 
+/**
+ * Whether the image optimizer may read from a gateway: those in the remotePatterns of next.config.ts.
+ * An NFT weighs megabytes in IPFS, and a card needs a few KB.
+ */
+export function isGatewayOptimized(gatewayIndex: number): boolean {
+  const gateway = IPFS_GATEWAYS[gatewayIndex]
+  return !!gateway && (gateway === process.env.NEXT_PUBLIC_PINATA_GATEWAY || new URL(gateway).hostname === "gateway.pinata.cloud")
+}
+
 export function getGatewayCount(): number {
   return IPFS_GATEWAYS.length
 }

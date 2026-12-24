@@ -1,10 +1,11 @@
 "use client"
 
-import { useEffect, useRef, useState, type ReactNode } from "react"
+import Image from "next/image"
+import { useEffect, useRef, useState } from "react"
 import { startSmoke } from "./smoke"
 
-/** The landing sections as one tall building, behind a single sheet of smoke. */
-export function Facade({ children }: { children: ReactNode }) {
+/** What is behind every page of the app: the façade of the three saints, under a sheet of smoke. */
+export function AppBackdrop() {
   const area = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   // "waiting" shows a flat dark cover, so the façade never flashes uncovered.
@@ -29,9 +30,10 @@ export function Facade({ children }: { children: ReactNode }) {
   }, [attempt])
 
   return (
-    <div ref={area} className="facade" data-smoke={smoke}>
-      {children}
-      <div className="facade-smoke" aria-hidden="true"><canvas key={attempt} ref={canvas} /></div>
+    <div ref={area} className="backdrop" data-smoke={smoke} aria-hidden="true">
+      {/* It stays in the dark behind the smoke, so it needs no more pixels than this. */}
+      <Image src="/patrons.webp" alt="" fill sizes="(max-width: 720px) 540px, 1920px" />
+      <canvas key={attempt} ref={canvas} />
     </div>
   )
 }

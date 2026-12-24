@@ -1,7 +1,8 @@
 "use client"
 
 import { FaTimes } from "react-icons/fa"
-import { ReactNode, useEffect, useRef } from "react"
+import { ReactNode, RefObject, useEffect, useRef } from "react"
+import { useTurn } from "./useTurn"
 
 // components/ui/Modal.tsx
 //
@@ -26,9 +27,12 @@ export interface ModalProps {
   backdropClassName?: string
   /** Extra classes appended to the header row. */
   headerClassName?: string
+  /** The button it turns out of, like a card, and back into. Needs `closeMs={TURN_MS}` in <Presence>. */
+  origin?: RefObject<HTMLElement | null>
 }
 
-export function Modal({ id, onClose, title, icon, children, panelClassName, backdropClassName, headerClassName }: ModalProps) {
+export function Modal({ id, onClose, title, icon, children, panelClassName, backdropClassName, headerClassName, origin }: ModalProps) {
+  const { card, front, back } = useTurn(origin)
   const panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const trigger = document.activeElement
@@ -38,10 +42,55 @@ export function Modal({ id, onClose, title, icon, children, panelClassName, back
     }
   }, [])
 
+  const content = (
+    <>
+      {title !== undefined && (
+        <div className={`flex justify-between items-center p-4 ${headerClassName ?? ""}`}>
+          <div className="flex items-center gap-3">
+            {icon}
+            <span className="dialog-title text-2xl">{title}</span>
+          </div>
+          <button aria-label="Close dialog" onClick={onClose} className="bg-transparent! text-(--text)! hover:opacity-75">
+            <FaTimes className="opacity-75" />
+          </button>
+        </div>
+      )}
+      {children}
+    </>
+  )
+  const dialog = (
+    <div
+      ref={panel}
+      tabIndex={-1}
+      role="dialog"
+      aria-modal="true"
+      aria-label={title}
+      onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.stopPropagation()
+          onClose()
+        }
+        if (event.key !== "Tab") return
+        const nodes = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
+          'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]'
+        )).filter(node => node.getClientRects().length > 0)
+        const first = nodes[0]
+        const last = nodes[nodes.length - 1]
+        if (!first || event.target === event.currentTarget || event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault()
+          ;(event.shiftKey ? last : first)?.focus()
+        }
+      }}
+      className={`flex flex-col card rounded-2xl border border-(--text)/20 overflow-hidden ${origin ? "" : panelClassName ?? ""}`}
+    >
+      {origin ? <div ref={back} className="turn-back">{content}</div> : content}
+    </div>
+  )
+
   return (
     <div
       id={`${id}-bg`}
-      data-modal=""
+      data-modal={origin ? "turn" : ""}
       onClick={(e) => {
         if ((e.target as HTMLElement).id === `${id}-bg`) onClose()
       }}
@@ -50,43 +99,12 @@ export function Modal({ id, onClose, title, icon, children, panelClassName, back
         "fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50"
       }
     >
-      <div
-        ref={panel}
-        tabIndex={-1}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onKeyDown={event => {
-          if (event.key === "Escape") {
-            event.stopPropagation()
-            onClose()
-          }
-          if (event.key !== "Tab") return
-          const nodes = Array.from(event.currentTarget.querySelectorAll<HTMLElement>(
-            'a[href], button:enabled, input:enabled, select:enabled, textarea:enabled, [tabindex="0"]'
-          )).filter(node => node.getClientRects().length > 0)
-          const first = nodes[0]
-          const last = nodes[nodes.length - 1]
-          if (!first || event.target === event.currentTarget || event.target === (event.shiftKey ? first : last)) {
-            event.preventDefault()
-            ;(event.shiftKey ? last : first)?.focus()
-          }
-        }}
-        className={`flex flex-col card rounded-2xl border border-(--text)/20 overflow-hidden ${panelClassName ?? ""}`}
-      >
-        {title !== undefined && (
-          <div className={`flex justify-between items-center p-4 ${headerClassName ?? ""}`}>
-            <div className="flex items-center gap-3">
-              {icon}
-              <span className="dialog-title text-2xl">{title}</span>
-            </div>
-            <button aria-label="Close dialog" onClick={onClose} className="bg-transparent! text-(--text)! hover:opacity-75">
-              <FaTimes className="opacity-75" />
-            </button>
-          </div>
-        )}
-        {children}
-      </div>
+      {origin ? (
+        <div ref={card} className={`turn ${panelClassName ?? ""}`}>
+          <div ref={front} className="turn-front" aria-hidden inert />
+          {dialog}
+        </div>
+      ) : dialog}
     </div>
   )
 }

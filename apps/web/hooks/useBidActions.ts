@@ -1,6 +1,7 @@
 "use client"
 
-import { useWriteContract, usePublicClient } from "wagmi"
+import { useWriteContract } from "wagmi"
+import { useChainReader } from "@/hooks/useChainReader"
 import { MarketplaceABI } from "@/lib/abi"
 import { useWriteGuard } from "@/hooks/useWriteGuard"
 import { requireChainContracts } from "@/lib/chainGuard"
@@ -11,7 +12,8 @@ import {
   quoteTokenBid as quoteTokenBidOnChain,
   type AcceptQuote,
 } from "@/lib/bidAcceptance"
-import type { Address, PublicClient } from "viem"
+import type { Address } from "viem"
+import type { ChainReader } from "@/lib/tx"
 
 export function useBidToken(chainId: number) {
   const { writeContractAsync } = useWriteContract()
@@ -40,12 +42,12 @@ export interface UseBidTokenBatchResult {
     totalValue: bigint,
     expiresAts: number[],
   ) => Promise<`0x${string}`>
-  publicClient: PublicClient | undefined
+  publicClient: ChainReader | undefined
 }
 
 export function useBidTokenBatch(chainId: number): UseBidTokenBatchResult {
   const { writeContractAsync } = useWriteContract()
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const guardWrite = useWriteGuard(chainId)
   const bidTokenBatch = async (collection: `0x${string}`, tokenIds: bigint[], prices: bigint[], totalValue: bigint, expiresAts: number[]) => {
     const txHash = await writeContractAsync({
@@ -106,7 +108,7 @@ export function useCancelTokenBidBatch(chainId: number) {
  */
 export function useAcceptTokenBid(chainId: number) {
   const { writeContractAsync } = useWriteContract()
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const guardWrite = useWriteGuard(chainId)
   const slippageBps = useSlippageBps()
 
@@ -134,7 +136,7 @@ export function useAcceptTokenBid(chainId: number) {
 /** Collection-bid acceptance; same two-step contract as useAcceptTokenBid. */
 export function useAcceptCollectionBid(chainId: number) {
   const { writeContractAsync } = useWriteContract()
-  const publicClient = usePublicClient({ chainId })
+  const publicClient = useChainReader({ chainId })
   const guardWrite = useWriteGuard(chainId)
   const slippageBps = useSlippageBps()
 
