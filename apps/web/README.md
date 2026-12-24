@@ -36,6 +36,8 @@ The user-facing marketplace. Reads marketplace data from Supabase (populated by 
 - `app/layout.tsx` — root layout: only what the landing and the app share
 - `app/(landing)/`, `app/(app)/` — the landing, without wallet code, and every other page
 - `components/AppShell.tsx` — Wagmi, QueryClient and Auth providers, header and footer of the app
+- `components/landscapeScene.ts` — the landscape of the landing (WebGL2); `data-z` in `app/(landing)/page.tsx` says where its camera stands
+- `components/AppBackdrop.tsx`, `components/smoke.ts` — the façade and the smoke behind the pages of the app, which must not paint a background of their own
 - `hooks/` — contract reads/writes and realtime subscriptions
 - `services/` — Supabase data-fetching layer
 - `actions/listings/` — server actions for optimistic listing creation

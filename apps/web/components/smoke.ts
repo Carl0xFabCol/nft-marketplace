@@ -1,5 +1,5 @@
 // A small WebGL2 fluid (semi-Lagrangian advection + pressure projection) that
-// covers the whole landing façade with one sheet of dark, dense smoke. The pointer
+// covers the façade behind the app with one sheet of dark, dense smoke. The pointer
 // adds momentum and a pressure source, so the smoke is pushed apart and closes again.
 
 const vertex = `#version 300 es
@@ -9,8 +9,8 @@ void main() {
   gl_Position = vec4(uv * 2. - 1., 0., 1.);
 }`
 
-// Positions and velocities use the hero height as their unit, measured from the
-// bottom left of the whole area. "size" is that area.
+// Positions and velocities use the height of the area as their unit, measured from
+// its bottom left. "size" is that area.
 const head = `#version 300 es
 precision highp float;
 precision highp sampler2D;
@@ -88,9 +88,7 @@ const programs = {
     s.r *= 1. - min(.97, 6.4 * dt * brush(radius));
     color = s;
   }`,
-  draw: `uniform vec2 viewAt, viewSize;
-  uniform float thin;
-  float fbm(vec2 p) {
+  draw: `float fbm(vec2 p) {
     float sum = 0., size = .5;
     for (int i = 0; i < 3; i++) {
       sum += size * noise(p);
@@ -100,15 +98,13 @@ const programs = {
     return sum;
   }
   void main() {
-    vec2 at = viewAt + uv * viewSize;
-    vec4 s = texture(field, at / size);
-    vec2 p = at + s.gb;
+    vec4 s = texture(field, uv);
+    vec2 p = uv * size + s.gb;
     vec2 q = p * 1.9 + vec2(time * .02, -time * .035);
     vec2 warp = vec2(fbm(q + vec2(0., time * .03)), fbm(q + vec2(5.2, 1.3 - time * .025)));
     float n = fbm(q * 1.15 + 2.3 * warp);
-    float cover = smoothstep(.12, .8, s.r + (n - .48) * .6 * (1.25 - s.r) - thin * (.6 + 1.2 * (1. - n)));
-    cover *= 1. - smoothstep(.75, 1., thin);
-    // The same tone as --smoke in landing.css, with visible folds.
+    float cover = smoothstep(.12, .8, s.r + (n - .48) * .6 * (1.25 - s.r));
+    // The same tone as --smoke in globals.css, with visible folds.
     vec3 tint = vec3(.018, .086, .074) * (1. + 1.32 * (n - .48));
     tint += (hash(gl_FragCoord.xy + fract(time)) - .5) / 255.;
     color = vec4(tint * cover, cover);
@@ -120,13 +116,11 @@ type Target = { texture: WebGLTexture; buffer: WebGLFramebuffer; width: number; 
 /** Each sampler reads the texture unit of its place in the list. */
 type Program = { id: WebGLProgram; samplers: string[]; uniforms: [string, WebGLUniformLocation][] }
 
-// Leaving the landing: the smoke holds while the façade fades behind it, then thins
-// out. Keep in step with [data-leaving] in transition.css and LEAVE_MS.
-const HOLD_MS = 450
-const THIN_MS = 650
-
 // Fast screens would run the fluid twice as often for the same look.
 const MIN_FRAME_MS = 10.5
+// When nobody pushes it, half the frames are enough: people stay long in the app.
+const REST_AFTER_MS = 2500
+const REST_FRAME_MS = 30
 // A GPU that takes longer than this, frame after frame, gets less to draw.
 const SLOW_FRAME_MS = 24
 const SLOW_FRAMES = 30
@@ -206,7 +200,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
   }
 
   let pixels = MAX_PIXELS
-  // In CSS pixels: the height of the hero.
+  // In CSS pixels: the height of the area.
   let unit = 1
   let size: Point = { x: 1, y: 1 }
   let velocity: Target[] = [], pressure: Target[] = [], smoke: Target[] = []
@@ -221,7 +215,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
       canvas.width = w
       canvas.height = h
     }
-    unit = area.firstElementChild?.clientHeight || box.height
+    unit = box.height
     const next = { x: box.width / unit, y: box.height / unit }
     if (targets.length && Math.abs(next.x - size.x) + Math.abs(next.y - size.y) < 1e-3) return
     size = next
@@ -262,13 +256,8 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
   let previous: Point | null = null
   let lastTouched = -Infinity
   let used = false
+  let lastPushed = performance.now()
   let clock = 0
-
-  /** The part of the area that the canvas shows right now. */
-  function view() {
-    const seen = canvas.getBoundingClientRect()
-    return { y: (area.getBoundingClientRect().bottom - seen.bottom) / unit, height: seen.height / unit }
-  }
 
   function guide(): Point | null {
     if (pointer) return pointer
@@ -280,8 +269,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
       return { x: size.x * (.2 + .6 * k), y: size.y - .4 + .13 * Math.sin(k * Math.PI * 2) }
     }
     if (touch && t > 2.6 && clock - lastTouched > 2) {
-      const { y, height } = view()
-      return { x: size.x * (.5 + .36 * Math.sin(t * .55)), y: y + height * (.62 + .2 * Math.sin(t * .83)) }
+      return { x: size.x * (.5 + .36 * Math.sin(t * .55)), y: .62 + .2 * Math.sin(t * .83) }
     }
     return null
   }
@@ -334,29 +322,23 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
   let visible = true
   let begun = false
   let ready = false
-  // Milliseconds into the exit. It runs back if the page is not left after all.
-  let exit = 0
   let slowFrames = 0
   function tick(now: number) {
     frame = requestAnimationFrame(tick)
     const gap = now - last
-    if (gap < MIN_FRAME_MS) return
-    slowFrames = gap > SLOW_FRAME_MS ? slowFrames + 1 : Math.max(0, slowFrames - 1)
+    const resting = now - lastPushed > REST_AFTER_MS
+    if (gap < (resting ? REST_FRAME_MS : MIN_FRAME_MS)) return
+    slowFrames = gap > SLOW_FRAME_MS + (resting ? REST_FRAME_MS : 0) ? slowFrames + 1 : Math.max(0, slowFrames - 1)
     if (slowFrames > SLOW_FRAMES && pixels > MIN_PIXELS) {
       pixels /= 2
       slowFrames = 0
       resize()
     }
-    // Real time, not the capped step, so it ends with the rest of the dissolve.
-    const leaving = "leaving" in document.documentElement.dataset
-    exit = Math.min(HOLD_MS + THIN_MS, Math.max(0, exit + (leaving ? 1 : -1) * (now - last)))
-    const thin = Math.max(0, exit - HOLD_MS) / THIN_MS
     const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000))
     last = now
     clock += dt
     step(dt)
-    const { y, height } = view()
-    pass("draw", null, { field: smoke[0], time: clock, thin, viewAt: { x: 0, y }, viewSize: { x: size.x, y: height } })
+    pass("draw", null, { field: smoke[0], time: clock })
     if (!ready) {
       ready = true
       onReady()
@@ -378,6 +360,7 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
     pointer = inside ? { x, y } : null
     if (inside) used = true
     lastTouched = clock
+    lastPushed = performance.now()
   }
   function leave() {
     pointer = previous = null

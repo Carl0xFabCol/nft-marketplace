@@ -9,6 +9,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { AuthProvider } from "@/components/AuthProvider"
 import { chainLabel, DATA_CHAIN_ID } from "@/lib/chainGuard"
 import Header from "@/components/Header"
+import { AppBackdrop } from "@/components/AppBackdrop"
 import ConnectWallet, { WalletDialogContext } from "@/components/ConnectWallet"
 import { NetworkStatus } from "@/components/NetworkStatus"
 import { IndexerStatus } from "@/components/IndexerStatus"
@@ -54,6 +55,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <WalletDialogContext.Provider value={setWalletDialog}>
+            <AppBackdrop />
             <AppHeader />
             <NetworkStatus />
             <main className="app-scroll">{children}</main>
