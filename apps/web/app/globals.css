@@ -58,8 +58,8 @@ h1.address { font-family: inherit; font-weight: 500 }
 .backdrop::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--bg); opacity: .8 }
 /* The smoke brings the rest of the shade. */
 .backdrop[data-smoke=on]::before { opacity: .45 }
-/* Never quite opaque, so the reliefs are there before anyone moves the smoke. */
-.backdrop canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; opacity: .8 }
+/* Opaque: the façade only shows where the pointer opens the smoke. */
+.backdrop canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100% }
 /* Flat cover until the first frame of smoke is drawn. */
 .backdrop::after { content: ""; position: absolute; inset: 0; z-index: 3; background: var(--smoke); transition: opacity .7s }
 .backdrop:not([data-smoke=waiting])::after { opacity: 0 }

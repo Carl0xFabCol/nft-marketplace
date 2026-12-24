@@ -1,6 +1,7 @@
 // A small WebGL2 fluid (semi-Lagrangian advection + pressure projection) that
 // covers the façade behind the app with one sheet of dark, dense smoke. The pointer
 // adds momentum and a pressure source, so the smoke is pushed apart and closes again.
+// Nothing else opens it: until then the façade is out of sight.
 
 const vertex = `#version 300 es
 out vec2 uv;
@@ -251,31 +252,13 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 
-  const touch = window.matchMedia("(hover: none)").matches
   let pointer: Point | null = null
   let previous: Point | null = null
-  let lastTouched = -Infinity
-  let used = false
   let lastPushed = performance.now()
   let clock = 0
 
-  function guide(): Point | null {
-    if (pointer) return pointer
-    // One pass on arrival shows that the smoke moves. Touch screens have no
-    // hover, so there it keeps wandering slowly.
-    const t = clock - .5
-    if (t > 0 && t < 2.6 && !used) {
-      const k = t / 2.6
-      return { x: size.x * (.2 + .6 * k), y: size.y - .4 + .13 * Math.sin(k * Math.PI * 2) }
-    }
-    if (touch && t > 2.6 && clock - lastTouched > 2) {
-      return { x: size.x * (.5 + .36 * Math.sin(t * .55)), y: .62 + .2 * Math.sin(t * .83) }
-    }
-    return null
-  }
-
   function step(dt: number) {
-    const now = guide()
+    const now = pointer
     const start = previous ?? now
     previous = now
     const idle = { x: 0, y: 0 }
@@ -358,13 +341,10 @@ export function startSmoke(canvas: HTMLCanvasElement, area: HTMLElement, onReady
     const inside = y >= 0 && y <= size.y && x >= 0 && x <= size.x
     if (inside && !pointer) previous = null
     pointer = inside ? { x, y } : null
-    if (inside) used = true
-    lastTouched = clock
     lastPushed = performance.now()
   }
   function leave() {
     pointer = previous = null
-    lastTouched = clock
   }
   function lift(event: PointerEvent) {
     if (event.pointerType !== "mouse") leave()
