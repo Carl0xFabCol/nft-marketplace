@@ -153,6 +153,17 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
 /* On its way out, for as long as Presence.tsx keeps it. */
 [data-closing] [data-modal] { animation: fade-out .2s ease-in forwards }
 [data-closing] [data-modal] > [role=dialog] { animation: sink .2s ease-in forwards }
+/* A dialog that turns out of its button (useTurn.ts): only what is behind it fades. */
+[data-modal=turn] { animation: veil .4s ease-out }
+[data-closing] [data-modal=turn] { animation: veil-out .5s ease-in forwards }
+@keyframes veil { from { background-color: #0000; backdrop-filter: blur(0) } }
+@keyframes veil-out { to { background-color: #0000; backdrop-filter: blur(0) } }
+.turn { position: relative; flex: none; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); max-width: 100%; max-height: 92dvh; border-radius: 16px; box-shadow: 0 24px 100px #000b; transform-style: preserve-3d }
+.turn > * { min-width: 0; border-radius: inherit; backface-visibility: hidden }
+.turn > [role=dialog] { overflow: hidden auto }
+.turn-back { flex: none; transform-origin: 0 0 }
+.turn-back > :has(button[aria-label="Close dialog"]) { padding: 20px }
+.turn-front { position: absolute; inset: 0; display: grid; place-content: center; overflow: hidden; border: 1px solid #bcffef2b; background: #08201c; transform: rotateY(180deg); pointer-events: none }
 @keyframes fade { from { opacity: 0 } }
 @keyframes fade-out { to { opacity: 0 } }
 @keyframes rise { from { opacity: 0; translate: 0 16px } }

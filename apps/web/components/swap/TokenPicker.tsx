@@ -15,10 +15,12 @@ import { listedToken, readTokens, TOKENS, type Token } from "@/lib/uniswap/token
 interface Props {
   onPick: (token: Token) => void
   onClose: () => void
+  /** The button it turns out of. */
+  origin?: HTMLElement
 }
 
 /** Loaded with next/dynamic when it opens. */
-export default function TokenPicker({ onPick, onClose }: Props) {
+export default function TokenPicker({ onPick, onClose, origin }: Props) {
   const [text, setText] = useState("")
   const client = useChainReader({ chainId: DATA_CHAIN_ID })
   const query = text.trim()
@@ -35,7 +37,7 @@ export default function TokenPicker({ onPick, onClose }: Props) {
   const balanceOf = useBalances(tokens)
 
   return (
-    <Modal id="token-picker" title="Choose a token" onClose={onClose} headerClassName="pb-0!" panelClassName="w-[430px]">
+    <Modal id="token-picker" title="Choose a token" onClose={onClose} origin={origin} headerClassName="pb-0!" panelClassName="w-[430px]">
       <div className="p-5 pt-2 flex flex-col gap-3">
         <label className="field">
           <Search size={16} className="shrink-0 text-(--muted)" />

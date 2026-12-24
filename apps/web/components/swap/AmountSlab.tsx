@@ -13,8 +13,8 @@ interface Props {
   /** What the balance is, when it is not in the wallet. */
   held?: string
   disabled?: boolean
-  /** Opens the list of tokens. Without it, the token is fixed. */
-  onChoose?: () => void
+  /** Opens the list of tokens, out of the button. Without it, the token is fixed. */
+  onChoose?: (button: HTMLElement) => void
   /** Uses a percentage of the balance. */
   onPart?: (percent: number) => void
   /** Opposite the title. */
@@ -32,7 +32,7 @@ export function AmountSlab({ title, token, balance, held = "Balance", disabled =
       <div>
         {children}
         {onChoose
-          ? <button type="button" className="token-pill" onClick={onChoose} aria-label={`${title}: ${token.symbol}. Choose another token`}>{mark} <ChevronDown size={17} /></button>
+          ? <button type="button" className="token-pill" onClick={(e) => onChoose(e.currentTarget)} aria-label={`${title}: ${token.symbol}. Choose another token`}>{mark} <ChevronDown size={17} /></button>
           : <span className="token-pill">{mark}</span>}
       </div>
       <footer>

@@ -10,7 +10,7 @@ import ConnectWallet from "@/components/ConnectWallet"
 import { TokenMark } from "@/components/ui/Emblem"
 import { Fact } from "@/components/ui/Fact"
 import { HoverLink } from "@/components/ui/HoverLink"
-import { Presence } from "@/components/ui/Presence"
+import { Presence, TURN_MS } from "@/components/ui/Presence"
 import { rememberTokens } from "@/hooks/useRecentTokens"
 import { newDeadline, UNISWAP_KEY, useBalances, useSendSwap, useSlippage, useSpending } from "@/hooks/useUniswap"
 import { useWallet } from "@/hooks/useWallet"
@@ -54,7 +54,7 @@ function useSettled<T>(value: T, ms: number): T {
 export function SwapForm({ pair, onPair }: { pair: Pair; onPair: (pair: Pair) => void }) {
   const [tokenIn, tokenOut] = pair
   const [text, setText] = useState("")
-  const [picking, setPicking] = useState<0 | 1 | null>(null)
+  const [picking, setPicking] = useState<{ side: 0 | 1; button: HTMLElement } | null>(null)
   const [step, setStep] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [slippage] = useSlippage()
@@ -145,14 +145,14 @@ export function SwapForm({ pair, onPair }: { pair: Pair; onPair: (pair: Pair) =>
   return (
     <>
       <form className="swap-form" onSubmit={(e) => { e.preventDefault(); if (ready) void swap() }}>
-        <AmountSlab title="You pay" token={tokenIn} balance={balanceIn} disabled={!!step} onChoose={() => setPicking(0)} onPart={usePart} aside={<Slippage />}>
+        <AmountSlab title="You pay" token={tokenIn} balance={balanceIn} disabled={!!step} onChoose={(button) => setPicking({ side: 0, button })} onPart={usePart} aside={<Slippage />}>
           <input
             className="figure" inputMode="decimal" autoComplete="off" placeholder="0" aria-label={`Amount of ${tokenIn.symbol} to pay`}
             value={text} maxLength={40} onChange={(e) => { setText(e.target.value); setError(null) }}
           />
         </AmountSlab>
         <button type="button" className="flip" disabled={!!step} onClick={flip} aria-label="Swap the other way round"><ArrowDownUp size={18} /></button>
-        <AmountSlab title="You receive" token={tokenOut} balance={balanceOf(tokenOut)} disabled={!!step} onChoose={() => setPicking(1)}>
+        <AmountSlab title="You receive" token={tokenOut} balance={balanceOf(tokenOut)} disabled={!!step} onChoose={(button) => setPicking({ side: 1, button })}>
           <output className="figure" data-empty={quote ? undefined : ""} data-stale={stale ? "" : undefined}>{quote ? formatAmount(quote.amountOut, tokenOut.decimals) : "0"}</output>
         </AmountSlab>
 
@@ -172,7 +172,7 @@ export function SwapForm({ pair, onPair }: { pair: Pair; onPair: (pair: Pair) =>
           ? <Terms quote={quote} minimumOut={minimumOut} pair={pair} highImpact={highImpact} />
           : !noPools && !error && <p className="note">Hypermarket adds no fee. What each pool charges goes to those who provide its liquidity.</p>}
       </form>
-      <Presence>{picking !== null && <TokenPicker onPick={(token) => { rememberTokens([token]); change(pairWith(pair, picking, token)) }} onClose={() => setPicking(null)} />}</Presence>
+      <Presence closeMs={TURN_MS}>{picking && <TokenPicker key={picking.side} origin={picking.button} onPick={(token) => { rememberTokens([token]); change(pairWith(pair, picking.side, token)) }} onClose={() => setPicking(null)} />}</Presence>
     </>
   )
 }

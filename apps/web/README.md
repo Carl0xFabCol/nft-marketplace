@@ -58,7 +58,7 @@ The user-facing marketplace. Reads marketplace data from Supabase (populated by 
 - Get the browser client of Supabase with `loadSupabase()` (`lib/supabase/browser.ts`), never with a static import of `lib/supabase/client.ts`: it is 70 KB that most visits do not need.
 - NFT pictures go through the image optimizer (`IpfsImage.tsx`), and straight from the gateway if it fails.
 - Use `HoverLink` in menus and lists. A plain `Link` prefetches everything on screen.
-- Dialogs are loaded with `next/dynamic` when they open, inside `Presence` for the closing animation.
+- Dialogs are loaded with `next/dynamic` when they open, inside `Presence` for the closing animation. With `origin`, a dialog turns out of its button like a card (`components/ui/useTurn.ts`).
 - Pictures in `public/` are cached for a week. Give a changed picture a new name.
 
 ## Environment variables (`apps/web/.env.local`)
