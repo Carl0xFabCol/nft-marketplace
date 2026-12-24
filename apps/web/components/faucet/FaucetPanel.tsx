@@ -168,7 +168,7 @@ export function FaucetPanel({ faucet, chainId }: Props) {
               aria-label="Copy faucet address"
               className="bg-transparent! text-(--text)! hover:opacity-75! shrink-0"
             >
-              {copied ? <Check className="w-4 h-4 text-[#44ef44]" /> : <Copy className="w-4 h-4" />}
+              {copied ? <Check className="w-4 h-4 text-[#0b6650]" /> : <Copy className="w-4 h-4" />}
             </button>
             <a href={explorerAddressUrl(faucet, chainId)} target="_blank" rel="noreferrer" title="View on Etherscan" aria-label="View faucet on Etherscan" className="hover:opacity-75 shrink-0">
               <ExternalLink className="w-4 h-4" />
@@ -197,7 +197,7 @@ export function FaucetPanel({ faucet, chainId }: Props) {
         </button>
       </section>
 
-      {message && <p className="md:col-span-2 text-sm text-red-400">{message}</p>}
+      {message && <p className="md:col-span-2 text-sm text-red-700">{message}</p>}
     </div>
   )
 }

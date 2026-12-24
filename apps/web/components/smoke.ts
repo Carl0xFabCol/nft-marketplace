@@ -1,5 +1,5 @@
 // A small WebGL2 fluid (semi-Lagrangian advection + pressure projection) that
-// covers the façade behind the app with one sheet of dark, dense smoke. The pointer
+// covers the façade behind the app with one sheet of dense smoke: the sky and the clouds of the landing. The pointer
 // adds momentum and a pressure source, so the smoke is pushed apart and closes again.
 // Nothing else opens it: until then the façade is out of sight.
 
@@ -105,8 +105,10 @@ const programs = {
     vec2 warp = vec2(fbm(q + vec2(0., time * .03)), fbm(q + vec2(5.2, 1.3 - time * .025)));
     float n = fbm(q * 1.15 + 2.3 * warp);
     float cover = smoothstep(.12, .8, s.r + (n - .48) * .6 * (1.25 - s.r));
-    // The same tone as --smoke in globals.css, with visible folds.
-    vec3 tint = vec3(.018, .086, .074) * (1. + 1.32 * (n - .48));
+    // Clouds over the sky of the landing, blue above and golden at the foot. Kept pale, as
+    // the pages write on it; --smoke in globals.css is its average.
+    vec3 sky = mix(vec3(.97, .91, .80), vec3(.70, .86, .95), smoothstep(-.1, .75, uv.y));
+    vec3 tint = mix(sky, vec3(1., .98, .94), smoothstep(.3, .62, n) * .92);
     tint += (hash(gl_FragCoord.xy + fract(time)) - .5) / 255.;
     color = vec4(tint * cover, cover);
   }`,

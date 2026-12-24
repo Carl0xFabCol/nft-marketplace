@@ -24,7 +24,7 @@ export function WalletOptions({ onConnect }: Props) {
           key={connector.uid}
           disabled={isPending}
           onClick={() => connect({ connector })}
-          className="rounded-xl border border-white/10 flex items-center w-full px-4 py-3 hover:opacity-100! not-hover:bg-transparent! hover:bg-(--accent)/20! text-(--text)! transition-colors duration-200"
+          className="rounded-xl border border-(--line) flex items-center w-full px-4 py-3 hover:opacity-100! not-hover:bg-transparent! hover:bg-(--accent)/20! text-(--text)! transition-colors duration-200"
         >
           <div className="flex flex-1 items-center justify-center">
             {connector.name == "Injected" && <LuWallet />}
@@ -46,7 +46,7 @@ export function WalletOptions({ onConnect }: Props) {
         </button>
       ))}
       {isPending && <p role="status" className="text-sm text-(--muted)">Confirm the connection in your wallet.</p>}
-      {error && <p role="alert" className="text-sm text-red-300">Could not connect. Check that your wallet is installed and unlocked, then try again.</p>}
+      {error && <p role="alert" className="text-sm text-red-700">Could not connect. Check that your wallet is installed and unlocked, then try again.</p>}
     </div>
   )
 }

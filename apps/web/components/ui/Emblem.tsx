@@ -30,11 +30,11 @@ export function Carving() {
         <feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="3" seed="4" />
         <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .09 0 0 0 0" result="grain" />
         <feComposite in="height" in2="grain" operator="arithmetic" k2="1" k3=".8" result="rough" />
-        <feDiffuseLighting in="rough" surfaceScale="7" diffuseConstant="1.2" lightingColor="#7fa594">
+        <feDiffuseLighting in="rough" surfaceScale="7" diffuseConstant="1.2" lightingColor="#e3cfa6">
           <feDistantLight azimuth="235" elevation="42" />
         </feDiffuseLighting>
         <feComposite in2="SourceAlpha" operator="in" result="stone" />
-        <feDropShadow in="SourceAlpha" dx="4" dy="6" stdDeviation="4" floodColor="#000" floodOpacity=".6" result="shadow" />
+        <feDropShadow in="SourceAlpha" dx="4" dy="6" stdDeviation="4" floodColor="#5b4325" floodOpacity=".45" result="shadow" />
         <feMerge><feMergeNode in="shadow" /><feMergeNode in="stone" /></feMerge>
       </filter>
     </svg>

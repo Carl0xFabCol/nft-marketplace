@@ -17,7 +17,7 @@ export function CollectionCard({ collection }: Props) {
       {/* Image */}
       <div className="relative aspect-square w-full overflow-hidden border-b-6 border-(--stone) bg-(--accent)/10">
         <Image
-          src={image_url || "/art/collection-placeholder.webp"}
+          src={image_url || "/art/day/collection-placeholder.webp"}
           alt={name ?? "Collection"}
           fill
           // Collection images come from any host; only our placeholder can be resized.
@@ -26,7 +26,7 @@ export function CollectionCard({ collection }: Props) {
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
         {is_verified && (
-          <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-black/70 backdrop-blur px-2 py-1 text-xs">
+          <div className="absolute top-2 right-2 flex items-center gap-1 rounded-full bg-(--bg)/85 backdrop-blur px-2 py-1 text-xs">
             <BadgeCheck className="w-3.5 h-3.5 text-(--accent)" />
             <span>Verified</span>
           </div>

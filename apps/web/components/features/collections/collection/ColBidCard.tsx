@@ -166,7 +166,7 @@ export function ColBidCard({ collectionAddress, chainId, floorPrice, onClose, on
 
           {/* Footer */}
           <div className="p-4 flex items-center justify-between border-t border-(--text)/20">
-            {formError && <p className="text-sm text-red-500">{formError}</p>}
+            {formError && <p className="text-sm text-red-700">{formError}</p>}
             <div className="flex flex-col gap-1">
               <span className="text-sm opacity-75">Total Balance Needed</span>
               <div className="flex items-center gap-2 text-2xl font-bold">

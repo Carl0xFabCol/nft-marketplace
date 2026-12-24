@@ -45,7 +45,7 @@ export default function UserHeader({ userAddress, selectedCollection, collection
               {profile?.avatar_url ? (
                 <IpfsImage src={profile.avatar_url} alt={profile.username ?? "Profile picture"} className="h-full w-full object-cover" />
               ) : !loading && (
-                <Image src="/art/profile-placeholder.webp" alt="" width={480} height={480} sizes="96px" className="h-full w-full object-cover" />
+                <Image src="/art/day/profile-bust.webp" alt="" width={480} height={480} sizes="96px" className="h-full w-full object-cover" />
               )}
             </div>
             <div className="min-w-0">
@@ -80,7 +80,7 @@ export default function UserHeader({ userAddress, selectedCollection, collection
         </div>
 
         <div className="flex gap-4 items-center text-2xl">
-          <button onClick={() => onToggleSidebar()} className="  text-(--secondary)! bg-transparent!">
+          <button onClick={() => onToggleSidebar()} className="  text-(--text)! bg-transparent!">
             {!showSidebar && <IoFilter />}
             {showSidebar && <IoIosArrowBack />}
           </button>

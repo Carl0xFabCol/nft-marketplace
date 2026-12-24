@@ -36,7 +36,7 @@ function SupplyProgress({ minted, max }: { minted: bigint | undefined; max: bigi
     <div className="w-full flex flex-col gap-1">
       <div className="flex justify-between text-[12px] text-(--muted)">
         <span>
-          <span className="text-(--foreground) font-medium">{numberFmt.format(minted)}</span>
+          <span className="text-(--text) font-medium">{numberFmt.format(minted)}</span>
           {capped ? ` / ${numberFmt.format(max)} minted` : " minted"}
         </span>
         <span>{capped ? `${pct.toFixed(pct > 0 && pct < 1 ? 2 : 0)}%` : "Unlimited supply"}</span>
@@ -64,7 +64,7 @@ function MintWindow({ mintEndsAt }: { mintEndsAt: bigint | undefined }) {
   }
   return (
     <span className="text-[12px] text-(--muted)" title={`Mint closes ${date}`}>
-      Mint ends in <span className="text-(--foreground) font-medium">{formatDuration(endsMs - now)}</span>
+      Mint ends in <span className="text-(--text) font-medium">{formatDuration(endsMs - now)}</span>
     </span>
   )
 }
@@ -182,13 +182,13 @@ export function MintForm({ contractAddress, name }: props) {
       </div>
       <span className="text-[12px] text-(--muted)">
         Cost:{" "}
-        <span className="text-(--foreground) font-medium">
+        <span className="text-(--text) font-medium">
           {cost} {nativeSymbol}
         </span>
       </span>
 
-      {mintEnded && <p className="text-red-400 text-sm">Minting has ended.</p>}
-      {soldOut && <p className="text-red-400 text-sm">Sold out.</p>}
+      {mintEnded && <p className="text-red-700 text-sm">Minting has ended.</p>}
+      {soldOut && <p className="text-red-700 text-sm">Sold out.</p>}
 
       {(address && (
         <button
@@ -202,7 +202,7 @@ export function MintForm({ contractAddress, name }: props) {
         </button>
       )) || <ConnectWallet textMsg="Connect wallet" />}
 
-      {error && <p className="text-red-400 text-sm">{error}</p>}
+      {error && <p className="text-red-700 text-sm">{error}</p>}
 
       <Presence>
         {txHash && (
@@ -215,13 +215,13 @@ export function MintForm({ contractAddress, name }: props) {
                 </svg>
               )}
               {status == "success" && (
-                <svg className="w-4 h-4 text-green-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="w-4 h-4 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="10" />
                   <path d="M9 12l2 2 4-4" />
                 </svg>
               )}
               {status == "error" && (
-                <svg className="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none">
+                <svg className="w-4 h-4 text-red-700" viewBox="0 0 24 24" fill="none">
                   <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" className="opacity-75" />
 
                   <path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="opacity-75" />

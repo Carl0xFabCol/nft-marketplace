@@ -7,10 +7,10 @@ import { chainLabel } from "@/lib/chainGuard"
 const POLL_MS = 15_000
 
 const HEALTH: Record<IndexerHealth, { label: string; color: string; hint: string }> = {
-  synced: { label: "synced", color: "#91e6cf", hint: "The indexer is within its confirmation window of the chain head." },
-  behind: { label: "catching up", color: "#fbc053", hint: "The indexer is behind the chain head; recent activity may take a few minutes to appear." },
-  stalled: { label: "stalled", color: "#ff5c5c", hint: "The indexer is far behind the chain head; listings and activity may be out of date." },
-  unknown: { label: "unknown", color: "#9ca3af", hint: "The indexer or chain status could not be read." },
+  synced: { label: "synced", color: "#0b6650", hint: "The indexer is within its confirmation window of the chain head." },
+  behind: { label: "catching up", color: "#8a5a00", hint: "The indexer is behind the chain head; recent activity may take a few minutes to appear." },
+  stalled: { label: "stalled", color: "#c0392b", hint: "The indexer is far behind the chain head; listings and activity may be out of date." },
+  unknown: { label: "unknown", color: "#6b7280", hint: "The indexer or chain status could not be read." },
 }
 
 const fmt = (n: bigint) => n.toLocaleString("en-US")

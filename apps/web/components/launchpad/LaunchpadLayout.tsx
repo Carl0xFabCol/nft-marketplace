@@ -11,7 +11,7 @@ export function LaunchpadLayout({ loading, children }: { loading?: boolean; chil
     <div className="frame workspace">
       {/* While loading, a dialog opened from here would vanish with the skeleton. */}
       <header className="wall-banner launch-banner" inert={loading}>
-        <div className="wall-art"><Image src="/art/launchpad.webp" alt="" width={1536} height={1024} preload sizes="(max-width: 720px) 100vw, 1035px" /></div>
+        <div className="wall-art"><Image src="/art/day/launchpad.webp" alt="" width={1536} height={1024} preload sizes="(max-width: 720px) 100vw, 1035px" /></div>
         <div className="relative">
           <h1 className="mb-2">Launchpad</h1>
           <p className="max-w-sm">Mint an NFT or deploy your own collection.</p>

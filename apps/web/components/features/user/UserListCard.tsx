@@ -283,7 +283,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
       title="List items"
       icon={<MdOutlineLocalOffer className="text-3xl" />}
       panelClassName="min-w-[80%] max-h-[75vh]"
-      backdropClassName="fixed bg-black/50 justify-center items-center flex backdrop-blur-sm pt-10 h-full w-full left-0 top-0 z-50"
+      backdropClassName="fixed bg-[#4a3a2466] justify-center items-center flex backdrop-blur-sm pt-10 h-full w-full left-0 top-0 z-50"
     >
       {/* Table header */}
       <div className="flex w-full justify-between px-6 font-bold  py-3">
@@ -414,7 +414,7 @@ export function UserListCard({ items, chainId, collections, listings, onClose, o
             </div>
           </div>
           <div className="flex flex-col gap-2 items-end">
-            {formError && <p className="text-sm text-red-500">{formError}</p>}
+            {formError && <p className="text-sm text-red-700">{formError}</p>}
             <div className="flex gap-4 items-center justify-end">
             {/* Set all price */}
             <div className=" flex ">

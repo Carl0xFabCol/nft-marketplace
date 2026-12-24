@@ -46,12 +46,12 @@ export function TxProvider({ children }: { children: ReactNode }) {
                 </div>
                 <div className="flex items-center gap-3  ">
                   {tx.status === "loading" && (
-                    <svg className=" w-2 h-2 lg:w-4 lg:h-4 animate-spin text-white" viewBox="0 0 24 24" fill="none">
+                    <svg className=" w-2 h-2 lg:w-4 lg:h-4 animate-spin text-(--accent)" viewBox="0 0 24 24" fill="none">
                       <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" strokeDasharray="20" strokeLinecap="round" />
                     </svg>
                   )}
-                  {tx.status === "success" && <FiCheckCircle className="text-[#6dfa6d] w-2 h-2 lg:w-4 lg:h-4" />}
-                  {tx.status === "error" && <RxCrossCircled className="text-red-500 w-2 h-2 lg:w-4 lg:h-4" />}
+                  {tx.status === "success" && <FiCheckCircle className="text-[#0b6650] w-2 h-2 lg:w-4 lg:h-4" />}
+                  {tx.status === "error" && <RxCrossCircled className="text-red-700 w-2 h-2 lg:w-4 lg:h-4" />}
                   <a target="_blank" href={explorerTxUrl(tx.hash)} className="hover:opacity-75 ">
                     {tx.hash?.slice(0, 6)}...{tx.hash?.slice(-6)}
                   </a>

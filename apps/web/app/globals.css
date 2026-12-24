@@ -8,16 +8,17 @@
 }
 
 :root {
-  color-scheme: dark;
-  --bg: #041312;
-  --bg-secondary: #0c211f;
-  --smoke: #051613;
-  --text: #f3fcf9;
-  --text-secondary: #d7e7e4;
-  --muted: #9db5b2;
-  --accent: #91e6cf;
-  --line: #bcffef21;
-  --stone: #5d7d6e;
+  /* A sunny morning: warm stone and dark green ink. */
+  color-scheme: light;
+  --bg: #fbf4e6;
+  --bg-secondary: #fffaf0;
+  --smoke: #e9f0ee;
+  --text: #20372f;
+  --text-secondary: #3d5149;
+  --muted: #566a60;
+  --accent: #0b6650;
+  --line: #20372f2b;
+  --stone: #cfb68d;
   --ledge: 6px solid var(--stone);
   --mono: "Cascadia Mono", Consolas, monospace;
   --serif: var(--font-display), Georgia, serif;
@@ -31,8 +32,8 @@ body {
   font-variant-numeric: tabular-nums;
   accent-color: var(--accent);
 }
-::selection { background: var(--accent); color: black }
-* { scrollbar-width: thin; scrollbar-color: #32514b transparent }
+::selection { background: var(--accent); color: var(--bg) }
+* { scrollbar-width: thin; scrollbar-color: #bba67f transparent }
 .no-scrollbar { scrollbar-width: none }
 .card { background: var(--bg-secondary); color: var(--text) }
 input, textarea { background-color: var(--bg); min-width: 0 }
@@ -55,9 +56,9 @@ h1.address { font-family: inherit; font-weight: 500 }
    A page must not paint a background of its own: it would hide them. */
 .backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--smoke) }
 .backdrop img { object-fit: cover; object-position: center top }
-.backdrop::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--bg); opacity: .8 }
+.backdrop::before { content: ""; position: absolute; inset: 0; z-index: 1; background: var(--bg); opacity: .7 }
 /* The smoke brings the rest of the shade. */
-.backdrop[data-smoke=on]::before { opacity: .45 }
+.backdrop[data-smoke=on]::before { opacity: .2 }
 /* Opaque: the façade only shows where the pointer opens the smoke. */
 .backdrop canvas { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100% }
 /* Flat cover until the first frame of smoke is drawn. */
@@ -65,7 +66,7 @@ h1.address { font-family: inherit; font-weight: 500 }
 .backdrop:not([data-smoke=waiting])::after { opacity: 0 }
 @media (prefers-reduced-motion: reduce) { .backdrop::after { display: none } }
 @media (scripting: none) { .backdrop::after { display: none } }
-.mast,.status-bar { background: #041312d9; flex: none }
+.mast,.status-bar { background: rgb(from var(--bg) r g b / 88%); flex: none }
 .mast { border-bottom: 1px solid var(--line); position: relative; z-index: 20 }
 .mast-inner,.navigation,.navigation nav,.brand,.quick-search,.status-bar,.action,.ranking-head,.period,.ranking-head a,.slide-controls,.collection-id,.directory-head {
   display: flex;
@@ -77,7 +78,7 @@ h1.address { font-family: inherit; font-weight: 500 }
 .navigation { flex: 1; gap: 22px; justify-content: space-between; height: 100% }
 .navigation nav { height: 100%; gap: clamp(16px,1.55vw,32px); margin-left: 1.3vw }
 .navigation nav a { height: 100%; display: grid; align-items: center; color: var(--muted) }
-.navigation a:hover { color: white }
+.navigation a:hover { color: var(--text) }
 .navigation a[aria-current] { color: var(--accent) }
 /* Main menu: the letters are windows onto one accent bar that slides behind them.
    useNavBar.ts sets where the bar and each word are, measured from the nav. */
@@ -92,10 +93,10 @@ h1.address { font-family: inherit; font-weight: 500 }
     background: var(--muted) linear-gradient(var(--accent) 0 0) calc(var(--bar-x) - var(--word-x, 0px)) 0 / var(--bar-width) 100% no-repeat;
     background-clip: text;
   }
-  .mast:not(.home-mast) nav[data-bar] a:hover { background-color: white }
+  .mast:not(.home-mast) nav[data-bar] a:hover { background-color: var(--text) }
 }
-.quick-search { flex-shrink: 1; min-width: 0; background: #ffffff08; border: 1px solid var(--line); padding-inline: 14px; gap: 10px; height: 40px; border-radius: 10px; color: var(--muted); width: min(21vw,360px) }
-.quick-search input { background: transparent; color: white; width: 100%; outline: none; font-weight: 400 }
+.quick-search { flex-shrink: 1; min-width: 0; background: #fffaf0b3; border: 1px solid var(--line); padding-inline: 14px; gap: 10px; height: 40px; border-radius: 10px; color: var(--muted); width: min(21vw,360px) }
+.quick-search input { background: transparent; color: inherit; width: 100%; outline: none; font-weight: 400 }
 .quick-search:focus-within { border-color: var(--accent) }
 .mast-inner:has(.account) .navigation { min-width: 0 }
 /* With a wallet the menu has one word more, and the account takes its place too. */
@@ -103,18 +104,18 @@ h1.address { font-family: inherit; font-weight: 500 }
   .mast-inner:has(nav a:nth-child(9)) .quick-search { display: none }
   .mast-inner:has(nav a:nth-child(9)) .navigation { justify-content: center }
 }
-.menu-toggle { display: none; background: none; color: white }
+.menu-toggle { display: none; background: none; color: var(--text) }
 .wallet { margin-left: auto; font-size: 13px }
 .wallet button,.action { padding: 0 18px; min-height: 40px; border-radius: 10px; font-weight: 600 }
 .action { background: var(--accent); color: var(--bg); width: fit-content; gap: 14px; min-height: 46px; font-size: 14px }
-.action:hover,.wallet button:hover { background-color: #bdffef }
+.action:hover,.wallet button:hover { background-color: #0e7d63 }
 .status-bar { justify-content: space-between; border-top: 1px solid var(--line); padding-inline: 3%; color: var(--muted); font-size: 12px }
 .status-bar > div { padding-inline: 0 }
 
 .network::before { content: ""; width: 7px; height: 7px; background: var(--accent); border-radius: 50% }
 .action,.wallet button { transition: background .2s, color .2s }
-.action.secondary { color: var(--text); background: #d9fffa0a; border: 1px solid #d9fffa40; backdrop-filter: blur(12px) }
-.action.secondary:hover { background: #96fce420; border-color: #96fce490 }
+.action.secondary { color: var(--text); background: #fffaf0d9; border: 1px solid #20372f40; backdrop-filter: blur(12px) }
+.action.secondary:hover { background: #fff; border-color: var(--accent) }
 .ranking-head,.directory-head { gap: 24px; margin: 36px 0 20px }
 .directory-head { justify-content: space-between; margin-top: 12px }
 .directory-head form { margin-left: auto }
@@ -124,7 +125,7 @@ h1.address { font-family: inherit; font-weight: 500 }
 .ranking-head a { margin-left: auto; color: var(--accent); gap: 8px; font-weight: 600; font-size: 14px }
 .period { padding: 4px; background: var(--bg-secondary); border: 1px solid var(--line); border-radius: 11px }
 .period button,.empty button { background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 6px 14px; border-radius: 7px }
-.period button[aria-pressed=true] { background: #96fce41a; color: var(--accent) }
+.period button[aria-pressed=true] { background: #0b66501a; color: var(--accent) }
 .empty { padding: 44px 12px; text-align: center; border-block: 1px solid var(--line); color: var(--muted) }
 .empty button { color: var(--accent) }
 /* Rows hang from a ledge under the column names. */
@@ -132,11 +133,11 @@ h1.address { font-family: inherit; font-weight: 500 }
 .market-row > :nth-child(-n+2) { text-align: left }
 .market-row > :first-child,.market-row > svg,.unit,.collection-id small { color: var(--muted); font-weight: 400; font-size: 12px }
 .market-row:not(.labels) + .market-row { border-top: 1px solid var(--line) }
-a.market-row:hover { background: #ffffff08; color: var(--accent) }
+a.market-row:hover { background: #20372f0d; color: var(--accent) }
 .labels { font-size: 13px; font-weight: 500; color: var(--muted); border-bottom: 3px solid var(--stone); padding-block: 10px }
 .collection-id { gap: 12px; font-size: 16px }
 .collection-id small { display: block }
-.avatar { position: relative; display: grid; place-items: center; width: 44px; height: 52px; flex: none; border-radius: 99px 99px 0 0; overflow: hidden; background: #183d36; color: var(--accent) }
+.avatar { position: relative; display: grid; place-items: center; width: 44px; height: 52px; flex: none; border-radius: 99px 99px 0 0; overflow: hidden; background: #ead9b8; color: var(--accent) }
 .avatar img { object-fit: cover }
 .faucet { max-width: 860px; padding-top: 8vh }
 .token { max-width: 1300px }
@@ -144,7 +145,7 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
 .tabs button { flex-shrink: 0; min-height: 46px; font-weight: 600; font-size: 14px }
 .tools-row > div { flex-wrap: wrap }
 .tools-row button { min-height: 38px; border-radius: 9px; font-size: 14px; font-weight: 600 }
-.tools-row button:disabled { background: transparent; color: var(--muted); border-color: #ffffff36; opacity: .8 }
+.tools-row button:disabled { background: transparent; color: var(--muted); border-color: var(--line); opacity: .8 }
 .tools-row label:has(input[type=text]) { border: 1px solid var(--line); background: var(--bg); border-radius: 9px; font-size: 14px }
 [data-modal] [role=dialog]:focus { outline: none }
 .tools-row > div,.tools-row label { min-width: 0; max-width: 100% }
@@ -158,18 +159,18 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
 [data-closing] [data-modal=turn] { animation: veil-out .5s ease-in forwards }
 @keyframes veil { from { background-color: #0000; backdrop-filter: blur(0) } }
 @keyframes veil-out { to { background-color: #0000; backdrop-filter: blur(0) } }
-.turn { position: relative; flex: none; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); max-width: 100%; max-height: 92dvh; border-radius: 16px; box-shadow: 0 24px 100px #000b; transform-style: preserve-3d }
+.turn { position: relative; flex: none; display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); max-width: 100%; max-height: 92dvh; border-radius: 16px; box-shadow: 0 24px 100px #5b432580; transform-style: preserve-3d }
 .turn > * { min-width: 0; border-radius: inherit; backface-visibility: hidden }
 .turn > [role=dialog] { overflow: hidden auto }
 .turn-back { flex: none; transform-origin: 0 0 }
 .turn-back > :has(button[aria-label="Close dialog"]) { padding: 20px }
-.turn-front { position: absolute; inset: 0; display: grid; place-content: center; overflow: hidden; border: 1px solid #bcffef2b; background: #08201c; transform: rotateX(180deg); pointer-events: none }
-.turn-front:has(> .field) { border-color: #bcffef38; background: var(--bg) }
+.turn-front { position: absolute; inset: 0; display: grid; place-content: center; overflow: hidden; border: 1px solid var(--line); background: var(--bg-secondary); transform: rotateX(180deg); pointer-events: none }
+.turn-front:has(> .field) { border-color: #20372f38; background: var(--bg) }
 @keyframes fade { from { opacity: 0 } }
 @keyframes fade-out { to { opacity: 0 } }
 @keyframes rise { from { opacity: 0; translate: 0 16px } }
 @keyframes sink { to { opacity: 0; translate: 0 50px } }
-[data-modal] > [role=dialog] { min-width: min(360px,100%); max-width: min(100%,800px); max-height: 92dvh; overflow-y: auto; box-shadow: 0 24px 100px #000b }
+[data-modal] > [role=dialog] { min-width: min(360px,100%); max-width: min(100%,800px); max-height: 92dvh; overflow-y: auto; box-shadow: 0 24px 100px #5b432580 }
 [data-modal] > [role=dialog] > :has(button[aria-label="Close dialog"]) { padding: 20px }
 [data-modal] button[aria-label="Close dialog"] { padding: 8px }
 
@@ -183,7 +184,7 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
   .mast:not(.home-mast) {
     .mast-inner { height: 62px }
     .menu-toggle { display: block }
-    .navigation { display: none; position: absolute; inset: 100% 0 auto; padding: 20px 4%; height: auto; background: #081f1d; box-shadow: 0 25px 35px #0008 }
+    .navigation { display: none; position: absolute; inset: 100% 0 auto; padding: 20px 4%; height: auto; background: var(--bg-secondary); box-shadow: 0 25px 35px #5b432533 }
     .navigation[data-open=true],.navigation nav { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0 }
     .navigation nav a { padding: 10px; border: 0 }
     .quick-search { display: flex; width: 100% }
@@ -192,7 +193,7 @@ a.market-row:hover { background: #ffffff08; color: var(--accent) }
 @media (max-width: 960px) {
   .mast-inner { height: 62px }
   .menu-toggle { display: block }
-  .navigation { display: none; position: absolute; inset: 100% 0 auto; padding: 20px 4%; height: auto; background: #081f1d; box-shadow: 0 25px 35px #0008 }
+  .navigation { display: none; position: absolute; inset: 100% 0 auto; padding: 20px 4%; height: auto; background: var(--bg-secondary); box-shadow: 0 25px 35px #5b432533 }
   .navigation[data-open=true],.navigation nav { display: grid; grid-template-columns: 1fr; gap: 6px; margin: 0 }
   .navigation nav a { padding: 10px; border: 0 }
   .market-row { grid-template-columns: 22px minmax(0,2fr) repeat(3,minmax(0,1fr)); padding: 13px 4px }

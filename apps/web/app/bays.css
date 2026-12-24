@@ -2,18 +2,18 @@
 .niche {
   display: grid;
   place-items: end center;
-  border: 9px solid #1d4137;
+  border: 9px solid #dcc8a2;
   border-bottom: 0;
   border-radius: 999px 999px 0 0;
   background:
-    radial-gradient(90% 46% at 50% 0, #010a09f2, transparent),
-    linear-gradient(90deg, #010a09a8, transparent 24% 76%, #010a0966),
-    linear-gradient(#0b2823, #1b4338);
-  box-shadow: inset 0 0 0 2px #2f5b4d, inset 0 0 0 4px #0a231f, 0 0 0 1px #0a211d;
+    radial-gradient(90% 46% at 50% 0, #7d613c8c, transparent),
+    linear-gradient(90deg, #7d613c4d, transparent 24% 76%, #7d613c2e),
+    linear-gradient(#cdb286, #eddfc2);
+  box-shadow: inset 0 0 0 2px #fff3dc, inset 0 0 0 4px #b99c6e, 0 0 0 1px #b99c6e;
 }
-.emblem { width: 116px; height: 116px; overflow: visible; fill: #7fa594 }
+.emblem { width: 116px; height: 116px; overflow: visible; fill: #cdb48a }
 .figure { font-size: clamp(30px,2.7vw,40px); font-weight: 500; line-height: 1.15; letter-spacing: -.02em; max-width: 100%; overflow-wrap: anywhere }
-.figure small { font-size: .45em; font-weight: 400; letter-spacing: 0; color: #b9cdc8; margin-left: .3em }
+.figure small { font-size: .45em; font-weight: 400; letter-spacing: 0; color: var(--text-secondary); margin-left: .3em }
 
 /* Coins, in the color of each token. From the outside in: the milled edge, whose ridges
    catch the light from above, a raised rim, and the face with the logo. */
@@ -66,19 +66,19 @@
 .quiet { background: none; color: var(--accent); font-weight: 600 }
 .quiet:enabled:hover { filter: none; text-decoration: underline; text-underline-offset: 3px }
 .wide { width: 100%; justify-content: center; display: flex; align-items: center; min-height: 52px; font-size: 16px }
-.action:disabled { opacity: 1; background: #1a3a33; color: #8fada6 }
-.action:disabled:hover { background: #1a3a33 }
-.field { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border: 1px solid #bcffef38; border-radius: 9px; background: var(--bg) }
+.action:disabled { opacity: 1; background: #e6dac0; color: #67766d }
+.action:disabled:hover { background: #e6dac0 }
+.field { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border: 1px solid #20372f38; border-radius: 9px; background: var(--bg) }
 .field:focus-within { border-color: var(--accent) }
 .field input { width: 100%; background: none; outline: none }
 .note { font-size: 13px; line-height: 1.5; color: var(--muted) }
-.warning { color: #f0c37a }
-.failure { color: #ff9c93 }
+.warning { color: #8a5a00 }
+.failure { color: #b3362a }
 .in-range { color: var(--accent) }
 .choices { display: flex; flex-wrap: wrap; gap: 6px }
 .choices button { min-height: 34px; padding: 0 13px; border-radius: 7px; border: 1px solid var(--line); background: none; color: var(--muted); font-size: 13px; font-weight: 600 }
-.choices button:enabled:hover { color: var(--text); filter: none; border-color: #bcffef55 }
-.choices button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); background: #96fce414 }
+.choices button:enabled:hover { color: var(--text); filter: none; border-color: #20372f55 }
+.choices button[aria-pressed=true] { color: var(--accent); border-color: var(--accent); background: #0b665014 }
 
 /* A list of facts under a ledge, and the button they lead to. */
 .receipt { border-top: var(--ledge); padding-top: 20px; display: grid; gap: 18px; align-content: start }
@@ -90,7 +90,7 @@
 /* ─── Choosing a token ─────────────────────────────────────────────────────── */
 .token-list { display: grid; max-height: min(420px,52dvh); overflow-y: auto }
 .token-list button { display: flex; align-items: center; gap: 13px; width: 100%; padding: 10px; border-radius: 8px; background: none; color: var(--text); text-align: left }
-.token-list button:enabled:hover { background: #ffffff0a; filter: none }
+.token-list button:enabled:hover { background: #20372f0d; filter: none }
 .token-list small { display: block; color: var(--muted); font-size: 12px }
 .token-list b { margin-left: auto; font-weight: 500; color: var(--text-secondary) }
 
@@ -104,10 +104,10 @@
 /* ─── Staking and airdrop ──────────────────────────────────────────────────── */
 /* Dressed stone, as the slabs of a swap. */
 .earned,.sources article,.uses a,.dole {
-  border: 1px solid #bcffef1f;
+  border: 1px solid #20372f1f;
   border-radius: 8px;
-  background: linear-gradient(#12302b, #0b211e);
-  box-shadow: inset 0 1px #cffff21a, 0 3px 0 #1d4137;
+  background: linear-gradient(#fffdf7, #f8edd8);
+  box-shadow: inset 0 1px #ffffff, 0 3px 0 #dcc8a2;
 }
 .stake { padding-top: clamp(26px,2.8vw,44px) }
 .stake .stake-tabs { order: 0; display: grid; grid-template-columns: 1fr 1fr }
@@ -123,15 +123,15 @@
 .my-stake .slab { align-content: start }
 .my-stake .slab .figure { font-size: 30px }
 .my-stake .slab .action { width: 100%; justify-content: center; margin-top: 4px; min-height: 42px }
-.meter { display: block; height: 8px; border-radius: 3px; overflow: hidden; background: #010a0999; box-shadow: inset 0 1px 2px #000a }
-.meter i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(#a3efdb,#74c9b1); transition: width .5s cubic-bezier(.2,.8,.2,1) }
+.meter { display: block; height: 8px; border-radius: 3px; overflow: hidden; background: #dccaa6; box-shadow: inset 0 1px 2px #5b432566 }
+.meter i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(#17896c,#0b6650); transition: width .5s cubic-bezier(.2,.8,.2,1) }
 
 .sources,.uses { margin-top: clamp(44px,4.6vw,72px) }
 .sources > h2,.uses > h2 { font-size: clamp(28px,2.5vw,40px); line-height: 1.15; padding-bottom: 16px; margin-bottom: 20px; border-bottom: 3px solid var(--stone) }
 .sources > div,.uses > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px }
 .sources article { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 22px 24px 24px; font-size: 14px }
 .sources h3,.uses h3 { font: 400 22px/1.25 var(--serif) }
-.sources article > p:not(.figure,.warning) { color: #b9cdc8; line-height: 1.55 }
+.sources article > p:not(.figure,.warning) { color: var(--text-secondary); line-height: 1.55 }
 .sources .figure { font-size: 30px }
 .sources .action,.sources .links { margin-top: auto }
 .links { display: flex; flex-wrap: wrap; gap: 6px 20px }
@@ -142,7 +142,7 @@
 .dole { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: clamp(24px,5vw,90px); margin-top: clamp(20px,2.4vw,40px); padding: clamp(24px,3.4vw,56px) clamp(20px,4.4vw,72px) 0; border-bottom: var(--ledge); border-radius: 8px 8px 0 0 }
 .dole > div:first-child { display: grid; gap: 14px; align-content: center; padding-bottom: clamp(24px,3.4vw,56px) }
 .dole h1 { font-size: clamp(44px,4vw,70px); line-height: 1 }
-.dole h1 + p { color: #b9cdc8; max-width: 40ch; line-height: 1.5 }
+.dole h1 + p { color: var(--text-secondary); max-width: 40ch; line-height: 1.5 }
 .dole .figure { font-size: clamp(54px,5.6vw,92px); line-height: 1; margin-block: 14px 8px }
 .dole .figure small { font-size: .3em }
 .dole .facts { margin-top: 10px }
@@ -153,7 +153,7 @@
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(var(--accent) calc(var(--done) * 1turn), #bcffef26 0);
+  background: conic-gradient(var(--accent) calc(var(--done) * 1turn), #20372f26 0);
   mask: radial-gradient(closest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
 }
 .dole .coin { --size: 226px; --ridge: 3deg; animation: sway 4.5s ease-in-out infinite alternate }
@@ -163,7 +163,7 @@
 @keyframes spin-coin { to { transform: rotateY(1turn) } }
 
 .uses a { display: grid; gap: 8px; align-content: start; padding: 22px 24px 24px; transition: border-color .2s }
-.uses a:hover { border-color: #91e6cf80 }
+.uses a:hover { border-color: #0b665080 }
 .uses a:hover h3 { color: var(--accent) }
 .uses a > span { display: flex; align-items: center; gap: 12px; height: 84px; margin-bottom: 6px; color: var(--stone) }
 .uses .emblem { width: 84px; height: 84px }
@@ -171,7 +171,7 @@
 .uses .pair-mark > :last-child { margin-left: -16px }
 .uses h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px }
 .uses h3 svg { color: var(--accent) }
-.uses p { color: #b9cdc8; font-size: 14px; line-height: 1.55 }
+.uses p { color: var(--text-secondary); font-size: 14px; line-height: 1.55 }
 
 @media (max-width: 960px) {
   .sources > div,.uses > div { grid-template-columns: minmax(0,1fr) }

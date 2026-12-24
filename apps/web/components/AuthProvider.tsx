@@ -245,7 +245,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           className={`fixed left-1/2 -translate-x-1/2 top-16 z-150 rounded-lg border px-4 py-2 text-xs shadow-lg card ${
-            notice.kind === "expired" || notice.kind === "signed-out" || notice.kind === "needs-login" ? "border-[#fbc053]/60" : "border-(--accent)/40"
+            notice.kind === "expired" || notice.kind === "signed-out" || notice.kind === "needs-login" ? "border-[#8a5a00]/60" : "border-(--accent)/40"
           }`}
         >
           <button onClick={() => setNotice(null)} className="bg-transparent! text-(--text)! p-0! text-left" aria-label="Dismiss">

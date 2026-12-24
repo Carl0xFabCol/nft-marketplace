@@ -96,7 +96,7 @@ export function Modal({ id, onClose, title, icon, children, panelClassName, back
       }}
       className={
         backdropClassName ??
-        "fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50"
+        "fixed inset-0 bg-[#4a3a2466] backdrop-blur-sm flex justify-center items-center z-50"
       }
     >
       {origin ? (

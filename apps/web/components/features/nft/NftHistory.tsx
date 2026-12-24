@@ -25,12 +25,12 @@ export function NFTHistory({ nft, chainId }: NFTHistoryProps) {
   // "LISTING_CANCELLED", "TOKEN_BID_PLACED") — compare on uppercase/substrings.
   const getActivityIcon = (type: string) => {
     const t = String(type).toUpperCase()
-    if (t === "SALE" || t.includes("BID_ACCEPTED")) return <MdShoppingCart className="text-green-500" />
-    if (t === "TRANSFER") return <MdSwapHoriz className="text-blue-500" />
-    if (t.includes("CANCELLED") || t.includes("CANCEL")) return <MdCancel className="text-red-500" />
-    if (t.includes("LISTING")) return <MdLocalOffer className="text-yellow-500" />
-    if (t.includes("BID")) return <MdGavel className="text-purple-500" />
-    return <MdSwapHoriz className="text-gray-500" />
+    if (t === "SALE" || t.includes("BID_ACCEPTED")) return <MdShoppingCart className="text-green-700" />
+    if (t === "TRANSFER") return <MdSwapHoriz className="text-blue-700" />
+    if (t.includes("CANCELLED") || t.includes("CANCEL")) return <MdCancel className="text-red-700" />
+    if (t.includes("LISTING")) return <MdLocalOffer className="text-amber-700" />
+    if (t.includes("BID")) return <MdGavel className="text-purple-700" />
+    return <MdSwapHoriz className="text-gray-600" />
   }
 
   // Format the event type into a human label ("LISTING_CANCELLED" → "Listing cancelled").

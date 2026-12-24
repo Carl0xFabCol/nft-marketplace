@@ -47,7 +47,7 @@ export function TopCols24Skeleton() {
 function LaunchLink() {
   return (
     <HoverLink className="launch-link" href="/launchpad">
-      <Image src="/art/launch-niche.webp" alt="" fill loading="eager" sizes="(max-width: 720px) 92vw, 31vw" />
+      <Image src="/art/day/launch-niche.webp" alt="" fill loading="eager" sizes="(max-width: 720px) 92vw, 31vw" />
       <h2>Launch your<br />collection</h2>
       <span className="action secondary">Get started <ArrowUpRight size={17} /></span>
     </HoverLink>

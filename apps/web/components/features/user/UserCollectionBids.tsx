@@ -176,7 +176,7 @@ export default function UserCollectionBids({ collectionBids, collections, batchO
                 >
                   {isInBatch(c, "cancelCollectionBid") ? "- Cancel" : "+ Cancel"}
                 </button>
-                <div className="absolute  left-0 top-0 h-full bg-[#38b7384f] z-5 " style={{ width: `${percent}%` }} />
+                <div className="absolute  left-0 top-0 h-full bg-[#0b665033] z-5 " style={{ width: `${percent}%` }} />
               </div>
             )
           })}

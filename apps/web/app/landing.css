@@ -1,20 +1,5 @@
-/* A sunny morning: the landing is light, with its own set of the colors in globals.css.
-   --smoke stays dark, as it is the background of the app that the landing leaves for. */
 .home-scroll {
-  color-scheme: light;
-  --bg: #fbf4e6;
-  --bg-secondary: #fffaf0;
-  --text: #20372f;
-  --text-secondary: #3d5149;
-  --muted: #566a60;
-  --accent: #0b6650;
-  --line: #20372f2b;
-  --stone: #cfb68d;
-  --ledge: 6px solid var(--stone);
   --glow: 0 0 14px #fff8e8, 0 0 4px #fff8e8;
-  background: var(--bg);
-  color: var(--text);
-  scrollbar-color: #bba67f transparent;
   --mast-height: clamp(74px, 5.85vw, 94px);
 }
 /* No background: the bar lies on the sky and scrolls away with it. */
@@ -35,10 +20,6 @@
 .home-actions { gap: clamp(16px,2vw,34px); margin-left: auto }
 .network { font-size: 13px; gap: 9px; color: var(--text) }
 .home-actions .action { min-height: 42px; padding-inline: 18px; gap: 14px }
-.home-scroll .action:hover { background: #0e7d63 }
-.home-scroll .action.secondary { background: #fffaf0d9; border-color: #20372f40 }
-.home-scroll .action.secondary:hover { background: #fff; border-color: var(--accent) }
-.home-mast .menu-toggle { color: var(--text) }
 
 /* The landscape stays on screen while the copy scrolls over it. Each stop of the
    camera is an element with data-z; the empty road between them sets its speed. */
@@ -139,7 +120,7 @@
   .home-mast .frame,.home-scroll .frame { width: 92% }
 }
 @media (max-width: 960px) {
-  .home-mast .navigation { background: var(--bg-secondary); box-shadow: 0 25px 35px #5b432533; text-shadow: none }
+  .home-mast .navigation { text-shadow: none }
   .network { display: none }
   .home-mast nav { gap: 6px }
   .highlights,.highlights:has(.tile:nth-child(4)) { --bay: 49.5vw; --axis: calc(50% + var(--bay) / 2) }

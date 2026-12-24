@@ -79,7 +79,7 @@ export function UserProfileEditor({ userAddress, chainId, profile, onClose }: Us
             {avatarUrl ? (
               <IpfsImage src={avatarUrl} alt="Profile picture" className="h-full w-full object-cover" />
             ) : (
-              <Image src="/art/profile-placeholder.webp" alt="" width={480} height={480} sizes="96px" className="h-full w-full object-cover" />
+              <Image src="/art/day/profile-bust.webp" alt="" width={480} height={480} sizes="96px" className="h-full w-full object-cover" />
             )}
           </div>
           <p className="text-sm opacity-70">Choose one of your NFTs as your profile picture, or leave it empty to use the default avatar.</p>
@@ -96,7 +96,7 @@ export function UserProfileEditor({ userAddress, chainId, profile, onClose }: Us
             className="rounded border border-(--text)/20 bg-(--bg) p-3"
           />
           <span className="text-xs opacity-60">3-30 characters. Letters, numbers, dots, underscores and hyphens only.</span>
-          {usernameError && <span className="text-xs text-red-400">{usernameError}</span>}
+          {usernameError && <span className="text-xs text-red-700">{usernameError}</span>}
         </label>
 
         <label className="flex flex-col gap-1">
@@ -126,7 +126,7 @@ export function UserProfileEditor({ userAddress, chainId, profile, onClose }: Us
                 (avatarUrl === null ? "border-(--accent)!" : "border-transparent! hover:border-(--text)/30!")
               }
             >
-              <Image src="/art/profile-placeholder.webp" alt="" width={480} height={480} sizes="96px" className="h-full w-full object-cover" />
+              <Image src="/art/day/profile-bust.webp" alt="" width={480} height={480} sizes="96px" className="h-full w-full object-cover" />
               {avatarUrl === null && <FaCheck className="absolute right-1 top-1 text-xs text-(--accent)" />}
             </button>
 
@@ -151,11 +151,11 @@ export function UserProfileEditor({ userAddress, chainId, profile, onClose }: Us
               )
             })}
           </div>
-          {isError && <p className="text-xs text-red-400">Your NFTs could not be loaded.</p>}
+          {isError && <p className="text-xs text-red-700">Your NFTs could not be loaded.</p>}
           {avatarOptions?.length === 0 && <p className="text-xs opacity-60">You don&apos;t own any NFTs with images yet.</p>}
         </div>
 
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="text-sm text-red-700">{error}</p>}
 
         <div className="flex justify-end gap-2">
           <button
