@@ -10,6 +10,8 @@ interface Props {
   title: string
   token: Token
   balance?: bigint
+  /** What the balance is, when it is not in the wallet. */
+  held?: string
   disabled?: boolean
   /** Opens the list of tokens. Without it, the token is fixed. */
   onChoose?: () => void
@@ -21,8 +23,8 @@ interface Props {
   children: ReactNode
 }
 
-/** An amount of a token, on a slab of the wall. Used to swap and to deposit. */
-export function AmountSlab({ title, token, balance, disabled = false, onChoose, onPart, aside, children }: Props) {
+/** An amount of a token, on a slab of the wall. Used to swap, to deposit and to stake. */
+export function AmountSlab({ title, token, balance, held = "Balance", disabled = false, onChoose, onPart, aside, children }: Props) {
   const mark = <><TokenMark token={token} /> <span className="truncate">{token.symbol}</span></>
   return (
     <section className="slab" aria-label={title} inert={disabled}>
@@ -34,7 +36,7 @@ export function AmountSlab({ title, token, balance, disabled = false, onChoose, 
           : <span className="token-pill">{mark}</span>}
       </div>
       <footer>
-        <span>{balance === undefined ? token.name : `Balance ${formatAmount(balance, token.decimals)}`}</span>
+        <span>{balance === undefined ? token.name : `${held} ${formatAmount(balance, token.decimals)}`}</span>
         {onPart && balance !== undefined && balance > 0n && PARTS.map(({ label, percent }) => (
           <button key={label} type="button" aria-label={`Use ${percent}% of your ${token.symbol}`} onClick={() => onPart(percent)}>{label}</button>
         ))}

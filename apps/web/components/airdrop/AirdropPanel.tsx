@@ -1,13 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { useState, type CSSProperties } from "react"
 import { useQuery } from "@tanstack/react-query"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowRight, ArrowUpRight } from "lucide-react"
 import { getMarketContracts } from "@marketplace/contracts"
 import { useWriteContract } from "wagmi"
 import { useChainReader } from "@/hooks/useChainReader"
 import ConnectWallet from "@/components/ConnectWallet"
-import { TokenEmblem } from "@/components/ui/Emblem"
+import { Carving, Emblem, PairMark, TokenEmblem, TokenMark } from "@/components/ui/Emblem"
+import { Fact } from "@/components/ui/Fact"
 import { HoverLink } from "@/components/ui/HoverLink"
 import { useNow } from "@/hooks/useNow"
 import { useTransaction } from "@/hooks/useTransaction"
@@ -20,10 +21,13 @@ import { formatAmount } from "@/lib/uniswap/format"
 
 const market = getMarketContracts(DATA_CHAIN_ID)
 
+const DAY_MS = 86_400_000
+const TOKEN = { symbol: "MARKET" }
+
 const NEXT_STEPS = [
-  { href: "/staking", title: "Stake it", text: "Earn a part of every fee of the marketplace, in ETH." },
-  { href: "/swap", title: "Swap it", text: "Change it for ETH or for any other token with a pool." },
-  { href: "/pools/new", title: "Put it to work in a pool", text: "Deposit it next to ETH and earn from each swap." },
+  { href: "/staking", title: "Stake it", text: "Earn a part of every fee of the marketplace, in ETH.", art: <Emblem name="temple" /> },
+  { href: "/swap", title: "Swap it", text: "Change it for ETH or for any other token with a pool.", art: <><TokenMark token={TOKEN} /><ArrowRight size={20} /><TokenMark token={{ symbol: "ETH" }} /></> },
+  { href: "/pools/new", title: "Put it to work", text: "Deposit it in a pool next to ETH and earn from each swap.", art: <PairMark tokens={[TOKEN, { symbol: "ETH" }]} /> },
 ]
 
 export function AirdropPanel() {
@@ -65,29 +69,40 @@ export function AirdropPanel() {
     }
   }
 
+  const taken = wait > 0
+
   return (
-    <div className="airdrop">
-      <section>
-        <div className="bay">
-          <TokenEmblem token={{ symbol: "MARKET" }} />
-          <h2>Today&apos;s share</h2>
-          <p className="figure">{data ? formatAmount(data.amount, 18) : "100"}<small>MARKET</small></p>
-          <p>{data && `${formatAmount(data.left, 18)} left to give away`}</p>
-        </div>
-        <div className="bay-foot">
+    <>
+      <Carving />
+      <section className="dole">
+        <div>
+          <h1>Airdrop</h1>
+          <p>Free MARKET to try everything here. Come back for more every day.</p>
+          <p className="figure">{data ? formatAmount(data.amount, 18) : "100"} <small>MARKET</small></p>
           {isConnected && chainId === DATA_CHAIN_ID
-            ? <button className="action wide" disabled={busy || !data || wait > 0 || empty} onClick={claim}>{busy ? "Confirm in your wallet" : empty ? "All given away" : wait > 0 ? `Next one in ${formatDuration(wait)}` : "Claim MARKET"}</button>
+            ? <button className="action wide" disabled={busy || !data || taken || empty} onClick={claim}>{busy ? "Confirm in your wallet" : empty ? "All given away" : taken ? `Next one in ${formatDuration(wait)}` : "Claim MARKET"}</button>
             : <div className="connect-wide"><ConnectWallet textMsg="Connect wallet" /></div>}
-          <p className="note">One claim per wallet every 24 hours. It only costs the gas: if you have no test ETH, the <HoverLink className="text-(--accent) underline underline-offset-3" href="/faucet">faucet</HoverLink> gives you some.</p>
           {error && <p className="note failure" role="alert">{error}</p>}
+          <dl className="facts">
+            <Fact label="How often">Every 24 hours</Fact>
+            <Fact label="Left to give away">{data ? `${formatAmount(data.left, 18)} MARKET` : "—"}</Fact>
+            <Fact label="You pay">Only the gas</Fact>
+          </dl>
+          <p className="note">No test ETH for the gas? The <HoverLink className="text-(--accent) underline underline-offset-3" href="/faucet">faucet</HoverLink> gives you some.</p>
+        </div>
+        {/* The ring fills up during the day, until the next coin is ready. */}
+        <div className="niche" data-busy={busy || undefined} data-taken={taken || undefined} style={{ "--done": taken ? 1 - Math.min(1, wait / DAY_MS) : 1 } as CSSProperties} aria-hidden>
+          <span><TokenEmblem token={TOKEN} /></span>
         </div>
       </section>
-      <section>
+      <section className="uses">
         <h2>What to do with it</h2>
-        {NEXT_STEPS.map(({ href, title, text }) => (
-          <HoverLink key={href} href={href}><h3>{title} <ArrowUpRight size={18} /></h3><p>{text}</p></HoverLink>
-        ))}
+        <div>
+          {NEXT_STEPS.map(({ href, title, text, art }) => (
+            <HoverLink key={href} href={href}><span aria-hidden>{art}</span><h3>{title} <ArrowUpRight size={18} /></h3><p>{text}</p></HoverLink>
+          ))}
+        </div>
       </section>
-    </div>
+    </>
   )
 }

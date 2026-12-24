@@ -1,4 +1,6 @@
 import "../../bays.css"
+import "../../swap.css"
+import "../../pools.css"
 import type { Metadata } from "next"
 import { StakingPanel } from "@/components/staking/StakingPanel"
 
