@@ -33,7 +33,6 @@ contract FeeSourceMock {
 contract StakingBuyer is IERC721Receiver {
     Marketplace private immutable marketplace;
     Staking private immutable staking;
-    bytes public refusal;
 
     constructor(Marketplace marketplace_, Staking staking_) {
         marketplace = marketplace_;
@@ -47,9 +46,7 @@ contract StakingBuyer is IERC721Receiver {
 
     function onERC721Received(address, address, uint256, bytes calldata) external returns (bytes4) {
         uint256 amount = staking.stakingToken().balanceOf(address(this));
-        try staking.stake(amount) {} catch (bytes memory reason) {
-            refusal = reason;
-        }
+        staking.stake(amount);
         return IERC721Receiver.onERC721Received.selector;
     }
 }
@@ -96,6 +93,9 @@ contract StakingTest is TestSetup {
 
     uint256 internal constant STAKE = 100 ether;
     uint256 internal constant MIN_STAKE = 1 ether;
+    uint256 internal constant WEEK = 7 days;
+    /// Rounding: far less than the gas of any transaction.
+    uint256 internal constant DUST = 1e6;
     /// What the marketplace keeps of one sale at SALE_PRICE.
     uint256 internal constant SALE_FEE = (SALE_PRICE * MARKETPLACE_FEE) / 10_000;
 
@@ -153,13 +153,15 @@ contract StakingTest is TestSetup {
         _stake(bob, 3 * STAKE);
         _sale(1);
         assertEq(staking.pendingFees(), SALE_FEE);
-        assertEq(staking.claimable(alice), SALE_FEE / 4);
+        staking.collectFees();
+        assertEq(staking.pendingFees(), 0);
+        assertEq(staking.earned(alice), 0);
 
+        skip(WEEK);
         vm.prank(alice);
         staking.claimRewards();
-        assertEq(alice.balance, SALE_FEE / 4);
-        assertEq(staking.earned(bob), (SALE_FEE * 3) / 4);
-        assertEq(staking.pendingFees(), 0);
+        assertApproxEqAbs(alice.balance, SALE_FEE / 4, DUST);
+        assertApproxEqAbs(staking.earned(bob), (SALE_FEE * 3) / 4, DUST);
     }
 
     function test_AcceptedBidFeesReachTheStakers() public {
@@ -172,7 +174,8 @@ contract StakingTest is TestSetup {
         assertEq(bids.pendingWithdrawals(address(staking)), SALE_FEE);
 
         staking.collectFees();
-        assertEq(staking.earned(alice), SALE_FEE);
+        skip(WEEK);
+        assertApproxEqAbs(staking.earned(alice), SALE_FEE, DUST);
     }
 
     function test_LaunchFeesReachTheStakers() public {
@@ -186,15 +189,19 @@ contract StakingTest is TestSetup {
 
         vm.prank(owner);
         launchpad.withdrawFees(payable(address(staking)));
-        assertEq(staking.earned(alice), 1 ether);
+        skip(WEEK);
+        assertApproxEqAbs(staking.earned(alice), 1 ether, DUST);
     }
 
     function test_AnyoneCanSendRewards() public {
         _stake(alice, STAKE);
         vm.expectEmit(true, false, false, true, address(staking));
-        emit EthReceived(address(this), 2 ether);
-        _reward(2 ether);
-        assertEq(staking.earned(alice), 2 ether);
+        emit EthReceived(address(this), 7 ether);
+        _reward(7 ether);
+        skip(1 days);
+        assertApproxEqAbs(staking.earned(alice), 1 ether, DUST);
+        skip(30 days);
+        assertApproxEqAbs(staking.earned(alice), 7 ether, DUST);
     }
 
     // ─── Findings of docs/STAKING_AUDIT.md ──────────────────────────────────────
@@ -208,7 +215,8 @@ contract StakingTest is TestSetup {
         assertEq(staking.totalStaked(), STAKE);
 
         _reward(10 ether);
-        assertEq(staking.earned(alice), 10 ether);
+        skip(WEEK);
+        assertApproxEqAbs(staking.earned(alice), 10 ether, DUST);
         assertEq(staking.earned(bob), 0);
     }
 
@@ -227,14 +235,17 @@ contract StakingTest is TestSetup {
         _reward(1 ether);
         _sale(1);
         staking.collectFees();
+        skip(100 days);
+        staking.collectFees();
         assertEq(staking.undistributed(), 1 ether + SALE_FEE);
+        assertEq(staking.streamLeft(), WEEK);
 
         _stake(alice, STAKE);
-        assertEq(staking.claimable(alice), 1 ether + SALE_FEE);
+        assertEq(staking.claimable(alice), 0);
+        skip(WEEK);
         vm.prank(alice);
         staking.claimRewards();
-        assertEq(alice.balance, 1 ether + SALE_FEE);
-        assertEq(staking.undistributed(), 0);
+        assertApproxEqAbs(alice.balance, 1 ether + SALE_FEE, DUST);
     }
 
     /// S-04: the owner cannot trap a stake, nor remove the wait that protects the others.
@@ -293,28 +304,79 @@ contract StakingTest is TestSetup {
         assertEq(unlockTimestamp, block.timestamp + 7 days);
     }
 
-    /// S-07: fees from before a stake are not for it.
-    function test_S07_NewcomersGetNoPastFees() public {
-        _stake(alice, STAKE);
-        _sale(1);
-        _stake(bob, 9_900 ether);
-        assertEq(staking.earned(alice), SALE_FEE);
-        assertEq(staking.claimable(bob), 0);
+    /// N-01: the first to stake, with the minimum, does not take what was waiting.
+    function test_N01_FirstStakerDoesNotTakeItAll() public {
+        _reward(10 ether);
+        _stake(bob, MIN_STAKE);
+        vm.prank(bob);
+        vm.expectRevert(Staking.NoRewards.selector);
+        staking.claimRewards();
+
+        skip(1 hours);
+        _stake(alice, 99 * MIN_STAKE);
+        skip(WEEK);
+        // One hour of 168 alone, and 1% of the rest.
+        uint256 alone = uint256(10 ether) / 168;
+        assertApproxEqAbs(staking.earned(bob), alone + (10 ether - alone) / 100, DUST);
     }
 
-    /// S-07: not even by staking while Core is locked and cannot pay.
-    function test_S07_CannotStakeFromInsideASale() public {
+    /// S-07 and N-02: staking, waiting for the payments, claiming and leaving in one block takes nothing.
+    function test_N02_SandwichTakesNothing() public {
+        _stake(alice, STAKE);
+        _stake(bob, 9_900 ether);
+        _reward(10 ether);
+        _sale(1);
+        vm.startPrank(bob);
+        vm.expectRevert(Staking.NoRewards.selector);
+        staking.claimRewards();
+        staking.requestWithdraw(9_900 ether);
+        vm.stopPrank();
+        skip(WEEK);
+        assertEq(staking.earned(bob), 0);
+        assertApproxEqAbs(staking.earned(alice), 10 ether + SALE_FEE, DUST);
+    }
+
+    /// N-02: nor by staking from inside a sale, while Core is locked and cannot pay.
+    function test_N02_StakingFromInsideASaleTakesNothing() public {
         _stake(alice, STAKE);
         _sale(1);
         _list(2);
         StakingBuyer attacker = new StakingBuyer(marketplace, staking);
         token.transfer(address(attacker), 9_900 ether);
         attacker.buy{value: SALE_PRICE}(address(nft), 2);
-
         assertEq(nft.ownerOf(2), address(attacker));
-        assertEq(attacker.refusal(), abi.encodeWithSelector(Staking.FeesNotCollected.selector));
-        assertEq(staking.userBalance(address(attacker)), 0);
-        assertEq(staking.claimable(alice), 2 * SALE_FEE);
+        assertEq(staking.userBalance(address(attacker)), 9_900 ether);
+        assertEq(staking.pendingFees(), 2 * SALE_FEE);
+
+        staking.collectFees();
+        assertEq(staking.earned(address(attacker)), 0);
+        vm.prank(address(attacker));
+        staking.requestWithdraw(9_900 ether);
+        skip(WEEK);
+        assertEq(staking.earned(address(attacker)), 0);
+        assertApproxEqAbs(staking.earned(alice), 2 * SALE_FEE, DUST);
+    }
+
+    /// Sending dust all the time does not delay the rewards.
+    function test_DustDoesNotDelayTheRewards() public {
+        _stake(alice, STAKE);
+        _reward(7 ether);
+        for (uint256 i; i < 7 * 24; ++i) {
+            skip(1 hours);
+            _reward(1);
+        }
+        assertApproxEqAbs(staking.earned(alice), 7 ether, 1e9);
+    }
+
+    function test_NewPaymentsAreWeighted() public {
+        _stake(alice, STAKE);
+        _reward(7 ether);
+        skip(6 days);
+        // One ether with a day left and one with seven: four days on average.
+        _reward(1 ether);
+        assertApproxEqAbs(staking.streamLeft(), 4 days, 1);
+        skip(4 days);
+        assertApproxEqAbs(staking.earned(alice), 8 ether, DUST);
     }
 
     // ─── A marketplace that fails ───────────────────────────────────────────────
@@ -331,19 +393,27 @@ contract StakingTest is TestSetup {
 
         source.credit{value: 1 ether}(address(other));
         source.setBroken(true);
+        skip(WEEK);
 
-        vm.prank(bob);
-        vm.expectRevert(Staking.FeesNotCollected.selector);
+        vm.startPrank(bob);
+        token.approve(address(other), type(uint256).max);
         other.stake(STAKE);
+        vm.stopPrank();
 
         vm.startPrank(alice);
         other.claimRewards();
-        assertEq(alice.balance, 1 ether);
+        assertApproxEqAbs(alice.balance, 1 ether, DUST);
         other.requestWithdraw(STAKE);
         skip(7 days);
         other.withdraw(STAKE);
         vm.stopPrank();
         assertEq(token.balanceOf(alice), 10_000 ether);
+
+        // The fees were not lost.
+        source.setBroken(false);
+        other.collectFees();
+        skip(WEEK);
+        assertApproxEqAbs(other.earned(bob), 1 ether, DUST);
     }
 
     // ─── Staking and leaving ────────────────────────────────────────────────────
@@ -387,12 +457,13 @@ contract StakingTest is TestSetup {
     function test_WaitingTokensEarnNothing() public {
         _stake(alice, STAKE);
         _stake(bob, STAKE);
-        _reward(2 ether);
+        _reward(7 ether);
+        skip(2 days);
         vm.prank(bob);
         staking.requestWithdraw(STAKE);
-        _reward(1 ether);
-        assertEq(staking.earned(alice), 2 ether);
-        assertEq(staking.earned(bob), 1 ether);
+        skip(5 days);
+        assertApproxEqAbs(staking.earned(alice), 6 ether, DUST);
+        assertApproxEqAbs(staking.earned(bob), 1 ether, DUST);
     }
 
     // ─── Claiming ───────────────────────────────────────────────────────────────
@@ -410,10 +481,14 @@ contract StakingTest is TestSetup {
         attacker.stake(STAKE);
         _stake(alice, STAKE);
         _reward(2 ether);
+        skip(WEEK);
         attacker.claim();
         assertFalse(attacker.reentered());
-        assertEq(address(attacker).balance, 1 ether);
-        assertEq(staking.earned(alice), 1 ether);
+        assertApproxEqAbs(address(attacker).balance, 1 ether, DUST);
+        assertApproxEqAbs(staking.earned(alice), 1 ether, DUST);
+        vm.prank(address(attacker));
+        vm.expectRevert(Staking.NoRewards.selector);
+        staking.claimRewards();
     }
 
     function test_StakerThatRefusesEthKeepsItsTokens() public {
@@ -421,12 +496,13 @@ contract StakingTest is TestSetup {
         token.transfer(address(refusing), STAKE);
         assertTrue(refusing.run(staking, abi.encodeCall(Staking.stake, (STAKE))));
         _reward(1 ether);
+        skip(WEEK);
         assertFalse(refusing.run(staking, abi.encodeCall(Staking.claimRewards, ())));
         assertTrue(refusing.run(staking, abi.encodeCall(Staking.requestWithdraw, (STAKE))));
         skip(7 days);
         assertTrue(refusing.run(staking, abi.encodeCall(Staking.withdraw, (STAKE))));
         assertEq(token.balanceOf(address(refusing)), STAKE);
-        assertEq(staking.earned(address(refusing)), 1 ether);
+        assertApproxEqAbs(staking.earned(address(refusing)), 1 ether, DUST);
     }
 
     // ─── Owner ──────────────────────────────────────────────────────────────────
@@ -464,12 +540,13 @@ contract StakingTest is TestSetup {
         _stake(alice, a);
         _stake(bob, b);
         _reward(reward);
+        skip(WEEK);
         // Each is off by less than one wei per whole token staked, and never over.
         uint256 dust = (a + b) / 1e18 + 1;
         assertLe(staking.earned(alice), (reward * a) / (a + b));
         assertApproxEqAbs(staking.earned(alice), (reward * a) / (a + b), dust);
         assertApproxEqAbs(staking.earned(bob), (reward * b) / (a + b), dust);
-        assertGe(address(staking).balance, staking.earned(alice) + staking.earned(bob) + staking.undistributed());
+        assertGe(address(staking).balance, staking.earned(alice) + staking.earned(bob));
     }
 
     function testFuzz_ClaimPaysWhatClaimableSays(uint256 a, uint256 b, uint256 waiting, uint256 sent) public {
@@ -486,13 +563,15 @@ contract StakingTest is TestSetup {
         source.credit{value: bound(waiting, 1 gwei, 10 ether)}(address(other));
         (bool ok, ) = address(other).call{value: bound(sent, 1 gwei, 10 ether)}("");
         assertTrue(ok);
+        skip(1 days);
 
         uint256 promised = other.claimable(alice);
         vm.assume(promised != 0);
         vm.prank(alice);
         other.claimRewards();
-        // The two payments are rounded one by one: at most one wei per whole token staked.
-        assertApproxEqAbs(alice.balance, promised, a / 1e18 + 1);
+        // Collecting may also share out a rounding leftover.
+        assertGe(alice.balance, promised);
+        assertApproxEqAbs(alice.balance, promised, 2 * DUST);
     }
 }
 
@@ -597,11 +676,12 @@ contract StakingInvariants is Test {
         assertEq(handler.token().balanceOf(address(staking)), staked + locked);
     }
 
-    function invariant_EveryWeiIsAccountedFor() public view {
+    function invariant_EveryWeiIsAccountedFor() public {
+        staking.collectFees(); // brings the figures up to date
         (, , uint256 owed) = _sum();
         uint256 known = owed + staking.undistributed();
         assertGe(address(staking).balance, known, "owes more than it has");
-        // Only rounding may be missing: under one wei per user and call.
-        assertLe(address(staking).balance - known, 4 * (handler.calls() + 1), "lost ETH");
+        // Only rounding may be missing: a few wei per call.
+        assertLe(address(staking).balance - known, 6 * (handler.calls() + 1), "lost ETH");
     }
 }

@@ -19,7 +19,7 @@ function revert(abi: Abi, data: Hex, functionName: string) {
 describe("contract error messages (ABI-6)", () => {
   it("has a message for exactly every custom error in the generated ABIs", () => {
     expect(new Set(Object.keys(CONTRACT_ERROR_MESSAGES))).toEqual(generatedErrorNames)
-    expect(generatedErrorNames.size).toBe(87) // + MARKET: 6 of ERC-20, SafeERC20 and 8 of Staking
+    expect(generatedErrorNames.size).toBe(86) // + MARKET: 6 of ERC-20, SafeERC20 and 7 of Staking
     for (const msg of Object.values(CONTRACT_ERROR_MESSAGES)) expect(msg.length).toBeGreaterThan(10)
   })
 

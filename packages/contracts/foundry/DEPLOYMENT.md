@@ -148,7 +148,7 @@ forge's default 1.3× limit leaves far more than the bounded-call floor.
 
 ### Staking and the fees
 
-`Staking` pays the fees of the marketplace to those who stake MARKET. Deploy it first, stake something, and then route the fees: whoever stakes first takes what arrived while nobody was staking.
+`Staking` pays the fees of the marketplace to those who stake MARKET. Each payment is shared out over 7 days among those staking at each moment. What arrives while nobody stakes waits for the first to do it.
 
 ```bash
 export NETWORK=sepolia STAKING_TOKEN=0x3EbA7Ae98B6223a8a4568c4Db9c11AF72368f1f8

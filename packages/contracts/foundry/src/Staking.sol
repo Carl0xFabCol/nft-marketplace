@@ -5,6 +5,7 @@ import {Ownable, Ownable2Step} from "@openzeppelin/contracts/access/Ownable2Step
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 
 /// @notice MarketplaceCore and MarketplaceBids: they note what they owe, and only the account itself can pull it.
 interface IFeeSource {
@@ -14,10 +15,12 @@ interface IFeeSource {
 
 /**
  * @title Staking
- * @notice Stake the protocol token and earn, in ETH, the fees of the marketplace.
- * @dev Based on github.com/Carl0xFabCol/StakingApp. docs/STAKING_AUDIT.md lists what changed and why.
- *      Meant to be the `feeReceiver` of the marketplace. Any other ETH sent here is shared out too.
+ * @notice Stake an ERC-20 and earn, in ETH, the fees of a marketplace.
+ * @dev Meant to be the `feeReceiver` of the marketplace. Any other ETH sent here is a reward too.
+ *      All the ETH that arrives is paid out second by second, over REWARDS_DURATION, to those staking at each
+ *      moment. Staking right before a payment, or being the first to stake, takes nothing by itself.
  *      The staking token must be a plain ERC-20: no transfer fees, no rebasing.
+ *      From github.com/Carl0xFabCol/StakingApp. See docs/STAKING_AUDIT.md.
  */
 contract Staking is Ownable2Step, ReentrancyGuard {
     using SafeERC20 for IERC20;
@@ -27,9 +30,10 @@ contract Staking is Ownable2Step, ReentrancyGuard {
         uint256 unlockTimestamp;
     }
 
-    /// @dev The wait is what makes it pointless to stake for a moment, right before a large fee.
     uint256 public constant MIN_LOCK_DURATION = 1 days;
     uint256 public constant MAX_LOCK_DURATION = 30 days;
+    /// @notice How long a payment takes to be shared out.
+    uint256 public constant REWARDS_DURATION = 7 days;
     uint256 private constant PRECISION = 1e18;
 
     IERC20 public immutable stakingToken;
@@ -40,8 +44,11 @@ contract Staking is Ownable2Step, ReentrancyGuard {
     uint256 public lockDuration = 7 days;
     uint256 public totalStaked;
     uint256 public rewardPerToken;
-    /// @notice ETH that is not anybody's yet: it arrived with nobody staking, or is left over from rounding.
+    /// @notice ETH still to be shared out, as of `lastUpdate`.
     uint256 public undistributed;
+    /// @notice Seconds until all of `undistributed` is shared out, as of `lastUpdate`. They only pass while somebody stakes.
+    uint256 public streamLeft;
+    uint256 public lastUpdate;
 
     mapping(address => uint256) public userBalance;
     mapping(address => LockedBalance) public userLockedBalance;
@@ -64,39 +71,41 @@ contract Staking is Ownable2Step, ReentrancyGuard {
     error LockedBalanceTooLow(uint256 locked);
     error StillLocked(uint256 unlockTimestamp);
     error NoRewards();
-    error FeesNotCollected();
     error InvalidLockDuration(uint256 minimum, uint256 maximum);
     error TransferFailed();
 
-    constructor(address stakingToken_, address core_, address bids_, address owner_, uint256 minStakingAmount_) Ownable(owner_) {
+    constructor(address stakingToken_, address core_, address bids_, address owner_, uint256 minStakingAmount_)
+        Ownable(owner_)
+    {
         // An address without code would make every stake and every withdrawal request fail.
-        if (stakingToken_.code.length == 0 || core_.code.length == 0 || bids_.code.length == 0) revert InvalidAddress();
+        if (stakingToken_.code.length == 0 || core_.code.length == 0 || bids_.code.length == 0) {
+            revert InvalidAddress();
+        }
         stakingToken = IERC20(stakingToken_);
         core = IFeeSource(core_);
         bids = IFeeSource(bids_);
         minStakingAmount = minStakingAmount_;
+        lastUpdate = block.timestamp;
     }
 
-    /// @dev Fees that were already waiting belong to those staking until now, so they are shared out first.
+    /// @dev Brings in the fees and settles what `user` has earned until now, before its stake changes.
     modifier updateRewards(address user) {
         _collectFees();
-        rewards[user] = earned(user);
+        rewards[user] = _earnedAt(user, rewardPerToken);
         rewardPerTokenPaid[user] = rewardPerToken;
         _;
     }
 
     // ─── Staking ────────────────────────────────────────────────────────────────
 
+    /// @notice Stakes `amount`, which has to be approved first. It earns from this moment on.
     function stake(uint256 amount) external nonReentrant updateRewards(msg.sender) {
         if (amount == 0) revert ZeroAmount();
         if (amount < minStakingAmount) revert BelowMinimumStake(minStakingAmount);
-        // Core refuses to pay while it is in the middle of a sale. Whoever staked from inside one
-        // would get a share of fees from before their time.
-        if (pendingFees() != 0) revert FeesNotCollected();
         totalStaked += amount;
         userBalance[msg.sender] += amount;
-        stakingToken.safeTransferFrom(msg.sender, address(this), amount);
         emit Staked(msg.sender, amount);
+        stakingToken.safeTransferFrom(msg.sender, address(this), amount);
     }
 
     /// @notice Stops earning with `amount` and starts its wait. Tokens that already served theirs are sent right away.
@@ -119,6 +128,7 @@ contract Staking is Ownable2Step, ReentrancyGuard {
         if (ready != 0) _sendTokens(ready);
     }
 
+    /// @notice Sends back tokens that have finished waiting. It never depends on the marketplace.
     function withdraw(uint256 amount) external nonReentrant {
         if (amount == 0) revert ZeroAmount();
         LockedBalance storage locked = userLockedBalance[msg.sender];
@@ -129,46 +139,54 @@ contract Staking is Ownable2Step, ReentrancyGuard {
     }
 
     function _sendTokens(uint256 amount) private {
-        stakingToken.safeTransfer(msg.sender, amount);
         emit Withdrawn(msg.sender, amount);
+        stakingToken.safeTransfer(msg.sender, amount);
     }
 
     // ─── Rewards ────────────────────────────────────────────────────────────────
 
+    /// @notice Sends the caller all the ETH it has earned until now.
     function claimRewards() external nonReentrant updateRewards(msg.sender) {
         uint256 amount = rewards[msg.sender];
         if (amount == 0) revert NoRewards();
         rewards[msg.sender] = 0;
         claimedRewards[msg.sender] += amount;
-        (bool success, ) = msg.sender.call{value: amount}("");
-        if (!success) revert TransferFailed();
         emit RewardsClaimed(msg.sender, amount);
+        (bool success,) = msg.sender.call{value: amount}("");
+        if (!success) revert TransferFailed();
     }
 
-    /// @notice Brings in the fees the marketplace owes to the stakers. Anyone can call it.
+    /// @notice Brings in the fees the marketplace owes and starts sharing them out. Anyone can call it.
     function collectFees() external nonReentrant {
         _collectFees();
     }
 
-    /// @notice Shares the ETH out among those staking at this moment.
+    /// @notice Any ETH sent here is a reward for the stakers.
     receive() external payable {
-        _distribute(msg.value);
+        _accrue();
+        if (msg.value != 0) {
+            // What was left keeps its time and the new part gets the whole duration, each by its weight.
+            // Starting again from zero would let anyone delay the rewards forever by sending 1 wei.
+            uint256 total = undistributed + msg.value;
+            streamLeft = (undistributed * streamLeft + msg.value * REWARDS_DURATION) / total;
+            undistributed = total;
+        }
         emit EthReceived(msg.sender, msg.value);
     }
 
-    /// @notice Rewards of `user` that have already arrived.
-    function earned(address user) public view returns (uint256) {
-        return _earnedAt(user, rewardPerToken);
+    /// @notice What claimRewards would pay `user` now.
+    function claimable(address user) external view returns (uint256) {
+        return earned(user);
     }
 
-    /// @notice What claimRewards would pay `user` now, fees still waiting in the marketplace included.
-    function claimable(address user) external view returns (uint256) {
-        (uint256 perToken, ) = _split(pendingFees() + undistributed);
+    /// @notice What `user` has earned until now and has not claimed.
+    function earned(address user) public view returns (uint256) {
+        (uint256 perToken,,) = _released();
         return _earnedAt(user, rewardPerToken + perToken);
     }
 
     /// @notice Fees that wait in the marketplace for someone to collect them.
-    function pendingFees() public view returns (uint256) {
+    function pendingFees() external view returns (uint256) {
         return core.pendingWithdrawals(address(this)) + bids.pendingWithdrawals(address(this));
     }
 
@@ -179,28 +197,43 @@ contract Staking is Ownable2Step, ReentrancyGuard {
     function _collectFees() private {
         _pull(core);
         _pull(bids);
-        _distribute(0);
+        _accrue();
     }
 
-    /// @dev A marketplace that fails must not keep anybody from leaving.
+    /// @dev A marketplace that fails, or that is in the middle of a sale, must not keep anybody from leaving.
+    ///      The fees stay there for the next time.
     function _pull(IFeeSource source) private {
         if (source.pendingWithdrawals(address(this)) == 0) return;
         try source.withdraw() {} catch {}
     }
 
-    function _distribute(uint256 amount) private {
-        (uint256 perToken, uint256 left) = _split(amount + undistributed);
+    /// @dev Shares out what corresponds to the time since the last update.
+    function _accrue() private {
+        (uint256 perToken, uint256 amount, uint256 left) = _released();
         rewardPerToken += perToken;
-        undistributed = left;
+        undistributed -= amount;
+        streamLeft = left;
+        lastUpdate = block.timestamp;
     }
 
-    /// @return perToken what each staked token gets, scaled by PRECISION
-    /// @return left what cannot be shared out exactly, or everything if nobody is staking
-    function _split(uint256 amount) private view returns (uint256 perToken, uint256 left) {
-        if (totalStaked == 0) return (0, amount);
+    /// @return perToken what each staked token has earned since `lastUpdate`, scaled by PRECISION
+    /// @return amount the ETH that takes out of `undistributed`
+    /// @return left the new `streamLeft`
+    function _released() private view returns (uint256 perToken, uint256 amount, uint256 left) {
+        // With nobody staking the clock stops, and nothing is lost.
+        if (totalStaked == 0) return (0, 0, streamLeft);
+
+        uint256 elapsed = block.timestamp - lastUpdate;
+        if (elapsed >= streamLeft) {
+            amount = undistributed;
+        } else {
+            amount = (undistributed * elapsed) / streamLeft;
+            left = streamLeft - elapsed;
+        }
         perToken = (amount * PRECISION) / totalStaked;
-        // Rounded up: over several payments the stakers can add up the fractions of a wei.
-        left = amount - (perToken * totalStaked + PRECISION - 1) / PRECISION;
+        // What cannot be shared out exactly stays for later. Rounded up, because over several payments
+        // the stakers can add up the fractions of a wei.
+        amount = Math.ceilDiv(perToken * totalStaked, PRECISION);
     }
 
     // ─── Owner ──────────────────────────────────────────────────────────────────
@@ -214,6 +247,7 @@ contract Staking is Ownable2Step, ReentrancyGuard {
         emit LockDurationChanged(newDuration);
     }
 
+    /// @notice Only affects new stakes.
     function changeMinStakingAmount(uint256 newAmount) external onlyOwner {
         minStakingAmount = newAmount;
         emit MinStakingAmountChanged(newAmount);

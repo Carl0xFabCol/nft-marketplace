@@ -116,7 +116,6 @@ export const CONTRACT_ERROR_MESSAGES: Record<ContractErrorName, string> = {
   LockedBalanceTooLow: "You have less than that waiting.",
   StillLocked: "Your tokens are not ready yet. Come back when their wait ends.",
   NoRewards: "There is nothing to claim yet.",
-  FeesNotCollected: "The fees of the marketplace could not be shared out first, so staking is on hold. Try again in a moment.",
   InvalidLockDuration: "The wait must be between 1 and 30 days.",
   ERC20InsufficientBalance: "You do not have enough tokens.",
   ERC20InsufficientAllowance: "The approval does not cover this amount. Approve it again.",
