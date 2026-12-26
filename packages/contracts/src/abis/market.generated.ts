@@ -6,7 +6,7 @@
 // sources (keccak256 over LF-normalized compilation sources):
 //   MarketToken      src/MarketToken.sol        0x52976e825627bd87ffcebda951931c81e754569fafdd619707fed435452a5c7f
 //   MarketAirdrop    src/MarketAirdrop.sol      0x489685eb9978a75ae598676b006762462f87e8820a61631e75ca1198be75cf93
-//   Staking          src/Staking.sol            0x0aaaf9e2ae76c9ff50440aa4ece2f651dcbbde3f53f568d93795355a00176176
+//   Staking          src/Staking.sol            0x5e079b5035b06345f068bc10513afab46eb9cb7026c1cd896881de62488a42cb
 // ─────────────────────────────────────────────────────────────────────────────
 
 import type { Abi } from "viem"
@@ -453,11 +453,6 @@ export const StakingAbi = [
   },
   {
     "inputs": [],
-    "name": "FeesNotCollected",
-    "type": "error"
-  },
-  {
-    "inputs": [],
     "name": "InvalidAddress",
     "type": "error"
   },
@@ -756,6 +751,19 @@ export const StakingAbi = [
   },
   {
     "inputs": [],
+    "name": "REWARDS_DURATION",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
     "name": "acceptOwnership",
     "outputs": [],
     "stateMutability": "nonpayable",
@@ -874,6 +882,19 @@ export const StakingAbi = [
       }
     ],
     "name": "earned",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "lastUpdate",
     "outputs": [
       {
         "internalType": "uint256",
@@ -1041,6 +1062,19 @@ export const StakingAbi = [
         "internalType": "contract IERC20",
         "name": "",
         "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "streamLeft",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
       }
     ],
     "stateMutability": "view",

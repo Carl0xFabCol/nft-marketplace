@@ -11,6 +11,7 @@ import { useTransaction } from "@/hooks/useTransaction"
 import { useWallet } from "@/hooks/useWallet"
 import { LaunchPadABI, MarketplaceABI, MarketTokenABI, StakingABI } from "@/lib/abi"
 import { DATA_CHAIN_ID } from "@/lib/chainGuard"
+import { streamAt } from "@/lib/stakingStream"
 import { formatAmount } from "@/lib/uniswap/format"
 
 export const STAKING_ADDRESS: Address | undefined = getMarketContracts(DATA_CHAIN_ID)?.staking
@@ -28,10 +29,12 @@ export function useStaking() {
     refetchInterval: 30_000,
     queryFn: async () => {
       const staking = { address: STAKING_ADDRESS!, abi: StakingABI } as const
-      const [totalStaked, rewardPerToken, undistributed, pendingFees, minimum, lockDuration, feeReceiver, launchFees, launchpadOwner, supply] = await Promise.all([
+      const [totalStaked, storedPerToken, storedUndistributed, streamLeft, lastUpdate, pendingFees, minimum, lockDuration, feeReceiver, launchFees, launchpadOwner, supply] = await Promise.all([
         client!.readContract({ ...staking, functionName: "totalStaked" }),
         client!.readContract({ ...staking, functionName: "rewardPerToken" }),
         client!.readContract({ ...staking, functionName: "undistributed" }),
+        client!.readContract({ ...staking, functionName: "streamLeft" }),
+        client!.readContract({ ...staking, functionName: "lastUpdate" }),
         client!.readContract({ ...staking, functionName: "pendingFees" }),
         client!.readContract({ ...staking, functionName: "minStakingAmount" }),
         client!.readContract({ ...staking, functionName: "lockDuration" }),
@@ -47,9 +50,14 @@ export function useStaking() {
         client!.readContract({ ...staking, functionName: "claimable", args: [user] }),
         client!.readContract({ ...staking, functionName: "claimedRewards", args: [user] }),
       ])
+      // The contract only brings these up to date when somebody uses it.
+      const { rewardPerToken, undistributed } = streamAt(
+        { totalStaked, rewardPerToken: storedPerToken, undistributed: storedUndistributed, streamLeft, lastUpdate },
+        BigInt(Math.floor(Date.now() / 1000)),
+      )
       return {
         totalStaked, rewardPerToken, pendingFees, minimum, lockDuration, supply, launchFees,
-        /** Not sent to anybody yet. */
+        /** Not earned by anybody yet: still in the marketplace, or being shared out. */
         feesOnTheirWay: pendingFees + undistributed,
         /** False until the marketplace pays its fees to this contract. */
         routed: feeReceiver.toLowerCase() === STAKING_ADDRESS!.toLowerCase(),
@@ -100,7 +108,7 @@ export function useStakingActions() {
     ),
     collect: () => transact(
       () => writeContractAsync({ ...staking, functionName: "collectFees" }),
-      { pending: "Sharing out the fees…", done: "Fees shared out", failed: "The fees were not shared out" },
+      { pending: "Bringing in the fees…", done: "Fees on their way to the stakers", failed: "The fees were not brought in" },
     ),
     /** Only the owner of the launchpad can. */
     sendLaunchFees: () => transact(

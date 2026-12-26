@@ -164,6 +164,8 @@ const CALL_SITES: readonly CallSite[] = [
   { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "totalStaked", args: [] },
   { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "rewardPerToken", args: [] },
   { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "undistributed", args: [] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "streamLeft", args: [] },
+  { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "lastUpdate", args: [] },
   { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "pendingFees", args: [] },
   { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "minStakingAmount", args: [] },
   { file: "hooks/useStaking.ts", abi: "StakingABI", functionName: "lockDuration", args: [] },

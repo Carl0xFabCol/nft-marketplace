@@ -31,7 +31,7 @@ Things to know when integrating:
 - Accepting a bid takes minimum price and minimum seller proceeds bounds, so a fee or royalty change cannot underpay the seller.
 - Sale proceeds are credited, then collected with `withdraw()`.
 - Limits: marketplace fee 10%, royalty 20%, listing duration 30 days.
-- **Fees go to `feeReceiver`, which has to pull them** from Core and Bids with `withdraw()`. `Staking.collectFees()` does it; an account without a way to call it would never see them.
+- **Fees go to `feeReceiver`, which has to pull them** from Core and Bids with `withdraw()`. `Staking.collectFees()` does it, and shares them out over 7 days; an account without a way to call it would never see them.
 
 ## Build and test
 

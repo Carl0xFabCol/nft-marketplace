@@ -71,7 +71,7 @@ export function StakingPanel() {
             <div>
               <h2>Your rewards</h2>
               <p className="figure">{loading ? <Bone>0.0000</Bone> : <>{user ? formatAmount(user.claimable, 18) : "—"} <small><NativeSymbol /></small></>}</p>
-              <p className="note">{user && user.claimed > 0n ? <>{formatAmount(user.claimed, 18)} <NativeSymbol /> claimed before</> : "Yours to claim at any time. What you have staked stays in place."}</p>
+              <p className="note">{user && user.claimed > 0n ? <>{formatAmount(user.claimed, 18)} <NativeSymbol /> claimed before</> : "They grow by the second. Claim them at any time: what you have staked stays in place."}</p>
               <button className="action" disabled={!user || user.claimable === 0n || !!running} onClick={() => run("claim", "Confirm in your wallet", actions.claim)}>{stepOf("claim") ?? "Claim rewards"}</button>
               {failure("claim")}
             </div>
@@ -107,7 +107,7 @@ function Overview({ data }: { data?: StakingState }) {
       </div>
       <dl>
         <div><dt>Staked by everyone</dt><dd>{data ? market(data.totalStaked) : "—"}<small>{data ? `${formatPercent(share(data.totalStaked, data.supply))} of all the MARKET there is` : "MARKET"}</small></dd></div>
-        <div><dt>Fees on their way</dt><dd>{data ? <>{formatAmount(data.feesOnTheirWay, 18)} <NativeSymbol className="unit" /></> : "—"}<small>For those staking now</small></dd></div>
+        <div><dt>Fees on their way</dt><dd>{data ? <>{formatAmount(data.feesOnTheirWay, 18)} <NativeSymbol className="unit" /></> : "—"}<small>Shared out over 7 days</small></dd></div>
         <div><dt>Paid so far</dt><dd>{data ? <>{formatAmount(data.rewardPerToken * 1000n, 18)} <NativeSymbol className="unit" /></> : "—"}<small>For each 1,000 MARKET staked</small></dd></div>
       </dl>
     </header>
@@ -225,14 +225,14 @@ function Sources({ data, ready, busy, stepOf, onCollect, onSend, children }: Sou
         <article>
           <h3>Sales and accepted bids</h3>
           <p className="figure">{data ? formatAmount(data.pendingFees, 18) : "—"} <small><NativeSymbol /> waiting</small></p>
-          <p>The marketplace keeps a small part of each sale. It is shared out among those staking whenever somebody stakes, unstakes or claims.</p>
+          <p>The marketplace keeps a small part of each sale. It comes in whenever somebody stakes, unstakes or claims, and is then shared out over 7 days among those staking at each moment.</p>
           {data && !data.routed && <p className="note warning">The marketplace does not send its fees here yet.</p>}
-          <button className="action secondary" disabled={!ready || !data || data.feesOnTheirWay === 0n || data.totalStaked === 0n || busy} onClick={onCollect}>{stepOf("collect") ?? "Share it out now"}</button>
+          <button className="action secondary" disabled={!ready || !data || data.pendingFees === 0n || data.totalStaked === 0n || busy} onClick={onCollect}>{stepOf("collect") ?? "Bring it in now"}</button>
         </article>
         <article>
           <h3>New collections</h3>
           <p className="figure">{data ? formatAmount(data.launchFees, 18) : "—"} <small><NativeSymbol /> in the launchpad</small></p>
-          <p>Launching a collection has a fixed price. The team sends it here from the launchpad.</p>
+          <p>Launching a collection has a fixed price. The team sends it here from the launchpad, and it is shared out in the same way.</p>
           {data?.ownsLaunchpad && <button className="action secondary" disabled={!ready || data.launchFees === 0n || busy} onClick={onSend}>{stepOf("launch") ?? "Send it to the stakers"}</button>}
         </article>
         <article>
