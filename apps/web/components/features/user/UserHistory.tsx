@@ -24,9 +24,9 @@ const SALE_EVENTS = new Set(["SALE", "TOKEN_BID_ACCEPTED", "COLLECTION_BID_ACCEP
 const CANCEL_EVENTS = new Set(["LISTING_CANCELLED", "COLLECTION_BID_CANCELLED", "TOKEN_BID_CANCELLED"])
 
 const EVENT_COLOR: Record<string, string> = {
-  creation: "text-[#6a6ac8]",
-  sale: "text-[#5eb35e]",
-  cancel: "text-[#c19137]",
+  creation: "text-[#4d4db0]",
+  sale: "text-[#2f7a3a]",
+  cancel: "text-[#8a5a00]",
 }
 
 function eventColor(event: string) {

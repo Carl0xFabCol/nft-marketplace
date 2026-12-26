@@ -7,10 +7,10 @@
 .sales-strip { height: 47px; gap: 20px; font-size: 12px; white-space: nowrap; border-bottom: 1px solid var(--line) }
 .sales-strip strong { gap: 8px; color: var(--accent); font-weight: 500 }
 .sales-strip div { gap: 10px; overflow-x: auto }
-.sales-strip a { gap: 8px; border-radius: 6px; background: #d7fff808; padding: 5px 10px; color: #b6cbc7; animation: sale-in .5s cubic-bezier(.2,.7,.2,1) backwards }
+.sales-strip a { gap: 8px; border-radius: 6px; background: #fffaf0b3; padding: 5px 10px; color: var(--text-secondary); animation: sale-in .5s cubic-bezier(.2,.7,.2,1) backwards }
 @keyframes sale-in { from { opacity: 0; transform: translateX(14px) } }
 .sales-strip div > span { color: var(--muted) }
-.sales-strip a:hover { background: #d7fff819 }
+.sales-strip a:hover { background: #fff }
 .sales-strip img { border-radius: 5px }
 .sales-strip b { color: var(--text); font-weight: 600 }
 .market-overview { padding-block: clamp(20px,2vw,40px); justify-content: space-between; gap: 16px }
@@ -18,7 +18,7 @@
 .market-overview p { color: var(--muted); font-size: 14px; margin-top: 6px }
 .market-overview dl { width: 65%; justify-content: space-between }
 .market-overview dl div { flex: 1; padding-inline: 3vw; border-left: 1px solid var(--line) }
-.market-overview dt { font-size: 13px; color: #b3c9c4 }
+.market-overview dt { font-size: 13px; color: var(--text-secondary) }
 .market-overview dd { font-size: clamp(23px,2vw,35px); font-weight: 500; letter-spacing: -.02em; margin-top: 2px }
 .showcase { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 18px }
 .spotlight,.launch-link {
@@ -29,7 +29,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: start;
-  background: #091e1c;
+  background: #ead9b8;
   padding: clamp(24px,2.4vw,48px);
   border-bottom: var(--ledge);
 }
@@ -38,22 +38,22 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg,#02100ff7,#02100fca 33%,#02100f06 88%),linear-gradient(0deg,#02100f70,transparent);
+  background: linear-gradient(90deg,#fbf4e6f7,#fbf4e6d9 33%,#fbf4e600 88%),linear-gradient(0deg,#fbf4e670,transparent);
   z-index: -1;
 }
 .spotlight > img { z-index: -2 }
 .spot-copy { width: min(94%,760px) }
 .spot-copy h2,.launch-link h2 { font: 400 clamp(40px,3.8vw,72px)/1.02 var(--serif); letter-spacing: -.01em; margin: 0 0 20px; overflow-wrap: anywhere }
 .spot-copy dl { gap: 2vw; margin-bottom: 26px }
-.spot-copy dl div + div { border-left: 1px solid #ffffff42; padding-left: 2vw }
-.spot-copy dt,.tile dt { font-size: 12px; color: #c4d2d0 }
+.spot-copy dl div + div { border-left: 1px solid var(--line); padding-left: 2vw }
+.spot-copy dt,.tile dt { font-size: 12px; color: var(--text-secondary) }
 .spot-copy dd,.tile dd { font-weight: 600; font-size: 16px; margin-top: 3px }
 .spot-copy dd span,.tile dd span { font-size: .75em; opacity: .85 }
 .showcase .action { min-height: 40px; font-size: 13px; padding: 0 16px; gap: 10px }
 .slide-controls { position: absolute; right: 18px; bottom: 20px; gap: 7px }
-.slide-controls span { background: #00100ec9; padding: 7px 12px; border-radius: 20px; font-size: 12px }
-.slide-controls button { width: 34px; height: 34px; background: #00100ec9 }
-.launch-link { background: #1c3a30 }
+.slide-controls span { background: #fffaf0e6; padding: 7px 12px; border-radius: 20px; font-size: 12px }
+.slide-controls button { width: 34px; height: 34px; background: #fffaf0e6 }
+.launch-link { background: #ead9b8 }
 .launch-link::before {
   content: "";
   position: absolute;
@@ -81,7 +81,7 @@
 .wall-banner.directory-head h1 { width: 100% }
 .wall-banner.directory-head form { margin-left: 0 }
 .wall-banner.directory-head input { background: rgb(from var(--bg) r g b / 82%) }
-/* Each page has its own relief: it comes out of the dark on the right, and the copy
+/* Each page has its own relief: it comes out of the wall on the right, and the copy
    sits on the left. --zoom is its height against the banner's. */
 .wall-art { position: absolute; inset: 0; overflow: hidden }
 .wall-art img {
@@ -105,7 +105,7 @@
 @keyframes note-out { to { opacity: 0; translate: 0 -10px } }
 .mint-form > button { border-radius: 8px; min-height: 40px; font-size: 14px; font-weight: 600 }
 .mint-form > div:has(input) { border-radius: 8px; height: 34px }
-.mint-form > div:has(input) button { background: #96fce414; color: var(--accent) }
+.mint-form > div:has(input) button { background: #0b665014; color: var(--accent) }
 @media (min-width: 1000px) {
   .mint-grid:has(> article:nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .mint-grid:has(> article:nth-child(2):last-child) > article { display: grid; grid-template-columns: 41% minmax(0,1fr); column-gap: 24px }
@@ -114,7 +114,7 @@
 /* Collections stand in niches: an arch over a stone ledge. */
 .tiles { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,250px),1fr)); gap: clamp(24px,3vw,56px) }
 .tile { display: block; min-width: 0 }
-.tile-art { position: relative; overflow: hidden; aspect-ratio: 5 / 6; border-radius: 999px 999px 0 0; background: #12493c url(/art/collection-placeholder-small.webp) center / cover }
+.tile-art { position: relative; overflow: hidden; aspect-ratio: 5 / 6; border-radius: 999px 999px 0 0; background: #ead9b8 url(/art/day/collection-placeholder-small.webp) center / cover }
 .tile-art img { object-fit: cover; transition: transform .6s }
 .tile:hover h3 { color: var(--accent) }
 .tile:hover img { transform: scale(1.045) }
@@ -143,7 +143,7 @@
   .sales-strip { gap: 10px; font-size: 11px }
   .showcase { grid-template-columns: 1fr }
   .spotlight { min-height: 315px; padding: 22px 18px; justify-content: end }
-  .spotlight::after { background: linear-gradient(0deg,#020f0f 0%,#020f0fcb 46%,transparent 100%) }
+  .spotlight::after { background: linear-gradient(0deg,#fbf4e6 0%,#fbf4e6e0 46%,transparent 100%) }
   .spot-copy { width: 100% }
   .spot-copy h2 { margin: 0 0 18px; font-size: 39px }
   .spot-copy dl { gap: 10px; justify-content: space-between; margin-bottom: 22px }
@@ -158,10 +158,10 @@
   .wall-art { bottom: 40%; mask-image: linear-gradient(#000 55%, transparent) }
 }
 .slide-controls button {
-  width: 39px; height: 39px; border: 1px solid #c4fff345; color: white; border-radius: 50%; display: grid;
-  place-items: center; background: #02141480; backdrop-filter: blur(15px); transition: background .2s, color .2s;
+  width: 39px; height: 39px; border: 1px solid #20372f40; color: var(--text); border-radius: 50%; display: grid;
+  place-items: center; background: #fffaf0b3; backdrop-filter: blur(15px); transition: background .2s, color .2s;
 }
-.slide-controls button:hover { color: var(--accent); background: #103f38bf; border-color: currentColor }
+.slide-controls button:hover { color: var(--accent); background: #fff; border-color: currentColor }
 
 /* Portraits stand in a niche. A token's art stays whole, on its ledge. */
 .niche { border-radius: 99px 99px 0 0; border-bottom: var(--ledge) }

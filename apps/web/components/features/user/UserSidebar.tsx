@@ -44,7 +44,7 @@ export default function UserSidebar({ collections, nfts, listings, selectedColle
                   onClick={() => onSelectCollection("")}
                   className={
                     "card  hover:cursor-pointer hover:border-(--accent)/50 rounded border border-(--text)/20 flex justify-between px-4 py-2 " +
-                    (!selectedCollection ? " bg-(--accent)/50! text-(--bg-secondary)!" : " ")
+                    (!selectedCollection ? " bg-(--accent)! text-(--bg-secondary)!" : " ")
                   }
                 >
                   <div className="flex flex-1 text-left items-center gap-2">
@@ -70,7 +70,7 @@ export default function UserSidebar({ collections, nfts, listings, selectedColle
                   key={col.contract_address}
                   className={
                     "card rounded border hover:cursor-pointer hover:border-(--accent)/50 border-(--text)/20" +
-                    (selected === col.contract_address.toLowerCase() ? " bg-(--accent)/50! text-(--bg-secondary)!" : " ")
+                    (selected === col.contract_address.toLowerCase() ? " bg-(--accent)! text-(--bg-secondary)!" : " ")
                   }
                   onClick={() => {
                     onSelectCollection(col.contract_address.toLowerCase() as Address)

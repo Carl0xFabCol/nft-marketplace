@@ -54,11 +54,11 @@ export function useCardToggle(batchOps: UseBatchOperationsReturn, own?: { approv
 
 const BADGE_CLASS: Record<CardBadge, { card: string; label: string }> = {
   LIST: { card: "border-(--accent)!", label: "border-(--accent)! text-(--accent)!" },
-  DELIST: { card: "border-[#c19137]!", label: "border-[#c19137]! text-[#c19137]!" },
-  APPROVE: { card: "border-white!", label: "border-white text-white" },
+  DELIST: { card: "border-[#8a5a00]!", label: "border-[#8a5a00]! text-[#8a5a00]!" },
+  APPROVE: { card: "border-(--text)!", label: "border-(--text) text-(--text)" },
   "BUY / BID": { card: "border-(--accent)!", label: "border-(--accent)! text-(--accent)!" },
   BUY: { card: "border-(--accent)!", label: "border-(--accent)! text-(--accent)!" },
-  BID: { card: "border-[#c19137]!", label: "border-[#c19137]! text-[#c19137]!" },
+  BID: { card: "border-[#8a5a00]!", label: "border-[#8a5a00]! text-[#8a5a00]!" },
 }
 
 interface NFTCardProps {

@@ -8,7 +8,7 @@ import { startSmoke } from "./smoke"
 export function AppBackdrop() {
   const area = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  // "waiting" shows a flat dark cover, so the façade never flashes uncovered.
+  // "waiting" shows a flat cover, so the façade never flashes uncovered.
   const [smoke, setSmoke] = useState<"waiting" | "on" | "off">("waiting")
   // A busy or reset GPU can drop the context. Try again on a fresh canvas.
   const [attempt, setAttempt] = useState(0)
@@ -31,8 +31,8 @@ export function AppBackdrop() {
 
   return (
     <div ref={area} className="backdrop" data-smoke={smoke} aria-hidden="true">
-      {/* It stays in the dark behind the smoke, so it needs no more pixels than this. */}
-      <Image src="/patrons.webp" alt="" fill sizes="(max-width: 720px) 540px, 1920px" />
+      {/* It stays behind the smoke, so it needs no more pixels than this. */}
+      <Image src="/patrons-day.webp" alt="" fill sizes="(max-width: 720px) 540px, 1920px" />
       <canvas key={attempt} ref={canvas} />
     </div>
   )

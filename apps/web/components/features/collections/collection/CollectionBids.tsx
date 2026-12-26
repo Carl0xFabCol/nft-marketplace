@@ -87,7 +87,7 @@ export default function CollectionBids({ collectionBids, allBids = true, collect
                 <HoverLink href={`/user/${c.bidder_wallet}`} className="p-2 flex-1 relative z-3 hover:opacity-50">
                   {c.bidder_wallet.slice(-6)}
                 </HoverLink>
-                <div className="absolute  left-0 top-0 h-full bg-[#50ff5017] z-2 " style={{ width: `${percent}%` }} />
+                <div className="absolute  left-0 top-0 h-full bg-[#0b66501f] z-2 " style={{ width: `${percent}%` }} />
               </div>
             )
           })}

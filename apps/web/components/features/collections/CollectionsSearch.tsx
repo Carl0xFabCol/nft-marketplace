@@ -20,7 +20,7 @@ export function CollectionDirectory({ collections, search, offset }: DirectoryPr
   return (
     <>
       <header className="wall-banner directory-head" inert={!collections}>
-        <div className="wall-art"><Image src="/art/collections.webp" alt="" width={1536} height={1024} preload sizes="(max-width: 720px) 100vw, 675px" /></div>
+        <div className="wall-art"><Image src="/art/day/collections.webp" alt="" width={1536} height={1024} preload sizes="(max-width: 720px) 100vw, 675px" /></div>
         <h1>Collections</h1>
         <CollectionsSearch key={search} initialQuery={search} />
         <div className="period layout-switch" role="group" aria-label="Collection layout">
@@ -68,7 +68,7 @@ export function CollectionsSearch({ initialQuery = "" }: { initialQuery?: string
           </button>
         )}
       </div>
-      <button type="submit" className="rounded-lg bg-(--accent) text-black font-semibold px-4 py-2 text-sm hover:opacity-90 transition">
+      <button type="submit" className="rounded-lg bg-(--accent) text-(--bg) font-semibold px-4 py-2 text-sm hover:opacity-90 transition">
         Search
       </button>
     </form>

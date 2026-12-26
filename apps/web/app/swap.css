@@ -7,36 +7,36 @@
   display: grid;
   gap: 10px;
   padding: 16px 18px 13px;
-  border: 1px solid #bcffef1f;
+  border: 1px solid #20372f1f;
   border-radius: 8px;
-  background: linear-gradient(#12302b, #0b211e);
-  box-shadow: inset 0 1px #cffff21a, 0 3px 0 #1d4137;
+  background: linear-gradient(#fffdf7, #f8edd8);
+  box-shadow: inset 0 1px #ffffff, 0 3px 0 #dcc8a2;
   transition: border-color .2s;
 }
-.slab:focus-within { border-color: #91e6cf80 }
+.slab:focus-within { border-color: #0b665080 }
 .slab > header,.slab > div,.slab > footer { display: flex; align-items: center; gap: 12px }
 .slab > header { justify-content: space-between; min-height: 30px }
-.slab h2 { font: 500 14px/1.3 var(--font-sans-ui),sans-serif; letter-spacing: 0; color: #b9cdc8 }
+.slab h2 { font: 500 14px/1.3 var(--font-sans-ui),sans-serif; letter-spacing: 0; color: var(--text-secondary) }
 .slab > div > :first-child { flex: 1; min-width: 0 }
 .slab .figure { font-size: clamp(30px,2.5vw,38px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .slab input.figure { width: 100%; background: none; outline: none }
-.slab input::placeholder { color: #f3fcf959 }
+.slab input::placeholder { color: #20372f59 }
 .slab [data-empty] { opacity: .35 }
 .slab [data-stale] { opacity: .5 }
 .slab > footer { min-height: 26px; font-size: 13px; color: var(--muted) }
 .slab > footer > span { margin-right: auto; overflow-wrap: anywhere }
-.slab > footer button { padding: 3px 10px; border-radius: 6px; background: #96fce412; color: var(--accent); font-size: 12.5px; font-weight: 600 }
+.slab > footer button { padding: 3px 10px; border-radius: 6px; background: #0b665012; color: var(--accent); font-size: 12.5px; font-weight: 600 }
 .slab > footer { gap: 6px }
 .slab .note { flex: 1 }
 
-.token-pill { display: inline-flex; align-items: center; gap: 9px; flex: none; max-width: 60%; min-height: 46px; padding: 3px 14px 3px 6px; border-radius: 8px; border: 1px solid #bcffef2b; background: #04131299; color: var(--text); font-size: 17px; font-weight: 600 }
+.token-pill { display: inline-flex; align-items: center; gap: 9px; flex: none; max-width: 60%; min-height: 46px; padding: 3px 14px 3px 6px; border-radius: 8px; border: 1px solid #20372f2b; background: #fffaf0cc; color: var(--text); font-size: 17px; font-weight: 600 }
 .token-pill .coin { --size: 32px }
 .token-pill > svg { color: var(--accent) }
-button.token-pill:enabled:hover { filter: none; border-color: #bcffef70 }
+button.token-pill:enabled:hover { filter: none; border-color: #20372f70 }
 
 /* The keystone between the two amounts. */
-.flip { position: relative; z-index: 1; justify-self: center; width: 44px; height: 44px; margin-block: -17px; border-radius: 50%; display: grid; place-items: center; background: #1d4137; color: var(--accent); box-shadow: 0 0 0 5px var(--bg), inset 0 1px #cffff230 }
-.flip:enabled:hover { background: #28564a; filter: none }
+.flip { position: relative; z-index: 1; justify-self: center; width: 44px; height: 44px; margin-block: -17px; border-radius: 50%; display: grid; place-items: center; background: #dcc8a2; color: var(--accent); box-shadow: 0 0 0 5px var(--bg), inset 0 1px #ffffff }
+.flip:enabled:hover { background: #cfb988; filter: none }
 .flip:enabled:active svg { rotate: 180deg }
 .flip svg { transition: rotate .3s cubic-bezier(.3,0,.1,1) }
 
@@ -47,15 +47,15 @@ button.token-pill:enabled:hover { filter: none; border-color: #bcffef70 }
 .slippage { position: relative; font-size: 13px }
 .slippage summary { display: flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 10px; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); font-weight: 500; cursor: pointer; list-style: none }
 .slippage summary::-webkit-details-marker { display: none }
-.slippage summary:hover,.slippage[open] summary { color: var(--text); border-color: #bcffef55 }
-.slippage summary.warning { color: #f0c37a }
-.slippage > div { position: absolute; z-index: 5; right: 0; top: calc(100% + 8px); width: min(300px,76vw); display: grid; gap: 12px; padding: 14px; border: 1px solid #bcffef38; border-radius: 9px; background: #0c211f; box-shadow: 0 18px 44px #000a; outline: none }
+.slippage summary:hover,.slippage[open] summary { color: var(--text); border-color: #20372f55 }
+.slippage summary.warning { color: #8a5a00 }
+.slippage > div { position: absolute; z-index: 5; right: 0; top: calc(100% + 8px); width: min(300px,76vw); display: grid; gap: 12px; padding: 14px; border: 1px solid #20372f38; border-radius: 9px; background: var(--bg-secondary); box-shadow: 0 18px 44px #5b432566; outline: none }
 
 .terms { display: grid; gap: 14px; padding: 12px 4px 0 }
 /* The route: the pools are the wall between one token and the next. */
 .route { display: flex; align-items: center; gap: 10px }
 .route > span:not(.coin) { flex: 1; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12.5px }
-.route > span:not(.coin)::before,.route > span:not(.coin)::after { content: ""; flex: 1; height: 3px; background: #2b4a41 }
+.route > span:not(.coin)::before,.route > span:not(.coin)::after { content: ""; flex: 1; height: 3px; background: #dcc8a2 }
 
 /* ─── The page ─────────────────────────────────────────────────────────────── */
 .swap { width: min(100%,1080px); margin-inline: auto }
@@ -70,11 +70,11 @@ button.token-pill:enabled:hover { filter: none; border-color: #bcffef70 }
   width: 124px;
   height: 142px;
   padding-bottom: 12px;
-  border: 6px solid #1d4137;
+  border: 6px solid #dcc8a2;
   border-bottom: 0;
   border-radius: 99px 99px 0 0;
-  background: radial-gradient(90% 60% at 50% 0, #010a09f2, transparent), linear-gradient(#0b2823, #1b4338);
-  box-shadow: inset 0 0 0 1px #2f5b4d, 0 0 0 1px #0a211d;
+  background: radial-gradient(90% 60% at 50% 0, #7d613c8c, transparent), linear-gradient(#cdb286, #eddfc2);
+  box-shadow: inset 0 0 0 1px #fff3dc, 0 0 0 1px #b99c6e;
 }
 .arcade .coin { --size: 88px; animation: settle .45s cubic-bezier(.2,.8,.2,1) }
 @keyframes settle { from { opacity: 0; translate: 0 -14px } }
@@ -86,7 +86,7 @@ button.token-pill:enabled:hover { filter: none; border-color: #bcffef70 }
 .swap-side header p { font-size: 13px; color: var(--muted) }
 .ranking li + li { border-top: 1px solid var(--line) }
 .ranking button { display: grid; grid-template-columns: 16px auto minmax(0,1fr) auto; align-items: center; gap: 13px; width: 100%; padding: 11px 6px; background: none; color: var(--text); text-align: left; font-size: 15px; font-weight: 600 }
-.ranking button:enabled:hover { background: #ffffff08; color: var(--accent); filter: none }
+.ranking button:enabled:hover { background: #20372f0d; color: var(--accent); filter: none }
 .ranking button > :first-child { color: var(--muted); font-size: 13px; font-weight: 500 }
 .ranking button > :last-child { text-align: right }
 .ranking small { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted) }

@@ -22,7 +22,7 @@ export default function ExpirationPicker({ onChange }: { onChange: (d: Date) => 
               const date = new Date(Date.now() + p.ms)
               onChange(date)
               setCustom(date.toISOString().slice(0, 16))
-            }} className="p-1 text-xs grow bg-transparent! text-(--text)!  text-sm hover:bg-gray-100">
+            }} className="p-1 text-xs grow bg-transparent! text-(--text)!  text-sm hover:bg-(--text)/10">
             {p.label}
           </button>
         ))}

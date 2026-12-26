@@ -137,7 +137,7 @@ export function BuyCard({ items, chainId, collectionName, onClose, onSuccess, on
 
                 {/* Remove button */}
                 <div className="flex flex-[0.2] justify-center ">
-                  <button onClick={() => onRemoveItem(item)} className="p-2 bg-transparent! hover:text-red-500 transition-colors text-(--text)!">
+                  <button onClick={() => onRemoveItem(item)} className="p-2 bg-transparent! hover:text-red-700 transition-colors text-(--text)!">
                     <FaTrash />
                   </button>
                 </div>
@@ -147,7 +147,7 @@ export function BuyCard({ items, chainId, collectionName, onClose, onSuccess, on
 
           {/* Footer */}
           <div className="p-4 flex items-center justify-between border-t border-(--text)/20 bg-(--bg)/50">
-            {formError && <p className="text-sm text-red-500">{formError}</p>}
+            {formError && <p className="text-sm text-red-700">{formError}</p>}
             <div className="flex  gap-4">
               <span className="text-xl font-bold">Total Price: </span>
               <div className="flex items-center gap-2 text-xl ">

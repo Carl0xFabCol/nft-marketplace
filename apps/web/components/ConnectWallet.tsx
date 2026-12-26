@@ -22,7 +22,7 @@ function SessionBadge({ expiresAt }: { expiresAt: number | null }) {
   return (
     <span
       title={`Signed-in session expires ${new Date(expiresAt).toLocaleString()}. Sign the login message again after that.`}
-      className={`text-[11px] px-2 py-0.5 rounded-full border whitespace-nowrap ${warn ? "border-[#fbc053]/60 text-[#fbc053]" : "border-(--accent)/40 opacity-80"}`}
+      className={`text-[11px] px-2 py-0.5 rounded-full border whitespace-nowrap ${warn ? "border-[#8a5a00]/60 text-[#8a5a00]" : "border-(--accent)/40 opacity-80"}`}
     >
       Session {formatDuration(left)}
     </span>
@@ -150,7 +150,7 @@ export default function ConnectWallet({ textMsg, onOpen }: ConnectWalletProps) {
         <button onClick={loginUser} className="px-3 py-1 rounded w-full text-center">
           <span className="flex w-full items-center gap-2 justify-center">Sign in</span>
         </button>
-        {error && <p className="mt-1 text-xs text-red-400 text-center">{error}</p>}
+        {error && <p className="mt-1 text-xs text-red-700 text-center">{error}</p>}
       </div>
     )
   }

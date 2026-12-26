@@ -48,7 +48,7 @@ export function IpfsImage({ src, alt = "NFT", className = "", sizes = "(max-widt
   }, [shownUrl])
 
   if (!imageUrl || gateway === null) {
-    return <Image src="/art/nft-placeholder.webp" alt="No image" width={900} height={900} sizes={sizes} className="w-full h-full object-cover" />
+    return <Image src="/art/day/nft-placeholder.webp" alt="No image" width={900} height={900} sizes={sizes} className="w-full h-full object-cover" />
   }
 
   return (

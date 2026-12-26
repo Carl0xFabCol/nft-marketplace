@@ -185,7 +185,7 @@ export function LaunchCollection() {
       <button
         onClick={() => setOpen(true)}
         disabled={!!paused}
-        className="flex items-center gap-2 rounded-lg px-4 py-2 bg-(--accent) text-black font-semibold hover:opacity-90 transition self-start disabled:opacity-40 disabled:cursor-not-allowed"
+        className="flex items-center gap-2 rounded-lg px-4 py-2 bg-(--accent) text-(--bg) font-semibold hover:opacity-90 transition self-start disabled:opacity-40 disabled:cursor-not-allowed"
       >
         <Rocket className="w-4 h-4" />
         Launch collection
@@ -307,7 +307,7 @@ export function LaunchCollection() {
                   className={inputClass}
                 />
                 <span className="text-xs text-(--muted)">Defaults to your connected wallet.</span>
-                {royaltyReceiver.trim() !== "" && !receiverValid && <span className="text-xs text-red-400">Enter a valid address.</span>}
+                {royaltyReceiver.trim() !== "" && !receiverValid && <span className="text-xs text-red-700">Enter a valid address.</span>}
               </label>
 
               <label className="flex flex-col gap-1.5">
@@ -322,12 +322,12 @@ export function LaunchCollection() {
                 />
               </label>
 
-              {!address && <p className="text-sm text-amber-400">Connect your wallet to launch a collection.</p>}
-              {paused && <p className="text-sm text-red-400">The launchpad is currently paused.</p>}
-              {status === "error" && errorMsg && <p className="text-sm text-red-400">{errorMsg}</p>}
+              {!address && <p className="text-sm text-amber-800">Connect your wallet to launch a collection.</p>}
+              {paused && <p className="text-sm text-red-700">The launchpad is currently paused.</p>}
+              {status === "error" && errorMsg && <p className="text-sm text-red-700">{errorMsg}</p>}
 
               {status === "success" && createdAddress && (
-                <p className="text-sm text-green-400">
+                <p className="text-sm text-green-700">
                   Launched at{" "}
                   <a href={explorerAddressUrl(createdAddress)} target="_blank" className="underline hover:opacity-80">
                     {createdAddress.slice(0, 6)}...{createdAddress.slice(-4)}
@@ -338,7 +338,7 @@ export function LaunchCollection() {
               <button
                 onClick={handleCreate}
                 disabled={!canSubmit}
-                className="rounded-lg bg-(--accent) text-black font-semibold py-2.5 hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                className="rounded-lg bg-(--accent) text-(--bg) font-semibold py-2.5 hover:opacity-90 transition disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {getBtnMsg()}
               </button>

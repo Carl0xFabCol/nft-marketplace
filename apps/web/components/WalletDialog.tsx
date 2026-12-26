@@ -10,7 +10,7 @@ export default function WalletDialog({ onClose }: { onClose: () => void }) {
       onClose={onClose}
       title="Connect wallet"
       headerClassName="!pb-2"
-      backdropClassName="absolute w-full bg-[#0000006b] bottom-0 left-0 h-full flex items-center justify-center z-200"
+      backdropClassName="absolute w-full bg-[#4a3a2466] bottom-0 left-0 h-full flex items-center justify-center z-200"
       panelClassName="w-[400px] gap-2"
     >
       <div className="p-4">
